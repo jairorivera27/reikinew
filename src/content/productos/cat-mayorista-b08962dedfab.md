@@ -24,6 +24,7 @@ faqs:
   - pregunta: "¿Quién lo instala?"
     respuesta: "Debe instalarlo un técnico electricista con cumplimiento RETIE. Reiki ofrece instalación llave en mano o acompañamiento técnico si ya tienes instalador."
 fichaPdf: "/fichas/fabricantes/fronius-primo-us-datasheet.pdf"
+draft: true
 ---
 
 **FRONIUS INVERSOR PRIMO 10. 0-1 208/240 LITE** · referencia **Fronius** para sistemas fotovoltaicos. Resumen elaborado a partir de información pública del fabricante; confirme número de parte, revisión de firmware y compatibilidad de campo antes de comprar.

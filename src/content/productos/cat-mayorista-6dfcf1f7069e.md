@@ -24,6 +24,7 @@ faqs:
   - pregunta: "¿Quién lo instala?"
     respuesta: "Debe instalarlo un técnico electricista con cumplimiento RETIE. Reiki ofrece instalación llave en mano o acompañamiento técnico si ya tienes instalador."
 fichaPdf: "/fichas/fabricantes/fronius-tauro-eco-d-208-es-mx-datasheet.pdf"
+draft: true
 ---
 
 **FRONIUS INVERSOR TAURO ECO 50-3-D 208-220 (4.210.308.001)** · referencia **Fronius** para sistemas fotovoltaicos. Resumen elaborado a partir de información pública del fabricante; confirme número de parte, revisión de firmware y compatibilidad de campo antes de comprar.
