@@ -12,9 +12,10 @@ specifications:
 brand: "Tensite"
 sku: "1002141"
 power: "620W"
+draft: true
 stock: "disponible"
 order: 6440
-updatedAt: "2026-10-26"
+updatedAt: "2026-11-30"
 seoKeywords:
   - "panel solar"
   - "panel solar bifacial n-type"
