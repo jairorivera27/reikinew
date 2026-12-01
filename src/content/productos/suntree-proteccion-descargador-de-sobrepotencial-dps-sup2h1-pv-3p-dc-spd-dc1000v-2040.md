@@ -14,7 +14,7 @@ specifications:
 brand: "Suntree"
 model: "DPS-DC-1000V"
 sku: "ING-PROTBD06"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: false

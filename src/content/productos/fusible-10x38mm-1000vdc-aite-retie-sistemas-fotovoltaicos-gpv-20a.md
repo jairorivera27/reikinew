@@ -13,7 +13,7 @@ specifications:
 brand: "Aite"
 model: "ATPV-30-20"
 sku: "SNO-ATPV-30-20"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: false
