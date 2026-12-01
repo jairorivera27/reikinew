@@ -19,7 +19,8 @@ sku: "AMZ-100-0010"
 stock: "agotado"
 stockManual: true
 order: 7000
-updatedAt: "2026-11-25"
+draft: true
+updatedAt: "2026-11-30"
 imageThumb: "/images/productos-estudio/panel-solar-ja-solar-jam66d45-605-lb-605w-bifacial-thumb.webp"
 imagen_provisional: true
 imagenSerieRef: "JA Solar JAM66D45 (DeepBlue 4.0 Pro)"

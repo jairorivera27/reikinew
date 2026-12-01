@@ -17,7 +17,8 @@ sku: "AMZ-102-0020"
 power: "625 W"
 stock: "agotado"
 order: 7000
-updatedAt: "2026-10-26"
+draft: true
+updatedAt: "2026-11-30"
 imagen_provisional: true
 fichaPdf: "/fichas/fabricantes/amara-102-0020-ficha-tecnica.pdf"
 faqs:

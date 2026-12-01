@@ -18,7 +18,8 @@ power: "715 W"
 stock: "agotado"
 stockManual: true
 order: 7000
-updatedAt: "2026-11-25"
+draft: true
+updatedAt: "2026-11-30"
 imagen_provisional: true
 fichaPdf: "/fichas/fabricantes/amara-102-0019-ficha-tecnica.pdf"
 faqs:

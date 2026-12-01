@@ -18,7 +18,8 @@ power: "605 W"
 stock: "agotado"
 stockManual: true
 order: 7000
-updatedAt: "2026-11-25"
+draft: true
+updatedAt: "2026-11-30"
 imagen_provisional: false
 imagenSerieRef: "Trina Vertex N"
 faqs:

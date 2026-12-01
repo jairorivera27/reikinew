@@ -18,7 +18,8 @@ model: "60WP-MONO"
 sku: "ING-PNLM01"
 stock: "disponible"
 order: 8000
-updatedAt: "2026-10-28"
+draft: true
+updatedAt: "2026-11-30"
 imagen_provisional: false
 fichaPdf: "/fichas/proveedores/ingesolar-PNLM01.pdf"
 faqs:

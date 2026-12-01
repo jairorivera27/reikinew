@@ -18,7 +18,8 @@ model: "100WP-MONO"
 sku: "ING-PNLM02"
 stock: "disponible"
 order: 8000
-updatedAt: "2026-10-26"
+draft: true
+updatedAt: "2026-11-30"
 imagen_provisional: false
 fichaPdf: "/fichas/proveedores/ingesolar-PNLM02.pdf"
 faqs:

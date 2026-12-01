@@ -14,7 +14,8 @@ sku: "1002223"
 power: "240W"
 stock: "pre-orden"
 order: 6439
-updatedAt: "2026-10-26"
+draft: true
+updatedAt: "2026-11-30"
 seoKeywords:
   - "panel solar"
   - "panel solar monocristalino"
