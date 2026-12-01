@@ -1,4 +1,5 @@
 ---
+import { estaOculto } from '../utils/productoOculto';
 import { getCollection } from 'astro:content';
 import ProductoCardCompact from './tienda/ProductoCardCompact.astro';
 import BuscadorProductos from './tienda/BuscadorProductos.astro';
@@ -12,7 +13,7 @@ import { visibleEnListadoTienda } from '../utils/catalogoVisible';
 /** Tope de tarjetas por carrusel: el resto se ve en el listado paginado de la categoría. */
 const MAX_POR_CARRUSEL = 12;
 
-const productos = await getCollection('productos', ({ data }) => data.draft !== true);
+const productos = await getCollection('productos', ({ data }) => !estaOculto(data));
 
 /** Los rebajados tienen su propio listado; acá solo se anuncian. */
 const rebajados = productos

@@ -7,6 +7,7 @@
  */
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import { estaOculto } from './productoOculto';
 
 export const DESCUENTOS_URL = '/tienda/descuentos';
 export const DESCUENTOS_NOMBRE = 'Promociones';
@@ -23,7 +24,7 @@ export function estaRebajado(data: CollectionEntry<'productos'>['data']): boolea
 export async function getProductosRebajados(): Promise<ProductoRebajado[]> {
   const productos = await getCollection(
     'productos',
-    ({ data }) => data.draft !== true && estaRebajado(data)
+    ({ data }) => !estaOculto(data) && estaRebajado(data)
   );
   return productos.sort((a, b) => (b.data.descuentoPct ?? 0) - (a.data.descuentoPct ?? 0));
 }
@@ -40,7 +41,7 @@ export function enPromocion(data: CollectionEntry<'productos'>['data']): boolean
 export async function getProductosEnPromocion(): Promise<ProductoRebajado[]> {
   const productos = await getCollection(
     'productos',
-    ({ data }) => data.draft !== true && data.stock !== 'agotado' && enPromocion(data)
+    ({ data }) => !estaOculto(data) && data.stock !== 'agotado' && enPromocion(data)
   );
   return productos.sort(
     (a, b) =>

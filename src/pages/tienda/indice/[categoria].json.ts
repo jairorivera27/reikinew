@@ -12,6 +12,7 @@ import {
 import { tipoInversorParaFiltro } from '../../../utils/facetasCategoria';
 import { visibleEnListadoTienda } from '../../../utils/catalogoVisible';
 import { fechaIngreso } from '../../../utils/preorden';
+import { estaOculto } from '../../../utils/productoOculto';
 
 /**
  * Índice ligero de cada categoría, para que los filtros del listado trabajen sobre el
@@ -19,7 +20,7 @@ import { fechaIngreso } from '../../../utils/preorden';
  * primera vez que el usuario toca un filtro.
  */
 export const getStaticPaths = (async () => {
-  const productos = await getCollection('productos', ({ data }) => data.draft !== true);
+  const productos = await getCollection('productos', ({ data }) => !estaOculto(data));
 
   return CATEGORIAS.filter((categoria) =>
     productos.some((p) => p.data.category === categoria.id)
@@ -32,7 +33,7 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = async ({ props }) => {
   const { categoriaId } = props as { categoriaId: string };
 
-  const productos = (await getCollection('productos', ({ data }) => data.draft !== true)).filter(
+  const productos = (await getCollection('productos', ({ data }) => !estaOculto(data))).filter(
     (p) => p.data.category === categoriaId && visibleEnListadoTienda(p.data)
   );
 

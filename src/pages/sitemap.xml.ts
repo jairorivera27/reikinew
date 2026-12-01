@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { CATEGORIAS, PRODUCTOS_POR_PAGINA, urlCategoria, urlProducto } from '../config/categorias-tienda';
 import { DESCUENTOS_URL } from '../utils/descuentos';
+import { estaOculto } from '../utils/productoOculto';
 
 /**
  * Genera dinámicamente el sitemap.xml para SEO.
@@ -17,7 +18,7 @@ export const GET: APIRoute = async () => {
   // Obtener todas las entradas de colecciones dinámicas
   const servicios = await getCollection('servicios');
   const blogPosts = await getCollection('blog');
-  const productos = await getCollection('productos', ({ data }) => data.draft !== true);
+  const productos = await getCollection('productos', ({ data }) => !estaOculto(data));
 
   // Páginas estáticas - Optimizadas para SEO de energía solar en Colombia/Medellín
   const staticPages = [

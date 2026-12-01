@@ -36,6 +36,8 @@ for (const f of files) {
   if (stock.includes('oculto') || stock.includes('hidden')) continue;
   // Los productos ocultos (draft) no tienen página en la tienda: el bot no debe ofrecerlos con un link roto.
   if (getScalar(fm, 'draft').toLowerCase() === 'true') continue;
+  // Regla fija (30/11/2026): paneles de menos de $400.000 no se ofrecen, aunque no estén en draft.
+  if (getScalar(fm, 'category') === 'paneles' && Number(getScalar(fm, 'price').replace(/\D/g, '') || 0) < 400000) continue;
   const title = getScalar(fm, 'title');
   if (!title) continue;
   out.push({

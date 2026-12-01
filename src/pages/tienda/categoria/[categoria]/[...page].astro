@@ -1,4 +1,5 @@
 ---
+import { estaOculto } from '../../../../utils/productoOculto';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { GetStaticPaths, Page } from 'astro';
@@ -24,7 +25,7 @@ import { calcularFacetas, type FacetasCategoria } from '../../../../utils/faceta
 import { visibleEnListadoTienda } from '../../../../utils/catalogoVisible';
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const productos = (await getCollection('productos', ({ data }) => data.draft !== true)).filter((p) =>
+  const productos = (await getCollection('productos', ({ data }) => !estaOculto(data))).filter((p) =>
     visibleEnListadoTienda(p.data)
   );
   const conteos: Record<string, number> = {};

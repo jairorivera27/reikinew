@@ -5,12 +5,13 @@ import { formatTipoPotenciaLine } from '../../../utils/productCardCompactMeta';
 import { precioNumero } from '../../../utils/calidadPrecio';
 import { visibleEnListadoTienda } from '../../../utils/catalogoVisible';
 import { fechaIngreso } from '../../../utils/preorden';
+import { estaOculto } from '../../../utils/productoOculto';
 
 /**
  * Índice ligero de TODOS los productos de la tienda para la barra de búsqueda en /tienda.
  */
 export const GET: APIRoute = async () => {
-  const productos = (await getCollection('productos', ({ data }) => data.draft !== true)).filter((p) =>
+  const productos = (await getCollection('productos', ({ data }) => !estaOculto(data))).filter((p) =>
     visibleEnListadoTienda(p.data)
   );
   const nombreCat = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre]));

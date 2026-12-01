@@ -1,4 +1,5 @@
 ---
+import { estaOculto } from '../utils/productoOculto';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { urlProducto } from '../config/categorias-tienda';
@@ -15,7 +16,7 @@ const MAX_PROMOS = 4;
  * Accesorios como breakers o fusibles ganan por precio unitario pero no representan la tienda.
  */
 const CATEGORIAS_PRINCIPALES = ['paneles', 'inversores', 'baterias', 'controladores', 'bombeo'];
-const productos = (await getCollection('productos', ({ data }) => data.draft !== true)).filter((p) =>
+const productos = (await getCollection('productos', ({ data }) => !estaOculto(data))).filter((p) =>
   visibleEnListadoTienda(p.data)
 );
 

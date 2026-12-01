@@ -142,6 +142,7 @@ function evaluate(data, slug) {
     blockers.push('imagen débil/pendiente');
   }
   if (data.draft === true || data.draft === 'true') blockers.push('draft');
+  if (data.category === 'paneles' && Number(String(data.price || '').replace(/\D/g, '') || 0) < 400000) blockers.push('panel < $400.000');
   if (!brand || /^sin\s*marca$/i.test(brand)) blockers.push('sin marca');
   if (String(data.stock || '').toLowerCase() === 'agotado') blockers.push('agotado');
 

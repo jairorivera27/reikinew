@@ -1,4 +1,5 @@
 ---
+import { estaOculto } from '../../utils/productoOculto';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Header from '../../components/Header.astro';
@@ -35,7 +36,7 @@ import { calcularValor, etiquetaPrecioPorUnidad } from '../../utils/calidadPreci
 import { productoMuestraMasIva } from '../../utils/precioIva';
 
 export async function getStaticPaths() {
-  const productos = await getCollection('productos', ({ data }) => data.draft !== true);
+  const productos = await getCollection('productos', ({ data }) => !estaOculto(data));
   return productos.map((producto) => ({
     params: { slug: producto.slug },
     props: { producto },
@@ -56,7 +57,7 @@ const migas = migasProducto(d, producto.slug);
 const addiHint = getAddiInstallmentHint(d.price);
 const muestraMasIva = productoMuestraMasIva(String(d.category), d.title);
 
-const relacionados = (await getCollection('productos', ({ data }) => data.draft !== true))
+const relacionados = (await getCollection('productos', ({ data }) => !estaOculto(data)))
   .filter((p) => p.data.category === d.category && p.slug !== producto.slug && visibleEnListadoTienda(p.data))
   .sort((a, b) => (a.data.order || 0) - (b.data.order || 0))
   .slice(0, 4);
@@ -138,7 +139,7 @@ const mensajeFichaTecnica = encodeURIComponent(
 );
 
 // Precio por unidad de potencia, comparado con el resto de su categoría.
-const deLaCategoria = (await getCollection('productos', ({ data }) => data.draft !== true)).filter(
+const deLaCategoria = (await getCollection('productos', ({ data }) => !estaOculto(data))).filter(
   (p) => p.data.category === d.category
 );
 const precioUnitario = etiquetaPrecioPorUnidad(
