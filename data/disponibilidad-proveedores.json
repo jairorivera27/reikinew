@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-11-30 21:10",
+ "ultima_revision": "2026-12-01 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -509,7 +509,7 @@
    "consulta": "ok"
   },
   "bomba-sumergible-lapicero-dc-4a-11m3h-2200w-145m-cont-dy-d3600ac-dc-bom-4a2200-sc11-1": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -714,7 +714,7 @@
    "consulta": "ok"
   },
   "deye-bateria-litio-tipo-rack-5kwh-alto-voltaje-51-2vdc-para-caja-de-control-bos-gm5-1": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -809,7 +809,7 @@
    "consulta": "ok"
   },
   "deye-microinversor-on-grid-2000w-bifasico-sun-m200g4-eu-q0-i220v": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1418,47 +1418,12 @@
    "stockBajo": false,
    "consulta": "ok"
   },
-  "panel-solar-monocristalino-tensite-240w-1002223": {
-   "stock": "pre-orden",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
   "panel-solar-trina-vertex-n-tsm-neg19rc-20-600w-bifacial": {
    "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
   "protector-de-bateria-victron-12-24v-100a-smart-batteryprotect-12-24v": {
-   "stock": "disponible",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
-  "restar-panel-monocristalino-100w-voc-21-4-isc-6-13": {
-   "stock": "disponible",
-   "stockBajo": true,
-   "consulta": "ok"
-  },
-  "restar-panel-monocristalino-165w-voc-22-2-isc-9-78": {
-   "stock": "disponible",
-   "stockBajo": true,
-   "consulta": "ok"
-  },
-  "restar-panel-monocristalino-175w-voc-24-50-isc-8-94": {
-   "stock": "disponible",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
-  "restar-panel-monocristalino-40w-voc-21-6-isc-2-45": {
-   "stock": "pre-orden",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
-  "restar-panel-policristalino-25w-voc-21-6-isc-1-23": {
-   "stock": "disponible",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
-  "restar-panel-policristalino-30w-voc-22-4-isc-1-73": {
    "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
@@ -1473,17 +1438,7 @@
    "stockBajo": false,
    "consulta": "ok"
   },
-  "sunera-panel-flexible-plegable-28w": {
-   "stock": "disponible",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
   "sunera-panel-monocristalino-100w-voc-22-6-isc-5-65": {
-   "stock": "disponible",
-   "stockBajo": false,
-   "consulta": "ok"
-  },
-  "sunera-panel-policristalino-100w-voc-21-5-isc-5-56": {
    "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
@@ -2225,7 +2180,7 @@
   },
   "bloque-de-distribucion-tbloc-sdb-1000v-ac-dc-160a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "bloque-de-terminales-exclusivo-para-tableros-abb-mistral": {
@@ -3234,7 +3189,7 @@
    "consulta": "ok"
   },
   "tablero-de-sobreponer-abb-12-modulos-ip65-retie": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
