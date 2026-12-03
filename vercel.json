@@ -66,6 +66,11 @@
   ],
   "redirects": [
     {
+      "source": "/tienda/panel-solar-trina-vertex-n-tsm-ne19r-605w",
+      "destination": "/tienda/categoria/paneles",
+      "permanent": true
+    },
+    {
       "source": "/tienda/inversor-solar-hibrido-deye-12kw-sun-12k-sg01lp1-us",
       "destination": "/tienda/inversor-hibrido-trifasico-deye-12kw-sun-12k-sg01hp3-us-am2",
       "permanent": true
