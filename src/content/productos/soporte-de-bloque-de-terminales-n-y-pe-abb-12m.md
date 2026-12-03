@@ -13,7 +13,7 @@ specifications:
 brand: "Abb"
 model: "1SPE007715F0752"
 sku: "SNO-1SPE007715F0752"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: false
