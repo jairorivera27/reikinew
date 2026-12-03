@@ -67,7 +67,7 @@
   "redirects": [
     {
       "source": "/tienda/panel-solar-trina-vertex-n-tsm-ne19r-605w",
-      "destination": "/tienda/categoria/paneles",
+      "destination": "/tienda/categoria/paneles-solares",
       "permanent": true
     },
     {
