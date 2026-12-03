@@ -256,11 +256,13 @@ export async function cotizar({ origen, destino, paquetes }) {
 }
 
 /** Compra la guía. Devuelve { guia, trackUrl, label, precio, saldo, shipmentId, carrier, service }. */
-export async function generarGuia({ origen, destino, paquetes, carrier, service, referencia, comentario, sucursal }) {
+export async function generarGuia({ origen, destino, paquetes, carrier, service, referencia, comentario, sucursal, sucursalOrigen }) {
   // Entrega en oficina de la transportadora (servicios "Domicilio - Oficina"): el código de la oficina va en el destino
   const dest = sucursal ? { ...destino, branchCode: String(sucursal) } : destino;
+  // Entrega del paquete en una oficina de la transportadora (sin recogida en bodega)
+  const orig = sucursalOrigen ? { ...origen, branchCode: String(sucursalOrigen) } : origen;
   const j = await api('POST', '/ship/generate/', {
-    origin: origen,
+    origin: orig,
     destination: dest,
     packages: paquetes,
     settings: { currency: 'COP', printFormat: 'PDF', printSize: 'PAPER_4X6', comments: s(comentario, 120) || undefined },

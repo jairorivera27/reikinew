@@ -335,7 +335,7 @@ export default async function handler(req, res) {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       if (!body.carrier) return send(res, 400, { ok: false, error: 'Escoge una transportadora.' });
       try {
-        const r = await despacharVentaEnvia(body.id, { bodegaId: body.bodegaId, paquetes: body.paquetes, carrier: body.carrier, service: body.service, recogida: body.recogida, items: body.items, forzar: !!body.forzar, sucursal: body.sucursal || '' }, by);
+        const r = await despacharVentaEnvia(body.id, { bodegaId: body.bodegaId, paquetes: body.paquetes, carrier: body.carrier, service: body.service, recogida: body.recogida, items: body.items, forzar: !!body.forzar, sucursal: body.sucursal || '', sucursalOrigen: body.sucursalOrigen || '' }, by);
         return send(res, 200, { ok: true, guia: r.guia, recogida: r.recogida, bodegasPendientes: r.bodegasPendientes, expediente: { ...r.exp, resumen: resumen(r.exp) } });
       } catch (err) {
         return send(res, 400, { ok: false, error: err.message });
