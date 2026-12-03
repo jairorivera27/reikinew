@@ -335,10 +335,19 @@ export default async function handler(req, res) {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       if (!body.carrier) return send(res, 400, { ok: false, error: 'Escoge una transportadora.' });
       try {
-        const r = await despacharVentaEnvia(body.id, { bodegaId: body.bodegaId, paquetes: body.paquetes, carrier: body.carrier, service: body.service, recogida: body.recogida, items: body.items, forzar: !!body.forzar }, by);
+        const r = await despacharVentaEnvia(body.id, { bodegaId: body.bodegaId, paquetes: body.paquetes, carrier: body.carrier, service: body.service, recogida: body.recogida, items: body.items, forzar: !!body.forzar, sucursal: body.sucursal || '' }, by);
         return send(res, 200, { ok: true, guia: r.guia, recogida: r.recogida, bodegasPendientes: r.bodegasPendientes, expediente: { ...r.exp, resumen: resumen(r.exp) } });
       } catch (err) {
         return send(res, 400, { ok: false, error: err.message });
+      }
+    }
+    if (op === 'envia-sucursales') {
+      if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
+      try {
+        const { sucursales } = await import('../envia.js');
+        return send(res, 200, { ok: true, sucursales: await sucursales(body.carrier, { ciudad: body.ciudad, departamento: body.departamento }) });
+      } catch (err) {
+        return send(res, 400, { ok: false, error: String(err?.message || err) });
       }
     }
     if (op === 'envia-guias') {

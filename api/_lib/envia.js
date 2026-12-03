@@ -256,10 +256,12 @@ export async function cotizar({ origen, destino, paquetes }) {
 }
 
 /** Compra la guía. Devuelve { guia, trackUrl, label, precio, saldo, shipmentId, carrier, service }. */
-export async function generarGuia({ origen, destino, paquetes, carrier, service, referencia, comentario }) {
+export async function generarGuia({ origen, destino, paquetes, carrier, service, referencia, comentario, sucursal }) {
+  // Entrega en oficina de la transportadora (servicios "Domicilio - Oficina"): el código de la oficina va en el destino
+  const dest = sucursal ? { ...destino, branchCode: String(sucursal) } : destino;
   const j = await api('POST', '/ship/generate/', {
     origin: origen,
-    destination: destino,
+    destination: dest,
     packages: paquetes,
     settings: { currency: 'COP', printFormat: 'PDF', printSize: 'PAPER_4X6', comments: s(comentario, 120) || undefined },
     // Algunas transportadoras (p. ej. Interrapidísimo) aceptan máximo 20 caracteres en la referencia
@@ -281,6 +283,22 @@ export async function generarGuia({ origen, destino, paquetes, carrier, service,
     carrier: d.carrier || carrier,
     service: d.service || service,
   };
+}
+
+/** Oficinas de la transportadora en una ciudad (para entregas en oficina). */
+export async function sucursales(carrier, { ciudad = '', departamento = '' } = {}) {
+  const q = new URLSearchParams({ type: '2', limitBranches: '50' });
+  if (ciudad) q.set('locality', ciudad);
+  if (departamento) q.set('state', departamento);
+  const j = await queries('GET', `/branches/${encodeURIComponent(String(carrier).toLowerCase())}/CO?${q}`);
+  const lista = Array.isArray(j) ? j : j?.data || [];
+  return lista.map((b) => ({
+    codigo: b.branch_code || b.branchCode || '',
+    nombre: b.reference || b.name || b.branch_name || '',
+    direccion: [b.address?.street, b.address?.number, b.address?.district || b.address?.neighborhood].filter(Boolean).join(' ') || b.address?.address || b.direccion || '',
+    ciudad: b.address?.city || b.city || '',
+    raw: JSON.stringify(b).slice(0, 400),
+  }));
 }
 
 /** Pide la recogida en la bodega. fecha 'YYYY-MM-DD', horas enteras (9–17). */

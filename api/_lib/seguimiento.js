@@ -1195,7 +1195,7 @@ function resumenDespachos(exp) {
 }
 
 /** Compra la guía de una bodega, pide la recogida y la agrega a los despachos de la venta (una guía por bodega). */
-export async function despacharVentaEnvia(id, { bodegaId, paquetes, carrier, service, recogida, items, cerrarEtapas = true, forzar = false } = {}, by = 'panel') {
+export async function despacharVentaEnvia(id, { bodegaId, paquetes, carrier, service, recogida, items, cerrarEtapas = true, forzar = false, sucursal = '' } = {}, by = 'panel') {
   // Evitar guías duplicadas: si estos equipos ya tienen guía (doble clic, reintento tras un corte), no se compra otra
   const previo = await getExpediente(id);
   const pedidos = Array.isArray(items) ? items.map(Number) : [];
@@ -1207,7 +1207,7 @@ export async function despacharVentaEnvia(id, { bodegaId, paquetes, carrier, ser
   // Referencia corta (máx. 20 caracteres): el número de cotización sin espacios o, si es más largo, el id de la venta
   const cot = String((d.exp.cotizacion && d.exp.cotizacion.numero) || '').replace(/\s+/g, '');
   const ref = cot && cot.length <= 20 ? cot : d.exp.id;
-  const g = await d.envia.generarGuia({ origen: d.origen, destino: d.destino, paquetes: d.paquetes, carrier, service, referencia: ref, comentario: `Venta ${d.exp.id}` });
+  const g = await d.envia.generarGuia({ origen: d.origen, destino: d.destino, paquetes: d.paquetes, carrier, service, referencia: ref, comentario: `Venta ${d.exp.id}`, sucursal });
   let pickup = null;
   if (recogida && recogida.fecha) {
     try {
