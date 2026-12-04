@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-02 21:00",
+ "ultima_revision": "2026-12-03 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -474,7 +474,7 @@
    "consulta": "ok"
   },
   "bateria-solar-litio-felicity-48v-11-8kwh-1880845": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -829,12 +829,12 @@
    "consulta": "ok"
   },
   "dps-supresor-suntree-40ka-dc-5504116": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "dps-supresor-suntree-40ka-dc-5504138": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1856,7 +1856,7 @@
   "inversor-cargador-rack-phvolt-3000-w-48-v-eos3000": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "no-encontrado"
+   "consulta": "ok"
   },
   "bateria-de-litio-tensite-4-8-kwh-48-v-ts-l5000-lv": {
    "stock": "pre-orden",
@@ -2634,7 +2634,7 @@
    "consulta": "ok"
   },
   "cable-10awg-mtw-flexible-verde-amarillo-tableros-y-cableado-interno-de-baja-tension-c": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2879,7 +2879,7 @@
    "consulta": "ok"
   },
   "fusible-feeo-para-sistemas-fotovoltaicos-off-grid-categoria-gpv-6a": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },

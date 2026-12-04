@@ -13,7 +13,7 @@ specifications:
 brand: "Feeo"
 model: "FDS-32-6"
 sku: "SNO-FDS-32-6"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
