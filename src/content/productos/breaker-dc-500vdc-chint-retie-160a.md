@@ -13,11 +13,10 @@ specifications:
 brand: "Chint"
 model: "NM8NDC-250B-160A"
 sku: "SNO-NM8NDC-250B-160A"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
-stockBajo: true
 ---
 
 Proveedor: Suneo Energy (NM8NDC-250B-160A).

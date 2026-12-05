@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-03 20:59",
+ "ultima_revision": "2026-12-04 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -2209,8 +2209,8 @@
    "consulta": "ok"
   },
   "breaker-dc-500vdc-chint-retie-160a": {
-   "stock": "disponible",
-   "stockBajo": true,
+   "stock": "pre-orden",
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-4p-dc-feeo-1000vdc-retie-80a": {
@@ -2249,8 +2249,8 @@
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-3p-63a": {
-   "stock": "disponible",
-   "stockBajo": true,
+   "stock": "pre-orden",
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-ac-siemens-tripolar-415vac-3vj-80a": {
@@ -2275,7 +2275,7 @@
   },
   "breaker-ac-siemens-230-400vac-2p-32a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-40a": {
@@ -2305,7 +2305,7 @@
   },
   "breaker-ac-siemens-230-400vac-2p-50a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-63a": {
@@ -2349,8 +2349,8 @@
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-1p-63a": {
-   "stock": "disponible",
-   "stockBajo": true,
+   "stock": "pre-orden",
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-1p-80a": {
@@ -2429,7 +2429,7 @@
    "consulta": "ok"
   },
   "breaker-dc-chint-250vdc-retie-10a": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
