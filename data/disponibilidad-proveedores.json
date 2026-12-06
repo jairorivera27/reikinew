@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-04 20:59",
+ "ultima_revision": "2026-12-05 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -1179,7 +1179,7 @@
    "consulta": "ok"
   },
   "inversor-solar-off-grid-tensite-6-5kw-3004117": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
