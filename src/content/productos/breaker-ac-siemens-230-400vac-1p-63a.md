@@ -13,10 +13,11 @@ specifications:
 brand: "Siemens"
 model: "5SL6163-7MB"
 sku: "SNO-5SL6163-7MB"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: false
+stockBajo: true
 ---
 
 Proveedor: Suneo Energy (5SL6163-7MB).
