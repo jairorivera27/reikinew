@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node scripts/test-whatsapp-intents.mjs && node scripts/build-whatsapp-product-index.mjs && astro build",
+    "build": "node scripts/test-whatsapp-intents.mjs && node scripts/build-whatsapp-product-index.mjs && node scripts/fv-catalogo.mjs && astro build",
     "test:intents": "node scripts/test-whatsapp-intents.mjs",
     "index:whatsapp": "node scripts/build-whatsapp-product-index.mjs",
     "preview": "astro preview",

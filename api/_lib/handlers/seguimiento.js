@@ -234,6 +234,11 @@ export default async function handler(req, res) {
       if (op === 'compras') return send(res, 200, { ok: true, ...(await comprasPendientes({ todos: q.todos === '1' })) });
       if (op === 'desempeno') return send(res, 200, { ok: true, ...(await calcularDesempeno()) });
       if (op === 'equipos') return send(res, 200, { ok: true, ...(await equiposComprometidos()) });
+      if (op === 'fv-list') {
+        if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
+        const fv = await import('../disenos-fv.js');
+        return send(res, 200, { ok: true, disenos: await fv.listarDisenos(), datos: await fv.leerDatosTecnicos() });
+      }
       return send(res, 400, { ok: false, error: 'op desconocida' });
     }
 
@@ -618,6 +623,21 @@ export default async function handler(req, res) {
           return send(res, 200, { ok: true, resultados: out });
         }
         return send(res, 200, { ok: true, borradores: await a.borradoresRecientes() });
+      } catch (err) {
+        return send(res, 400, { ok: false, error: String(err?.message || err) });
+      }
+    }
+    if (op === 'fv-get' || op === 'fv-save' || op === 'fv-del' || op === 'fv-datos') {
+      if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
+      const fv = await import('../disenos-fv.js');
+      try {
+        if (op === 'fv-get') {
+          const d = await fv.leerDiseno(body.id);
+          return d ? send(res, 200, { ok: true, diseno: d }) : send(res, 404, { ok: false, error: 'No existe.' });
+        }
+        if (op === 'fv-save') return send(res, 200, { ok: true, diseno: await fv.guardarDiseno(body.diseno, by) });
+        if (op === 'fv-del') return send(res, 200, { ok: await fv.borrarDiseno(String(body.id || '')) });
+        return send(res, 200, { ok: true, datos: await fv.guardarDatosTecnicos(body.producto, body.datos, by) });
       } catch (err) {
         return send(res, 400, { ok: false, error: String(err?.message || err) });
       }

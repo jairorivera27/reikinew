@@ -105,6 +105,9 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         <button type="button" class="cat-tab" role="tab" data-cat="proyecto">
           <i class="fas fa-solar-panel" aria-hidden="true"></i> Proyectos <span class="cat-count" data-count="proyecto"></span>
         </button>
+        <button type="button" class="cat-tab" role="tab" data-cat="disenofv">
+          <i class="fas fa-drafting-compass" aria-hidden="true"></i> Diseño FV
+        </button>
         <button type="button" class="cat-tab" role="tab" data-cat="compras">
           <i class="fas fa-boxes" aria-hidden="true"></i> Por comprar <span class="cat-count" data-count="compras"></span>
         </button>
@@ -165,6 +168,10 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         </section>
         <p id="seg-status" class="dash-status" aria-live="polite"></p>
         <section id="seg-grid" class="seg-grid"></section>
+      </div>
+
+      <div id="pane-disenofv" hidden>
+        <div id="fv-body"></div>
       </div>
 
       <div id="pane-compras" hidden>
@@ -1094,6 +1101,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           $('pane-compras').hidden = cat !== 'compras';
           $('pane-cotizaciones').hidden = cat !== 'cotizaciones';
           $('pane-desempeno').hidden = cat !== 'desempeno';
+          $('pane-disenofv').hidden = cat !== 'disenofv';
           if (cat === 'tienda' || cat === 'proyecto') render();
           if (window.reikiPanes && window.reikiPanes[cat]) window.reikiPanes[cat]();
           if (cat === 'desempeno') loadDesempeno();
@@ -1349,6 +1357,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
     <script is:inline src="/admin/panel-envios.js?v=20261126a"></script>
     <script is:inline src="/admin/panel-carrusel.js?v=20261118a"></script>
     <script is:inline src="/admin/panel-cotizaciones.js?v=20261126a"></script>
+    <script is:inline src="/admin/fv-motor.js?v=20261208a"></script>
+    <script is:inline src="/admin/panel-fv.js?v=20261208a"></script>
 
     <script is:inline define:vars={{ MOCKS: pedidosMocks }}>
       (function () {

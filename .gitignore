@@ -57,3 +57,4 @@ imagenes-proveedores/
 
 # Excel interno con costos de proveedor (NUNCA subir: el repositorio es público)
 data/Catalogo_Reiki_*.xlsx
+public/admin/fv-catalogo.json
