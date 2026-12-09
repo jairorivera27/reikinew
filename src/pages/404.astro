@@ -3,9 +3,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import SEO from '../components/SEO.astro';
-import categorias from '../config/categorias-tienda.json';
+import { CATEGORIAS } from '../config/categorias-tienda';
 
-const lista = (Array.isArray(categorias) ? categorias : [])
+const lista = CATEGORIAS
   .slice()
   .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))
   .slice(0, 8);

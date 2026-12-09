@@ -262,6 +262,21 @@ export default async function handler(req, res) {
       const e = await addPago(body.id, body.pago, by);
       return e ? send(res, 200, { ok: true, expediente: conResumen(e) }) : send(res, 404, { ok: false, error: 'No existe.' });
     }
+    if (op === 'oc-numero') {
+      // Número consecutivo de orden de compra por día: OC-AAAAMMDD-NN (Bogotá).
+      const dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }).replace(/-/g, '');
+      const redis = getRedis();
+      let n = 1;
+      if (redis) {
+        const k = 'reiki:oc:seq:' + dia;
+        n = Number(await redis.incr(k)) || 1;
+        await redis.expire(k, 3 * 86400);
+      } else n = Math.floor(Math.random() * 90) + 10;
+      const proveedor = String(body.proveedor || '').slice(0, 80);
+      const numero = 'OC-' + dia + '-' + String(n).padStart(2, '0');
+      console.log('[seguimiento] orden de compra', { numero, proveedor, by });
+      return send(res, 200, { ok: true, numero });
+    }
     if (op === 'compra') {
       const cambios = Array.isArray(body.cambios) ? body.cambios.slice(0, 200) : [];
       if (!cambios.length) return send(res, 400, { ok: false, error: 'Sin cambios.' });

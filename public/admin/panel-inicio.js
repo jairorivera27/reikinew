@@ -892,7 +892,9 @@
               esc(p.proveedor) +
               '"><i class="fas fa-copy" aria-hidden="true"></i> Copiar pedido</button><input class="pc-nota" id="pc-ref-' +
               esc(p.proveedor.replace(/\W/g, '')) +
-              '" placeholder="N.º de pedido (opcional)" aria-label="Número de pedido" /><button type="button" class="btn btn-primary seg-mini" data-pc-pedir="' +
+              '" placeholder="N.º de pedido (opcional)" aria-label="Número de pedido" /><button type="button" class="btn btn-primary seg-mini" data-pc-oc="' +
+              esc(p.proveedor) +
+              '"><i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar orden de compra</button><button type="button" class="btn btn-ghost seg-mini" data-pc-pedir="' +
               esc(p.proveedor) +
               '">Marcar ' +
               listos.length +
@@ -959,7 +961,68 @@
     );
   }
 
+  /** Orden de compra formal (numerada) para enviar al proveedor por WhatsApp. */
+  function textoOrdenCompra(p, numero) {
+    var hoy = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' });
+    var c = contactoProv(p.proveedor);
+    var grupos = {};
+    p.lineas.forEach(function (l) {
+      if (l.estado !== 'por_pedir' || l.pago === 'sin_pago') return;
+      var k = l.nombre + '|' + (l.codigo || '');
+      grupos[k] = grupos[k] || { nombre: l.nombre, codigo: l.codigo, n: 0 };
+      grupos[k].n += l.cantidad;
+    });
+    return (
+      'Hola' + (c && c.nombre ? ' ' + c.nombre.split(' ')[0] : '') + ', buen día.\n\n' +
+      '*ORDEN DE COMPRA ' + numero + '*\n' +
+      'Reiki Energía Solar SAS — NIT 901942389\n' +
+      'Fecha: ' + hoy + '\n\n' +
+      Object.keys(grupos)
+        .map(function (k) {
+          var g = grupos[k];
+          return '• ' + g.n + ' × ' + g.nombre + (g.codigo ? ' (ref. ' + g.codigo + ')' : '');
+        })
+        .join('\n') +
+      '\n\nPor favor confírmennos disponibilidad, valor total y tiempo de despacho, y envíen la factura a nombre de Reiki Energía Solar SAS citando la ' + numero + '. Gracias.'
+    );
+  }
+
   function enlazarCompras(body) {
+    body.querySelectorAll('[data-pc-oc]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var nombre = b.getAttribute('data-pc-oc');
+        var p = pc.datos.porProveedor.find(function (x) {
+          return x.proveedor === nombre;
+        });
+        if (!p) return;
+        var lineas = p.lineas.filter(function (l) {
+          return l.estado === 'por_pedir' && l.pago !== 'sin_pago';
+        });
+        if (!lineas.length) return;
+        var c = contactoProv(nombre);
+        if (!c || !c.celular) {
+          alert('No hay WhatsApp de ' + nombre + '. Agrégalo en "Contactos de proveedores" (arriba en esta página).');
+          return;
+        }
+        if (!window.confirm('Se enviará a ' + nombre + ' una orden de compra con ' + lineas.length + ' línea(s) y quedarán marcadas como pedidas. ¿Continuar?')) return;
+        var w = window.open('about:blank', '_blank');
+        try {
+          var j = await S().api('oc-numero', { proveedor: nombre });
+          var url = 'https://wa.me/' + c.celular + '?text=' + encodeURIComponent(textoOrdenCompra(p, j.numero));
+          if (w) w.location.href = url;
+          else window.open(url, '_blank');
+          guardar(
+            lineas.map(function (l) {
+              return { id: l.id, idx: l.idx, estado: 'pedido', nota: j.numero };
+            }),
+            'Orden ' + j.numero + ' enviada. Marcando como pedidas…'
+          );
+        } catch (err) {
+          if (w) w.close();
+          alert('No se pudo generar la orden de compra: ' + err.message);
+        }
+      });
+    });
     body.querySelectorAll('[data-item-bodega]').forEach(function (sel) {
       sel.addEventListener('change', async function () {
         var k = sel.getAttribute('data-item-bodega').split('|');

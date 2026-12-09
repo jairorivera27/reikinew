@@ -485,7 +485,7 @@ export async function expedienteDesdePedido(order) {
   if (redis) {
     const ya = await redis.get(link);
     if (ya) return null;
-    const ok = await redis.set(link, 'creando', { nx: true });
+    const ok = await redis.set(link, 'creando', { nx: true, ex: 600 });
     if (!ok) return null;
   }
   const c = order.client || {};

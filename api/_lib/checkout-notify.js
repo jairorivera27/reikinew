@@ -218,6 +218,24 @@ export async function upsertCheckoutSnapshot(input = {}, { trusted = false } = {
 }
 
 /**
+ * Pago confirmado → expediente de venta de una vez (correo de compra confirmada al cliente,
+ * equipos en "Por comprar" y borrador de factura). Idempotente: si ya existe, no hace nada.
+ */
+export async function crearExpedienteSiPagado(order) {
+  const st = String(order?.status || '').toLowerCase();
+  if (!order?.orderId || st !== 'approved') return null;
+  try {
+    const { expedienteDesdePedido, facturaAuto } = await import('./seguimiento.js');
+    const exp = await expedienteDesdePedido(order);
+    if (exp) await facturaAuto(exp, 'tienda web').catch(() => null);
+    return exp;
+  } catch (err) {
+    console.error('[checkout] no se pudo crear el expediente', order.orderId, err?.message || err);
+    return null;
+  }
+}
+
+/**
  * ¿El monto cobrado coincide con lo que debía pagar el pedido?
  * Usa los totales calculados en el servidor al registrar el pedido (precios del catálogo).
  * @returns {{ ok: boolean, motivo?: string }}
@@ -253,6 +271,7 @@ export async function markCheckoutPaidFromWompi(tx, snapshot = {}) {
       revisar: prevStatus === 'revisar',
       motivo: prev.revisarMotivo,
     });
+    await crearExpedienteSiPagado(prev);
     return { ok: true, orderId: reference, notified, already: true, phone: prev?.client?.phone || null };
   }
 
@@ -288,6 +307,7 @@ export async function markCheckoutPaidFromWompi(tx, snapshot = {}) {
 
   if (!check.ok) console.warn('[checkout] pago Wompi a revisar', { orderId: reference, motivo: check.motivo });
   const notified = await notifyOrder(order, 'ownerNotified', { revisar: !check.ok, motivo: check.motivo });
+  if (check.ok) await crearExpedienteSiPagado(order);
   return { ok: true, orderId: reference, notified, revisar: !check.ok, phone: order?.client?.phone || null };
 }
 
@@ -324,6 +344,7 @@ export async function markCheckoutPaidFromAddi(orderId, meta = {}) {
   const prevStatus = String(prev.status || '').toLowerCase();
   if (prevStatus === 'approved' || prevStatus === 'revisar') {
     const notified = await notifyOrder(prev, 'ownerNotified', { revisar: prevStatus === 'revisar', motivo: prev.revisarMotivo });
+    await crearExpedienteSiPagado(prev);
     return { ok: true, orderId: id, notified, already: true, phone: prev.client?.phone || null };
   }
 
@@ -353,6 +374,7 @@ export async function markCheckoutPaidFromAddi(orderId, meta = {}) {
 
   if (!check.ok) console.warn('[checkout] pago Addi a revisar', { orderId: id, motivo: check.motivo });
   const notified = await notifyOrder(order, 'ownerNotified', { revisar: !check.ok, motivo: check.motivo });
+  if (check.ok) await crearExpedienteSiPagado(order);
   return { ok: true, orderId: id, notified, revisar: !check.ok, phone: order?.client?.phone || null };
 }
 

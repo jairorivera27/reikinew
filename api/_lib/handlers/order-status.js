@@ -48,6 +48,8 @@ export default async function handler(req, res) {
         revisarMotivo: null,
       });
       console.log('[order-status] pago confirmado a mano', { orderId });
+      const { crearExpedienteSiPagado } = await import('../checkout-notify.js');
+      await crearExpedienteSiPagado(aprobado);
       res.statusCode = 200;
       return res.end(JSON.stringify({ ok: true, order: aprobado }));
     }

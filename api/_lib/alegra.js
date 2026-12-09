@@ -61,6 +61,7 @@ async function alegra(method, path, body) {
 
 /* ---------------- IVA por ítem (reglas de Reiki) ---------------- */
 const EXCLUIDOS = /(panel|m[oó]dulo fotovolt|inversor|microinversor|reflector|luminaria|l[aá]mpara solar|bomba solar|bombeo|controlador de bomba|variador.*bomba)/i;
+const ESTRUCTURA = /(estructura|riel|soporte para panel|kit de montaje)/i;
 const GRAVADOS = /(bater[ií]a|medidor|\btc\b|transformador de corriente|breaker|interruptor|dps|supresor|protecci|cable|conector|mc4|estructura|riel|tablero|caja|fusible|wifi|wi-fi|dongle|accesorio|env[ií]o|flete|transporte|mano de obra|instalaci|retie|legalizaci|ingenier)/i;
 
 export function ivaDeItem(it, modo = 'tienda') {
@@ -79,16 +80,26 @@ export function lineasFactura(exp) {
   const sinCosto = (exp.items || []).filter((it) => !(Number(it.precioUnit) > 0) && Number(it.cantidad) > 0).map((it) => `${it.cantidad} ${it.nombre}`);
   const calc = (modo) => {
     const lineas = items.map((it) => {
-      const iva = ivaDeItem(it, modo);
-      return { ...it, iva, base: it.precioUnit * it.cantidad, impuesto: Math.round(it.precioUnit * it.cantidad * (iva / 100)) };
+      const iva = ivaDeItem(it, modo === 'tiendaFinal' ? 'tienda' : modo);
+      // La tienda vende las estructuras a precio final (IVA incluido): en la factura la base es precio / 1,19.
+      const incluido = modo === 'tiendaFinal' && iva === 19 && ESTRUCTURA.test(`${it.nombre || ''} ${it.categoria || ''}`);
+      const precioUnit = incluido ? Math.round((it.precioUnit / 1.19) * 100) / 100 : it.precioUnit;
+      const base = precioUnit * it.cantidad;
+      return { ...it, precioUnit, iva, base, impuesto: incluido ? it.precioUnit * it.cantidad - base : Math.round(base * (iva / 100)) };
     });
     const total = lineas.reduce((a, l) => a + l.base + l.impuesto, 0);
     return { modo, lineas, total };
   };
   const objetivo = Number(exp.total) || 0;
   const a = calc('tienda');
+  const f = calc('tiendaFinal');
   const b = calc('todo');
-  const elegido = !objetivo || Math.abs(a.total - objetivo) <= Math.abs(b.total - objetivo) ? a : b;
+  const dif = (x) => Math.abs(x.total - objetivo);
+  let elegido = a;
+  if (objetivo) {
+    if (dif(f) < dif(elegido)) elegido = f;
+    if (dif(b) < dif(elegido)) elegido = b;
+  }
   return { ...elegido, objetivo, diferencia: objetivo ? elegido.total - objetivo : 0, sinCosto };
 }
 
