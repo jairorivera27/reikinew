@@ -61,7 +61,13 @@ export function formatCheckoutOwnerMessage(order, { unverified = false } = {}) {
     `Total: ${formatCop(order.totalAmount)} (NO incluye envío: cotizar flete)\n` +
     `Productos:\n${itemsSummary(order.items)}\n` +
     (order.wompiTransactionId ? `Tx Wompi: ${order.wompiTransactionId}\n` : '') +
-    (order.addiApplicationId ? `Addi app: ${order.addiApplicationId}\n` : '')
+    (order.addiApplicationId ? `Addi app: ${order.addiApplicationId}\n` : '') +
+    (order.sumasNut
+      ? `SUMAS NUT: ${order.sumasNut}` +
+        (order.sumasInstallments ? ` · ${order.sumasInstallments} cuotas` : '') +
+        (order.sumasCreditNumber ? ` · crédito ${order.sumasCreditNumber}` : '') +
+        '\n'
+      : '')
   ).trim();
 }
 
@@ -74,7 +80,7 @@ async function notifyOrder(order, flagField = 'ownerNotified', opts = {}) {
   try {
     result = await notifyOwner(formatCheckoutOwnerMessage(order, opts), cfg, {
       titulo: opts.unverified
-        ? `Addi pendiente - ${phoneDisp}`
+        ? `${String(order.gateway || 'addi').toUpperCase() === 'SUMAS' ? 'SUMAS' : 'Addi'} pendiente - ${phoneDisp}`
         : `Pago ${String(order.gateway || '').toUpperCase()} ${formatCop(order.totalAmount)} - ${phoneDisp}`,
       nombre: order.client?.fullName || 'Cliente',
       ciudad: addr.city || phoneDisp,
@@ -236,6 +242,33 @@ export async function markCheckoutPaidFromAddi(orderId, meta = {}) {
     shippingAddress: meta.shippingAddress,
     addiApplicationId: meta.applicationId || null,
     paidAt: new Date().toISOString(),
+  });
+
+  const notified = await notifyOrder(order);
+  return { ok: true, orderId: id, notified, phone: order?.client?.phone || null };
+}
+
+/**
+ * SUMAS confirmó (vía API de estado, nunca solo por el payload del webhook) que el crédito quedó aprobado.
+ * Idempotente: notifyOrder no repite el aviso si ownerNotified ya está en true.
+ */
+export async function markCheckoutPaidFromSumas(orderId, meta = {}) {
+  const id = String(orderId || '').trim();
+  if (!id) return { ok: false, reason: 'no_order_id' };
+  if (String(meta.status || '').toLowerCase() !== 'approved') {
+    return { ok: false, reason: 'not_approved', status: meta.status };
+  }
+
+  const prev = await getCheckoutOrder(id);
+  if (!prev) return { ok: false, reason: 'order_not_found' };
+
+  const order = await patchCheckoutOrder(id, {
+    gateway: 'sumas',
+    status: 'approved',
+    paidAt: prev.paidAt || new Date().toISOString(),
+    sumasNut: meta.nut || prev.sumasNut || null,
+    sumasCreditNumber: meta.creditNumberSumas || prev.sumasCreditNumber || null,
+    sumasInstallments: meta.installments || prev.sumasInstallments || null,
   });
 
   const notified = await notifyOrder(order);

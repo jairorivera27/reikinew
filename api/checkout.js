@@ -6,6 +6,9 @@
  *   POST /api/addi-confirm-order   → ?accion=addi-confirm
  *   GET  /api/order-pdf            → ?accion=order-pdf
  *   GET|POST /api/seguimiento      → ?accion=seguimiento (compras en tienda y proyectos)
+ *   POST /api/sumas-checkout       → ?accion=sumas-checkout (crédito SUMAS: crea transacción)
+ *   GET  /api/sumas-status         → ?accion=sumas-status   (estado real en SUMAS)
+ *   POST /api/sumas-webhook        → ?accion=sumas-webhook  (notificación firmada SUMAS)
  */
 import registerCheckout from './_lib/handlers/register-checkout.js';
 import ordersSearch from './_lib/handlers/orders-search.js';
@@ -14,6 +17,7 @@ import orderPdf from './_lib/handlers/order-pdf.js';
 import orderStatus from './_lib/handlers/order-status.js';
 import seguimiento from './_lib/handlers/seguimiento.js';
 import encuesta from './_lib/handlers/encuesta.js';
+import { sumasCheckout, sumasStatus, sumasWebhook } from './_lib/handlers/sumas.js';
 
 const HANDLERS = {
   register: registerCheckout,
@@ -23,6 +27,9 @@ const HANDLERS = {
   'order-status': orderStatus,
   seguimiento,
   encuesta,
+  'sumas-checkout': sumasCheckout,
+  'sumas-status': sumasStatus,
+  'sumas-webhook': sumasWebhook,
 };
 
 export default async function handler(req, res) {

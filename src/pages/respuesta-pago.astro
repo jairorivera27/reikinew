@@ -700,6 +700,85 @@ const emailjsTemplateId =
           var params = new URLSearchParams(window.location.search);
           if (tryLocalMock(params)) return;
 
+          // Retorno desde SUMAS (CallbackUrl + ?nut=). El estado real se consulta en el servidor.
+          if (String(params.get('gateway') || '').toLowerCase() === 'sumas') {
+            var custSumas = loadLocalJson(LS_CUSTOMER_KEY) || {};
+            var refSumas =
+              params.get('orderId') || (custSumas && custSumas.orderId) || localStorage.getItem('reiki_checkout_reference') || '';
+            var nutSumas = params.get('nut') || '';
+            var waSumas = function (txt) {
+              return 'https://wa.me/573004052638?text=' + encodeURIComponent(txt + ' Pedido ' + refSumas);
+            };
+
+            setStatus('pending', 'Confirmando tu pago con SUMAS…', 'Esto toma unos segundos. No cierres esta página.', refSumas ? 'Pedido: ' + refSumas : '', '');
+
+            var sumasState = 'unknown';
+            for (var intento = 0; intento < 8; intento++) {
+              try {
+                var qsS = '?orderId=' + encodeURIComponent(refSumas) + (nutSumas ? '&nut=' + encodeURIComponent(nutSumas) : '');
+                var rS = await fetch('/api/sumas-status' + qsS, { cache: 'no-store' });
+                var jS = await rS.json().catch(function () {
+                  return {};
+                });
+                sumasState = String((jS && jS.status) || 'unknown');
+              } catch (_eS) {
+                sumasState = 'unknown';
+              }
+              if (sumasState === 'approved' || sumasState === 'rejected' || sumasState === 'revisar') break;
+              await new Promise(function (r) {
+                setTimeout(r, 4000);
+              });
+            }
+
+            if (sumasState === 'approved') {
+              setStatus(
+                'success',
+                '¡Pago con SUMAS aprobado!',
+                'Tu crédito SUMAS quedó aprobado. Te contactaremos por WhatsApp para coordinar el envío de tu pedido.',
+                refSumas ? 'Pedido: ' + refSumas : '',
+                ''
+              );
+              setActions(
+                actionButton('/tienda', 'Seguir comprando') +
+                  actionButton(waSumas('Hola, pagué con SUMAS.'), 'Consultar mi pedido', 'pay-action-btn--ghost')
+              );
+              ofrecerResenaGoogle(refSumas, custSumas.email);
+              try {
+                localStorage.removeItem(LS_CART_KEY);
+                window.dispatchEvent(new CustomEvent('cartUpdated', { detail: { totalItems: 0 } }));
+              } catch (_eC) {}
+              return;
+            }
+
+            if (sumasState === 'rejected') {
+              setStatus(
+                'error',
+                'SUMAS no aprobó el pago',
+                'El pago no se completó (código incorrecto, tiempo vencido o cupo). Tu carrito sigue guardado: puedes intentarlo de nuevo o pagar con Wompi o Addi.',
+                refSumas ? 'Pedido: ' + refSumas : '',
+                ''
+              );
+              setActions(
+                actionButton('/carrito', 'Volver al carrito', 'pay-action-btn--error') +
+                  actionButton(waSumas('Hola, tuve un problema pagando con SUMAS.'), 'Ayuda por WhatsApp', 'pay-action-btn--ghost')
+              );
+              return;
+            }
+
+            setStatus(
+              'pending',
+              'Tu pago con SUMAS está en revisión',
+              'Aún no tenemos la confirmación final de SUMAS. Apenas llegue te avisamos por WhatsApp; no hace falta pagar de nuevo.',
+              refSumas ? 'Pedido: ' + refSumas : '',
+              ''
+            );
+            setActions(
+              actionButton('/', 'Ir al inicio') +
+                actionButton(waSumas('Hola, estoy esperando confirmación de SUMAS.'), 'WhatsApp', 'pay-action-btn--ghost')
+            );
+            return;
+          }
+
           // Retorno desde Addi (redirectionUrl). Addi casi nunca manda ?status=APPROVED.
           if (String(params.get('gateway') || '').toLowerCase() === 'addi') {
             var addiOrder = params.get('orderId') || params.get('order') || '';
