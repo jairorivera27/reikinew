@@ -25,6 +25,7 @@ const HANDLERS = {
   'order-status': orderStatus,
   seguimiento,
   encuesta,
+  'precio-carrito': precioCarrito,
 };
 
 export default async function handler(req, res) {
