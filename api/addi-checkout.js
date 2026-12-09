@@ -17,7 +17,8 @@ import {
   readJsonBody,
   removeAccents,
 } from './_lib/addi.js';
-import { saveCheckoutOrder } from './_lib/checkout-order-store.js';
+import { saveCheckoutOrder, getCheckoutOrder } from './_lib/checkout-order-store.js';
+import { datosVerificacion } from './_lib/precio-servidor.js';
 
 function cleanPhone(phone) {
   let digits = String(phone || '').replace(/\D/g, '');
@@ -113,7 +114,15 @@ export default async function handler(req, res) {
     const address = toAddress(body.shippingAddress || clientIn.address || {});
     const shippingAmount = Number(body.shippingAmount || 0) || 0;
 
+    const prevOrder = await getCheckoutOrder(orderId);
+    const prevStatus = String(prevOrder?.status || '').toLowerCase();
+    if (prevOrder && ['approved', 'completed', 'revisar'].includes(prevStatus)) {
+      res.statusCode = 409;
+      return res.end(JSON.stringify({ ok: false, error: 'Este pedido ya fue procesado.', code: 'ORDER_LOCKED' }));
+    }
+
     await saveCheckoutOrder({
+      ...datosVerificacion(items),
       orderId,
       reference: orderId,
       gateway: 'addi',

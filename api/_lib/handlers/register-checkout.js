@@ -4,7 +4,8 @@
  * Body: { orderId, gateway?, totalAmount, items[], client{}, shippingAddress? }
  */
 import { readJsonBody } from '../addi.js';
-import { saveCheckoutOrder, cleanDoc } from '../checkout-order-store.js';
+import { saveCheckoutOrder, getCheckoutOrder, cleanDoc } from '../checkout-order-store.js';
+import { datosVerificacion } from '../precio-servidor.js';
 import { isRedisConfigured } from '../whatsapp-redis.js';
 
 export default async function handler(req, res) {
@@ -46,7 +47,16 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ ok: false, error: 'items es obligatorio.' }));
     }
 
+    // Un pedido ya pagado o en revisión no se reinicia desde el navegador.
+    const prev = await getCheckoutOrder(orderId);
+    const prevStatus = String(prev?.status || '').toLowerCase();
+    if (prev && ['approved', 'completed', 'revisar'].includes(prevStatus)) {
+      res.statusCode = 409;
+      return res.end(JSON.stringify({ ok: false, error: 'Este pedido ya fue procesado.', code: 'ORDER_LOCKED' }));
+    }
+
     const doc = await saveCheckoutOrder({
+      ...datosVerificacion(items),
       orderId,
       reference: orderId,
       gateway: String(body.gateway || 'wompi').toLowerCase(),

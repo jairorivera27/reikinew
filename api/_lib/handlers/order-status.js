@@ -1,6 +1,7 @@
 /**
  * POST /api/checkout?accion=order-status
  * Body: { orderId, workflowStatus: 'nuevo'|'en_revision'|'cerrado' }
+ *    o   { orderId, aprobarPago: true }  → confirma a mano un pago en estado "revisar"
  * Header: Authorization: Bearer <ADMIN_ORDERS_SECRET>
  */
 import { adminAuthOk, readJsonBody } from '../admin-auth.js';
@@ -30,6 +31,27 @@ export default async function handler(req, res) {
       res.statusCode = 400;
       return res.end(JSON.stringify({ ok: false, error: 'orderId obligatorio.' }));
     }
+    if (body.aprobarPago === true) {
+      const prevPago = await getCheckoutOrder(orderId);
+      if (!prevPago) {
+        res.statusCode = 404;
+        return res.end(JSON.stringify({ ok: false, error: 'Pedido no encontrado.' }));
+      }
+      if (String(prevPago.status || '').toLowerCase() !== 'revisar') {
+        res.statusCode = 409;
+        return res.end(JSON.stringify({ ok: false, error: 'Solo se confirman a mano pagos en estado "revisar".' }));
+      }
+      const aprobado = await patchCheckoutOrder(orderId, {
+        status: 'approved',
+        aprobadoManualAt: new Date().toISOString(),
+        revisarMotivoAnterior: prevPago.revisarMotivo || null,
+        revisarMotivo: null,
+      });
+      console.log('[order-status] pago confirmado a mano', { orderId });
+      res.statusCode = 200;
+      return res.end(JSON.stringify({ ok: true, order: aprobado }));
+    }
+
     if (!ALLOWED.has(workflowStatus)) {
       res.statusCode = 400;
       return res.end(

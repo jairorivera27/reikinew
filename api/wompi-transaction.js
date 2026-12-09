@@ -41,9 +41,17 @@ export default async function handler(req, res) {
       method: 'GET',
       headers: { Authorization: `Bearer ${prv}` },
     });
-    const text = await wRes.text();
-    res.statusCode = wRes.status;
-    return res.end(text);
+    // Solo lo que necesita /respuesta-pago (estado, referencia, id): sin datos del cliente.
+    const json = await wRes.json().catch(() => ({}));
+    const tx = json?.data || {};
+    res.statusCode = wRes.ok ? 200 : wRes.status;
+    return res.end(
+      JSON.stringify(
+        wRes.ok
+          ? { data: { id: tx.id || null, status: tx.status || null, reference: tx.reference || null } }
+          : { ok: false, error: 'No se pudo consultar la transacción.' }
+      )
+    );
   } catch (_e) {
     res.statusCode = 500;
     return res.end(JSON.stringify({ ok: false, error: 'Error interno consultando Wompi.' }));

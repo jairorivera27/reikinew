@@ -25,6 +25,7 @@ function getList(fm, key) {
 
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));
 const out = [];
+const precios = [];
 
 for (const f of files) {
   const raw = fs.readFileSync(path.join(dir, f), 'utf8');
@@ -37,6 +38,14 @@ for (const f of files) {
   // Los productos ocultos (draft) no tienen página en la tienda: el bot no debe ofrecerlos con un link roto.
   if (getScalar(fm, 'draft').toLowerCase() === 'true') continue;
   // Regla fija (30/11/2026): paneles de menos de $400.000 no se ofrecen, aunque no estén en draft.
+  // Precios para verificar pagos en el servidor (todos los productos con página en la tienda).
+  precios.push({
+    slug: f.replace(/.md$/, ''),
+    title: getScalar(fm, 'title'),
+    price: getScalar(fm, 'price'),
+    sku: getScalar(fm, 'sku'),
+    category: getScalar(fm, 'category'),
+  });
   if (getScalar(fm, 'category') === 'paneles' && Number(getScalar(fm, 'price').replace(/\D/g, '') || 0) < 400000) continue;
   const title = getScalar(fm, 'title');
   if (!title) continue;
@@ -58,4 +67,6 @@ for (const f of files) {
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(out));
+fs.writeFileSync(path.join(process.cwd(), 'data', 'precios-tienda.json'), JSON.stringify(precios));
+console.log(`[precios-tienda] ${precios.length} productos`);
 console.log(`[whatsapp-index] ${out.length} productos → ${outPath}`);

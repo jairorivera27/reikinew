@@ -90,6 +90,10 @@ export async function saveCheckoutOrder(input) {
     idNumberNorm: cleanDoc(client.idNumber || client.document),
     nameNorm: normalizeName(client.fullName || client.nombre),
   };
+  // Verificación de precio en el servidor y resultado del cobro (ver precio-servidor.js).
+  for (const k of ['precioVerificable', 'totalesEsperados', 'productosNoVerificables', 'paidAmount', 'revisarMotivo']) {
+    if (input[k] !== undefined) doc[k] = input[k];
+  }
 
   const redis = getRedis();
   if (redis) {

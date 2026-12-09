@@ -26,8 +26,11 @@
       "memory": 1769,
       "includeFiles": "config/empresa.json"
     },
+    "api/addi-checkout.js": {
+      "includeFiles": "{data/precios-tienda.json,config/empresa.json}"
+    },
     "api/checkout.js": {
-      "includeFiles": "{data/proveedores-tienda.json,config/empresa.json,data/disponibilidad-proveedores.json,src/config/categorias-tienda.json,data/empaques-productos.json,public/data/colombia-municipios.json,data/logo-reiki-morado.png}"
+      "includeFiles": "{data/proveedores-tienda.json,data/precios-tienda.json,config/empresa.json,data/disponibilidad-proveedores.json,src/config/categorias-tienda.json,data/empaques-productos.json,public/data/colombia-municipios.json,data/logo-reiki-morado.png}"
     }
   },
   "rewrites": [

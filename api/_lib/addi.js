@@ -13,7 +13,7 @@ export function getAddiConfig() {
     authUrl: isSandbox ? 'https://auth.addi-staging.com' : 'https://auth.addi.com',
     apiUrl: isSandbox ? 'https://api.addi-staging.com' : 'https://api.addi.com',
     audience: 'https://api.addi.com',
-    siteUrl: String(process.env.ADDI_SITE_URL || process.env.SITE_URL || 'https://reikisolar.com.co').replace(
+    siteUrl: String(process.env.ADDI_SITE_URL || process.env.SITE_URL || 'https://www.reikisolar.com.co').replace(
       /\/$/,
       ''
     ),

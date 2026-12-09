@@ -21,13 +21,11 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ ok: false, error: 'orderId obligatorio.' }));
     }
 
+    // El estado, el total y los productos que manda el navegador se ignoran:
+    // solo el webhook de Addi (con token) puede marcar el pedido como pagado.
     const result = await notifyAddiReturnUnverified(orderId, {
-      status: body.status,
       client: body.client,
-      items: body.items,
       shippingAddress: body.shippingAddress,
-      totalAmount: body.totalAmount,
-      applicationId: body.applicationId || body.application_id,
     });
 
     console.log('[addi-confirm-order]', { orderId, notified: result.notified, phone: result.phone });
