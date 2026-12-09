@@ -6,6 +6,7 @@ import ShoppingCartDrawer from '../components/ShoppingCartDrawer.astro';
 import CartFloatButton from '../components/CartFloatButton.astro';
 import SEO from '../components/SEO.astro';
 import FontAwesome from '../components/FontAwesome.astro';
+import { isSumasEnabled, getSumasCuotas } from '../utils/sumas';
 /** Vacío aquí ⇒ en el navegador no hay llave: en Vercel define PUBLIC_WOMPI_KEY antes del build y redeploy. */
 const rawWompiKey = import.meta.env.PUBLIC_WOMPI_KEY;
 let wompiPublicKey = '';
@@ -18,16 +19,9 @@ if (!wompiPublicKey || wompiPublicKey === 'undefined') {
 /** Misma raíz que `site` en astro.config (evita www vs apex y pérdida de ?id= en redirects). */
 const siteOrigin = String(import.meta.env.SITE || 'https://reikisolar.com.co').replace(/\/+$/, '');
 const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
-/**
- * SUMAS (crédito con cupo SUMAS + OTP). Visible solo con SUMAS_ENABLED=1 en el build,
- * o en `astro dev` si hay credenciales en .env (para probar en QA sin mostrarlo a clientes).
- */
-const sumasEnv = (k: string) => String((import.meta.env as Record<string, unknown>)[k] ?? process.env[k] ?? '').trim();
-const sumasEnabled = sumasEnv('SUMAS_ENABLED') === '1' || (import.meta.env.DEV && Boolean(sumasEnv('SUMAS_CLIENT_ID')));
-const sumasCuotas = (sumasEnv('SUMAS_CUOTAS') || '3,6,9,12')
-  .split(',')
-  .map((s) => parseInt(s, 10))
-  .filter((n) => Number.isInteger(n) && n > 0 && n <= 60);
+/** SUMAS: visible solo con SUMAS_ENABLED=1 (o en astro dev con credenciales). */
+const sumasEnabled = isSumasEnabled();
+const sumasCuotas = getSumasCuotas();
 ---
 
 <!DOCTYPE html>
@@ -238,7 +232,7 @@ const sumasCuotas = (sumasEnv('SUMAS_CUOTAS') || '3,6,9,12')
                       <label class="checkout-pay-option">
                         <input type="radio" name="paymentMethod" value="sumas" />
                         <span class="checkout-pay-option-body">
-                          <span class="checkout-pay-logo checkout-pay-logo--sumas" aria-hidden="true">SUMAS</span>
+                          <img src="/images/sumas/sumas-logo.png" alt="" class="checkout-pay-logo checkout-pay-logo--sumas" width="28" height="28" />
                           <span>
                             <strong>SUMAS</strong>
                             <small>Financia con tu cupo SUMAS · te llega un código al celular</small>
@@ -1905,15 +1899,10 @@ const sumasCuotas = (sumasEnv('SUMAS_CUOTAS') || '3,6,9,12')
   }
 
   .checkout-pay-logo--sumas {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 6px;
-    background: #0b3d91;
-    color: #fff;
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
+    width: 28px;
+    height: 28px;
+    margin: 0 12px;
+    border-radius: 4px;
   }
 
   .checkout-sumas-cuotas {
