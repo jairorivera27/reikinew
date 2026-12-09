@@ -232,12 +232,15 @@ const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
                         </span>
                       </span>
                     </label>
-                    {sumasEnabled && (
+                    {/* Con SUMAS apagado se publica oculto: solo aparece con ?sumas=prueba y sesión del panel (prueba interna). */}
+                    {(
                       <label
                         class="checkout-pay-option"
                         id="checkout-sumas-option"
                         data-monto-min={sumasMontos.min}
                         data-monto-max={sumasMontos.max}
+                        data-sumas-prueba={sumasEnabled ? undefined : '1'}
+                        hidden={!sumasEnabled}
                       >
                         <input type="radio" name="paymentMethod" value="sumas" />
                         <span class="checkout-pay-option-body">
@@ -254,7 +257,7 @@ const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
                     )}
                   </fieldset>
 
-                  {sumasEnabled && (
+                  {(
                     <div class="checkout-sumas-cuotas" id="checkout-sumas-cuotas" hidden>
                       <label class="checkout-field">
                         <span class="checkout-label">¿En cuántas cuotas quieres pagar?</span>
@@ -881,9 +884,14 @@ const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
       showCheckoutToast('Consultando tu cupo en SUMAS…');
 
       try {
+        var sumasHeaders = { 'Content-Type': 'application/json' };
+        var sumasOpt = document.getElementById('checkout-sumas-option');
+        if (sumasOpt && sumasOpt.hasAttribute('data-sumas-prueba') && sumasTokenPanel()) {
+          sumasHeaders.Authorization = 'Bearer ' + sumasTokenPanel();
+        }
         var res = await fetch('/api/sumas-checkout', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: sumasHeaders,
           body: JSON.stringify({
             orderId: orderId,
             totalAmount: totalCop,
@@ -938,6 +946,37 @@ const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
      * Muestra el selector de cuotas solo si se elige SUMAS, y desactiva SUMAS
      * cuando el total del carrito está fuera del rango que SUMAS financia.
      */
+    /** Admin del panel (misma pestaña) con sesión activa: se envía su token para el modo de prueba de SUMAS. */
+    function sumasTokenPanel() {
+      try {
+        return String(sessionStorage.getItem('reiki_admin_orders_secret') || '').trim();
+      } catch (_e) {
+        return '';
+      }
+    }
+
+    /**
+     * SUMAS apagado para clientes: la opción solo queda si la URL trae ?sumas=prueba y hay sesión del panel.
+     * En cualquier otro caso se quita del DOM (el carrito queda igual que sin SUMAS).
+     */
+    (function initSumasPrueba() {
+      var opt = document.getElementById('checkout-sumas-option');
+      if (!opt || !opt.hasAttribute('data-sumas-prueba')) return;
+      var modoPrueba = false;
+      try {
+        modoPrueba = new URLSearchParams(window.location.search).get('sumas') === 'prueba' && !!sumasTokenPanel();
+      } catch (_e) {}
+      if (!modoPrueba) {
+        var box = document.getElementById('checkout-sumas-cuotas');
+        if (box) box.remove();
+        opt.remove();
+        return;
+      }
+      opt.hidden = false;
+      var desc = opt.querySelector('[data-sumas-desc]');
+      if (desc) desc.textContent = 'PRUEBA INTERNA (solo panel) · crédito real en SUMAS producción';
+    })();
+
     (function initSumasToggle() {
       var box = document.getElementById('checkout-sumas-cuotas');
       var opt = document.getElementById('checkout-sumas-option');
