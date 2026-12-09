@@ -2226,13 +2226,9 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           var ok = window.confirm(
             '¿Ya verificaste en el portal de ' +
               String(o.gateway || 'la pasarela').toUpperCase() +
-              ' que este pago entró completo?
-
-' +
+              ' que este pago entró completo?\n\n' +
               (o.revisarMotivo || '') +
-              '
-
-Al confirmar, el pedido queda como pagado.'
+              '\n\nAl confirmar, el pedido queda como pagado.'
           );
           if (!ok) return;
           if (state.demo) {
