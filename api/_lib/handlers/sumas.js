@@ -97,6 +97,14 @@ export async function sumasCheckout(req, res) {
 
     if (!orderId || nutFromOrderId(orderId) !== orderId) return send(res, 400, { ok: false, error: 'Pedido inválido.' });
     if (!Number.isFinite(totalAmount) || totalAmount < 1000) return send(res, 400, { ok: false, error: 'Total inválido.' });
+    if (totalAmount < cfg.montoMin || totalAmount > cfg.montoMax) {
+      const fmt = (n) => '$' + n.toLocaleString('es-CO');
+      return send(res, 400, {
+        ok: false,
+        code: 3001,
+        error: `SUMAS financia compras entre ${fmt(cfg.montoMin)} y ${fmt(cfg.montoMax)}. Ajusta tu carrito o paga con otro medio.`,
+      });
+    }
     if (!items.length) return send(res, 400, { ok: false, error: 'El carrito está vacío.' });
     if (idNumber.length < 5) return send(res, 400, { ok: false, error: 'Ingresa tu cédula para pagar con SUMAS.' });
     if (phone.length !== 10) return send(res, 400, { ok: false, error: 'Ingresa un celular de 10 dígitos.' });

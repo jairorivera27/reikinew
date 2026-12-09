@@ -13,7 +13,8 @@
  *   SUMAS_CERT_B64, SUMAS_KEY_B64   (PEM en base64; en local se usan secrets/sumas/*.crt|*.key)
  *   SUMAS_WEBHOOK_SECRET            (el que se registra con SUMAS junto a la webhook_url)
  *   SUMAS_LOCATION_ID, SUMAS_TERMINAL_ID, SUMAS_CASHIER_ID, SUMAS_SERVICE_NUMBER, SUMAS_CHANNEL_NAME (opcionales)
- *   SUMAS_CUOTAS="3,6,9,12"         (cuotas que se ofrecen en el carrito)
+ *   SUMAS_CUOTAS="1-36"             (cuotas que se ofrecen en el carrito; lista o rangos)
+ *   SUMAS_MONTO_MIN=300000, SUMAS_MONTO_MAX=4500000  (rango de compra que SUMAS financia)
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -49,15 +50,30 @@ export function getSumasConfig() {
     channelName: envStr('SUMAS_CHANNEL_NAME', 'PaymentTransferFlow'),
     siteUrl: envStr('SUMAS_SITE_URL') || envStr('SITE_URL') || 'https://reikisolar.com.co',
     cuotas: getSumasCuotas(),
+    ...getSumasMontos(),
   };
 }
 
+/** Cuotas permitidas. Acepta lista y rangos: "1-36" o "3,6,12" o "1-12,18,24". */
 export function getSumasCuotas() {
-  const list = envStr('SUMAS_CUOTAS', '3,6,9,12')
-    .split(',')
-    .map((s) => parseInt(s, 10))
-    .filter((n) => Number.isInteger(n) && n > 0 && n <= 60);
+  const out = [];
+  for (const part of envStr('SUMAS_CUOTAS', '1-36').split(',')) {
+    const m = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m) {
+      for (let n = parseInt(m[1], 10); n <= parseInt(m[2], 10); n++) out.push(n);
+    } else {
+      out.push(parseInt(part, 10));
+    }
+  }
+  const list = out.filter((n) => Number.isInteger(n) && n > 0 && n <= 60);
   return list.length ? Array.from(new Set(list)).sort((a, b) => a - b) : [6];
+}
+
+/** Monto mínimo y máximo (COP) que SUMAS financia por compra. */
+export function getSumasMontos() {
+  const min = parseInt(envStr('SUMAS_MONTO_MIN', '300000'), 10);
+  const max = parseInt(envStr('SUMAS_MONTO_MAX', '4500000'), 10);
+  return { montoMin: Number.isFinite(min) ? min : 300000, montoMax: Number.isFinite(max) ? max : 4500000 };
 }
 
 /** Certificado de cliente (mTLS): base64 en env (Vercel) o archivos en secrets/sumas (local). */
