@@ -243,7 +243,11 @@ export async function createSumasTransaction({ orderId, amount, customerId, phon
       DocumentType: 1,
       CustomerId: String(customerId || '').replace(/\D/g, '').slice(0, 50),
       Installments: parseInt(installments, 10) || cfg.cuotas[0],
-      ...(phone ? { PhoneNumber: String(phone).replace(/\D/g, '').slice(-10) } : {}),
+      // Por defecto NO se envía el celular: SUMAS manda el OTP al número registrado del cliente
+      // (más seguro y evita fallas si el cliente escribe otro número). SUMAS_ENVIAR_CELULAR=1 lo reactiva.
+      ...(phone && envStr('SUMAS_ENVIAR_CELULAR') === '1'
+        ? { PhoneNumber: String(phone).replace(/\D/g, '').slice(-10) }
+        : {}),
       ...(extra ? { Otros: JSON.stringify(extra) } : {}),
     },
     TraceId: traceId,

@@ -266,8 +266,8 @@ const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
                         </select>
                       </label>
                       <p class="checkout-sumas-hint">
-                        Usamos tu cédula y celular del paso 1. SUMAS revisa tu cupo, te envía un código OTP y confirmas el
-                        pago en su página.
+                        Usamos tu cédula del paso 1. SUMAS revisa tu cupo, envía un código OTP al celular que tienes
+                        registrado en SUMAS y confirmas el pago en su página.
                       </p>
                     </div>
                   )}
@@ -847,7 +847,7 @@ const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
       var phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '');
       if (phoneDigits.indexOf('57') === 0 && phoneDigits.length > 10) phoneDigits = phoneDigits.slice(2);
       if (phoneDigits.length !== 10) {
-        showCheckoutToast('Ingresa tu celular de 10 dígitos: allí te llega el código de SUMAS.');
+        showCheckoutToast('Ingresa tu celular de 10 dígitos para coordinar la entrega.');
         return {};
       }
       var installments = parseInt(String(fd.get('sumasInstallments') || ''), 10);
