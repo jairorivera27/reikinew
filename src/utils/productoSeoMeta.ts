@@ -3,7 +3,7 @@
  */
 import { getCategoria, urlCategoria, urlProducto } from '../config/categorias-tienda';
 
-export const SITE = 'https://reikisolar.com.co';
+export const SITE = 'https://www.reikisolar.com.co';
 export const SUFIJO_TITLE = ' | Reiki Solar';
 
 const MAX_TITLE = 60;

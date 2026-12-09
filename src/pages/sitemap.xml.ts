@@ -12,7 +12,7 @@ import { estaOculto } from '../utils/productoOculto';
  * Los productos en borrador quedan fuera.
  */
 
-const site = 'https://reikisolar.com.co';
+const site = 'https://www.reikisolar.com.co';
 
 export const GET: APIRoute = async () => {
   // Obtener todas las entradas de colecciones dinámicas

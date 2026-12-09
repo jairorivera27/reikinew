@@ -3,7 +3,7 @@
  */
 import { CONTACT_EMAIL, CONTACT_PHONE_SCHEMA } from './contact';
 
-export const SITE_URL = 'https://reikisolar.com.co';
+export const SITE_URL = 'https://www.reikisolar.com.co';
 
 export const ORG = {
   name: 'Reiki Energía Solar',

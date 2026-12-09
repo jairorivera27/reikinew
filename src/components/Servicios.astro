@@ -15,7 +15,7 @@ const serviciosOrdenados = servicios.sort((a, b) => (a.data.order || 0) - (b.dat
                 <!-- Imagen a la izquierda -->
                 <div class="servicio-image-container">
                   <img 
-                src={index === 0 ? "/energia solar vivienda.png" : index === 1 ? "/images/Eenergia solar en empresas de medellin.png" : index === 2 ? "/images/estación de energía solar móvil en Colombia.png" : index === 3 ? "/images/Bombeo solar en Colombia.png" : servicio.data.image} 
+                src={index === 0 ? "/images/servicio-vivienda.webp" : index === 1 ? "/images/servicio-empresas.webp" : index === 2 ? "/images/servicio-movil.webp" : index === 3 ? "/images/servicio-bombeo.webp" : servicio.data.image} 
                     alt={servicio.data.title}
                     class="servicio-image"
                     loading="lazy"
@@ -73,7 +73,7 @@ const serviciosOrdenados = servicios.sort((a, b) => (a.data.order || 0) - (b.dat
                 <!-- Imagen a la derecha -->
                 <div class="servicio-image-container">
                   <img 
-                src={index === 1 ? "/images/Eenergia solar en empresas de medellin.png" : index === 2 ? "/images/estación de energía solar móvil en Colombia.png" : index === 3 ? "/images/Bombeo solar en Colombia.png" : servicio.data.image} 
+                src={index === 1 ? "/images/servicio-empresas.webp" : index === 2 ? "/images/servicio-movil.webp" : index === 3 ? "/images/servicio-bombeo.webp" : servicio.data.image} 
                     alt={servicio.data.title}
                     class="servicio-image"
                     loading="lazy"

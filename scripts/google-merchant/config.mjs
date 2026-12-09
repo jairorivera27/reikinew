@@ -36,7 +36,7 @@ export const SERVICE_ACCOUNT_PATH =
   path.join(ROOT, 'secrets', 'google-merchant-service-account.json');
 
 /** Dominio público (links e imágenes absolutos). */
-export const SITE_URL = 'https://reikisolar.com.co';
+export const SITE_URL = 'https://www.reikisolar.com.co';
 
 /** País / feed label (Colombia). */
 export const FEED_LABEL = 'CO';

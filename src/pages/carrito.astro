@@ -16,7 +16,7 @@ if (!wompiPublicKey || wompiPublicKey === 'undefined') {
   wompiPublicKey = '';
 }
 /** Misma raíz que `site` en astro.config (evita www vs apex y pérdida de ?id= en redirects). */
-const siteOrigin = String(import.meta.env.SITE || 'https://reikisolar.com.co').replace(/\/+$/, '');
+const siteOrigin = String(import.meta.env.SITE || 'https://www.reikisolar.com.co').replace(/\/+$/, '');
 const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
 ---
 
@@ -30,6 +30,7 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
     <title>Checkout | Carrito | Reiki Energía Solar</title>
     <FontAwesome />
     <SEO
+      noindex={true}
       title="Checkout | Carrito de compras | Reiki Energía Solar"
       description="Finaliza tu compra de equipos solares. Pago con Wompi (tarjeta, PSE, Nequi…) o Addi (cuotas)."
       canonical="/carrito"
@@ -720,8 +721,8 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
           pictureUrl: item.image
             ? item.image.indexOf('http') === 0
               ? item.image
-              : 'https://reikisolar.com.co' + (item.image.charAt(0) === '/' ? item.image : '/' + item.image)
-            : 'https://reikisolar.com.co/images/Addi.png',
+              : 'https://www.reikisolar.com.co' + (item.image.charAt(0) === '/' ? item.image : '/' + item.image)
+            : 'https://www.reikisolar.com.co/images/Addi.png',
           category: item.category || 'energia-solar',
           brand: item.brand || 'Reiki Solar',
         };

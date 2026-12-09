@@ -1,0 +1,185 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import SEO from '../components/SEO.astro';
+import categorias from '../config/categorias-tienda.json';
+
+const lista = (Array.isArray(categorias) ? categorias : [])
+  .slice()
+  .sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99))
+  .slice(0, 8);
+const waTexto = encodeURIComponent('Hola Reiki, busqué una página en reikisolar.com.co y no la encontré. ¿Me ayudan?');
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Página no encontrada | Reiki Energía Solar</title>
+    <SEO
+      noindex={true}
+      title="Página no encontrada"
+      description="La página que buscas no existe o cambió de dirección. Explora la tienda de Reiki Energía Solar o escríbenos por WhatsApp."
+      canonical="/404"
+    />
+  </head>
+  <body>
+    <Header />
+    <main class="nf">
+      <section class="nf-box">
+        <p class="nf-code">404</p>
+        <h1>No encontramos esta página</h1>
+        <p class="nf-text">
+          Puede que el producto ya no esté disponible o que la dirección haya cambiado. Busca lo que necesitas en la
+          tienda o escríbenos y te ayudamos.
+        </p>
+
+        <form class="nf-search" action="/tienda" method="get" role="search">
+          <label for="nf-q" class="nf-sr">Buscar en la tienda</label>
+          <input id="nf-q" name="q" type="search" placeholder="Ej: inversor híbrido 6 kW, batería litio…" />
+          <button type="submit">Buscar</button>
+        </form>
+
+        <div class="nf-actions">
+          <a class="nf-btn nf-btn--main" href="/tienda">Ir a la tienda</a>
+          <a class="nf-btn nf-btn--wa" href={`https://wa.me/573004052638?text=${waTexto}`} target="_blank" rel="noopener">
+            Escríbenos por WhatsApp
+          </a>
+          <a class="nf-btn" href="/">Inicio</a>
+        </div>
+
+        {lista.length > 0 && (
+          <nav class="nf-cats" aria-label="Categorías de la tienda">
+            <p>Categorías</p>
+            <ul>
+              {lista.map((c) => (
+                <li><a href={`/tienda/categoria/${c.slug}`}>{c.nombre}</a></li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </section>
+    </main>
+    <Footer />
+    <WhatsAppFloat />
+  </body>
+</html>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem 4rem;
+    background: #f7f7fb;
+  }
+  .nf-box {
+    max-width: 720px;
+    width: 100%;
+    text-align: center;
+  }
+  .nf-code {
+    font-size: 4.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin: 0 0 0.5rem;
+    color: #5b2a86;
+  }
+  .nf h1 {
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    margin: 0 0 0.75rem;
+    color: #1d1d2b;
+  }
+  .nf-text {
+    color: #555;
+    margin: 0 auto 1.5rem;
+    max-width: 560px;
+    line-height: 1.5;
+  }
+  .nf-search {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 520px;
+    margin: 0 auto 1.25rem;
+  }
+  .nf-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.8rem 1rem;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  .nf-search button {
+    padding: 0.8rem 1.2rem;
+    border: 0;
+    border-radius: 10px;
+    background: #5b2a86;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nf-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .nf-btn {
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid #5b2a86;
+    color: #5b2a86;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nf-btn--main {
+    background: #5b2a86;
+    color: #fff;
+  }
+  .nf-btn--wa {
+    background: #25d366;
+    border-color: #25d366;
+    color: #fff;
+  }
+  .nf-cats p {
+    font-weight: 700;
+    margin: 0 0 0.6rem;
+    color: #1d1d2b;
+  }
+  .nf-cats ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .nf-cats a {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    background: #fff;
+    border: 1px solid #e2e2ea;
+    border-radius: 8px;
+    color: #333;
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 520px) {
+    .nf-search {
+      flex-direction: column;
+    }
+  }
+</style>

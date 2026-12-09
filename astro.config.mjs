@@ -69,7 +69,7 @@ function wompiIntegrityDevPlugin() {
 
 export default defineConfig({
   output: 'static', // Mantener static - los endpoints API funcionan en desarrollo
-  site: 'https://reikisolar.com.co',
+  site: 'https://www.reikisolar.com.co',
   prefetch: true,
   integrations: [react()],
   compressHTML: true,

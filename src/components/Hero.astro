@@ -14,7 +14,7 @@ const whatsappCotizar = `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(
       loop
       playsinline
       preload="none"
-      poster="/energia solar vivienda.png"
+      poster="/hero-portada.webp"
     >
       <source src="/hero-home.mp4" type="video/mp4" />
     </video>
@@ -23,7 +23,7 @@ const whatsappCotizar = `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(
 
   <div class="hero-content">
     <img
-      src="/logo_blanco.png"
+      src="/logo_blanco.webp"
       alt="Reiki Energía Solar"
       class="hero-brand"
       width="220"
@@ -60,6 +60,8 @@ const whatsappCotizar = `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(
     position: absolute;
     inset: 0;
     z-index: 0;
+    /* Portada liviana: se ve en celular (sin video) y mientras carga el video en computador. */
+    background: #2a0a36 url('/hero-portada.webp') center / cover no-repeat;
   }
 
   .hero-video-el {
@@ -222,7 +224,7 @@ const whatsappCotizar = `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(
     .hero-media {
       background:
         linear-gradient(180deg, rgba(59, 15, 74, 0.45), rgba(30, 5, 40, 0.75)),
-        url('/energia solar vivienda.png') center / cover no-repeat;
+        url("/hero-portada.webp") center / cover no-repeat;
     }
   }
 </style>
@@ -231,6 +233,10 @@ const whatsappCotizar = `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(
   (function () {
     function initHeroVideo() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Celular o ahorro de datos: solo la imagen de portada (el video pesa ~3,7 MB).
+      if (window.matchMedia('(max-width: 767px)').matches) return;
+      var conn = navigator.connection || {};
+      if (conn.saveData || /(^|-)2g$/.test(String(conn.effectiveType || ''))) return;
       var video = document.querySelector('.hero-video-el');
       if (!video) return;
 

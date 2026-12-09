@@ -3,15 +3,15 @@ import type { APIRoute } from 'astro';
 /**
  * robots.txt — indexación web + señalización para crawlers de IA.
  */
-const site = 'https://reikisolar.com.co';
+const site = 'https://www.reikisolar.com.co';
 
 export const GET: APIRoute = () => {
   const robotsTxt = `User-agent: *
 Allow: /
 
-# APIs y assets de build
+# APIs y panel (carrito y respuesta de pago usan noindex)
 Disallow: /api/
-Disallow: /_astro/
+Disallow: /admin/
 
 # Crawlers de IA / respuestas generativas (permitidos)
 User-agent: GPTBot
