@@ -5,6 +5,7 @@
  *   GET  /api/orders-search        → ?accion=search
  *   POST /api/addi-confirm-order   → ?accion=addi-confirm
  *   GET  /api/order-pdf            → ?accion=order-pdf
+ *   POST /api/checkout?accion=precio-carrito (total esperado, solo lectura)
  *   GET|POST /api/seguimiento      → ?accion=seguimiento (compras en tienda y proyectos)
  */
 import registerCheckout from './_lib/handlers/register-checkout.js';
@@ -14,6 +15,7 @@ import orderPdf from './_lib/handlers/order-pdf.js';
 import orderStatus from './_lib/handlers/order-status.js';
 import seguimiento from './_lib/handlers/seguimiento.js';
 import encuesta from './_lib/handlers/encuesta.js';
+import precioCarrito from './_lib/handlers/precio-carrito.js';
 
 const HANDLERS = {
   register: registerCheckout,
