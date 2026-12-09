@@ -64,7 +64,13 @@ export function formatCheckoutOwnerMessage(order, { unverified = false, revisar 
     `Total: ${formatCop(order.totalAmount)} (NO incluye envío: cotizar flete)\n` +
     `Productos:\n${itemsSummary(order.items)}\n` +
     (order.wompiTransactionId ? `Tx Wompi: ${order.wompiTransactionId}\n` : '') +
-    (order.addiApplicationId ? `Addi app: ${order.addiApplicationId}\n` : '')
+    (order.addiApplicationId ? `Addi app: ${order.addiApplicationId}\n` : '') +
+    (order.sumasNut
+      ? `SUMAS NUT: ${order.sumasNut}` +
+        (order.sumasInstallments ? ` · ${order.sumasInstallments} cuotas` : '') +
+        (order.sumasCreditNumber ? ` · crédito ${order.sumasCreditNumber}` : '') +
+        '\n'
+      : '')
   ).trim();
 }
 
@@ -79,7 +85,7 @@ async function notifyOrder(order, flagField = 'ownerNotified', opts = {}) {
       titulo: opts.revisar
         ? `REVISAR pago ${String(order.gateway || '').toUpperCase()} - ${phoneDisp}`
         : opts.unverified
-          ? `${String(order.gateway || '').toUpperCase()} pendiente - ${phoneDisp}`
+          ? `${String(order.gateway || 'addi').toUpperCase()} pendiente - ${phoneDisp}`
           : `Pago ${String(order.gateway || '').toUpperCase()} ${formatCop(order.totalAmount)} - ${phoneDisp}`,
       nombre: order.client?.fullName || 'Cliente',
       ciudad: addr.city || phoneDisp,
@@ -373,6 +379,56 @@ export async function markCheckoutPaidFromAddi(orderId, meta = {}) {
   );
 
   if (!check.ok) console.warn('[checkout] pago Addi a revisar', { orderId: id, motivo: check.motivo });
+  const notified = await notifyOrder(order, 'ownerNotified', { revisar: !check.ok, motivo: check.motivo });
+  if (check.ok) await crearExpedienteSiPagado(order);
+  return { ok: true, orderId: id, notified, revisar: !check.ok, phone: order?.client?.phone || null };
+}
+
+/**
+ * SUMAS confirmó (vía API de estado con mTLS, nunca solo por el payload del webhook) que el crédito quedó aprobado.
+ * Igual que Addi: el monto lo fijó el servidor al crear la solicitud y se compara contra el catálogo.
+ */
+export async function markCheckoutPaidFromSumas(orderId, meta = {}) {
+  const id = String(orderId || '').trim();
+  if (!id) return { ok: false, reason: 'no_order_id' };
+  if (String(meta.status || '').toLowerCase() !== 'approved') {
+    return { ok: false, reason: 'not_approved', status: meta.status };
+  }
+
+  const prev = await getCheckoutOrder(id);
+  if (!prev) return { ok: false, reason: 'order_not_found' };
+  const prevStatus = String(prev.status || '').toLowerCase();
+  if (prevStatus === 'approved' || prevStatus === 'completed' || prevStatus === 'revisar') {
+    const notified = await notifyOrder(prev, 'ownerNotified', { revisar: prevStatus === 'revisar', motivo: prev.revisarMotivo });
+    await crearExpedienteSiPagado(prev);
+    return { ok: true, orderId: id, notified, already: true, phone: prev.client?.phone || null };
+  }
+
+  const aprobado = Math.round(Number(meta.amount) || 0);
+  let check = verificarMontoPedido(prev, prev.totalAmount);
+  if (check.ok && aprobado > 0 && Math.abs(aprobado - Math.round(Number(prev.totalAmount) || 0)) > 1) {
+    check = { ok: false, motivo: `SUMAS aprobó ${formatCop(aprobado)} y el pedido era de ${formatCop(prev.totalAmount)}.` };
+  }
+
+  const order = await upsertCheckoutSnapshot(
+    {
+      orderId: id,
+      gateway: 'sumas',
+      status: check.ok ? 'approved' : 'revisar',
+      revisarMotivo: check.ok ? undefined : check.motivo,
+      totalAmount: prev.totalAmount,
+      paidAmount: aprobado || prev.totalAmount,
+      paidAt: new Date().toISOString(),
+    },
+    { trusted: true }
+  );
+  await patchCheckoutOrder(id, {
+    sumasNut: meta.nut || prev.sumasNut || null,
+    sumasCreditNumber: meta.creditNumberSumas || prev.sumasCreditNumber || null,
+    sumasInstallments: meta.installments || prev.sumasInstallments || null,
+  });
+
+  if (!check.ok) console.warn('[checkout] pago SUMAS a revisar', { orderId: id, motivo: check.motivo });
   const notified = await notifyOrder(order, 'ownerNotified', { revisar: !check.ok, motivo: check.motivo });
   if (check.ok) await crearExpedienteSiPagado(order);
   return { ok: true, orderId: id, notified, revisar: !check.ok, phone: order?.client?.phone || null };

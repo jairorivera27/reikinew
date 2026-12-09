@@ -6,6 +6,7 @@ import ShoppingCartDrawer from '../components/ShoppingCartDrawer.astro';
 import CartFloatButton from '../components/CartFloatButton.astro';
 import SEO from '../components/SEO.astro';
 import FontAwesome from '../components/FontAwesome.astro';
+import { isSumasEnabled, getSumasCuotas, getSumasMontos } from '../utils/sumas';
 /** Vacío aquí ⇒ en el navegador no hay llave: en Vercel define PUBLIC_WOMPI_KEY antes del build y redeploy. */
 const rawWompiKey = import.meta.env.PUBLIC_WOMPI_KEY;
 let wompiPublicKey = '';
@@ -18,6 +19,12 @@ if (!wompiPublicKey || wompiPublicKey === 'undefined') {
 /** Misma raíz que `site` en astro.config (evita www vs apex y pérdida de ?id= en redirects). */
 const siteOrigin = String(import.meta.env.SITE || 'https://www.reikisolar.com.co').replace(/\/+$/, '');
 const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
+/** SUMAS: visible solo con SUMAS_ENABLED=1 (o en astro dev con credenciales). */
+const sumasEnabled = isSumasEnabled();
+const sumasCuotas = getSumasCuotas();
+const sumasMontos = getSumasMontos();
+const sumasCuotaInicial = sumasCuotas.includes(12) ? 12 : sumasCuotas[Math.min(1, sumasCuotas.length - 1)];
+const copFmt = (n: number) => '$' + n.toLocaleString('es-CO');
 ---
 
 <!DOCTYPE html>
@@ -198,7 +205,9 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
                   <div class="checkout-step-badge">2</div>
                   <h2 id="step-payment-title" class="checkout-card-title">Pago seguro</h2>
                   <p class="checkout-card-desc">
-                    Elige cómo quieres pagar: Wompi (tarjeta, PSE, Nequi…) o Addi (compra ahora y paga a cuotas).
+                    {sumasEnabled
+                      ? 'Elige cómo quieres pagar: Wompi (tarjeta, PSE, Nequi…), Addi o SUMAS (paga a cuotas).'
+                      : 'Elige cómo quieres pagar: Wompi (tarjeta, PSE, Nequi…) o Addi (compra ahora y paga a cuotas).'}
                   </p>
 
                   <fieldset class="checkout-pay-methods">
@@ -223,7 +232,46 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
                         </span>
                       </span>
                     </label>
+                    {sumasEnabled && (
+                      <label
+                        class="checkout-pay-option"
+                        id="checkout-sumas-option"
+                        data-monto-min={sumasMontos.min}
+                        data-monto-max={sumasMontos.max}
+                      >
+                        <input type="radio" name="paymentMethod" value="sumas" />
+                        <span class="checkout-pay-option-body">
+                          <img src="/images/sumas/sumas-logo.png" alt="" class="checkout-pay-logo checkout-pay-logo--sumas" width="28" height="28" />
+                          <span>
+                            <strong>SUMAS</strong>
+                            <small data-sumas-desc>Financia con tu cupo SUMAS · te llega un código al celular</small>
+                            <small class="checkout-sumas-rango" data-sumas-rango hidden>
+                              Disponible para compras entre {copFmt(sumasMontos.min)} y {copFmt(sumasMontos.max)}
+                            </small>
+                          </span>
+                        </span>
+                      </label>
+                    )}
                   </fieldset>
+
+                  {sumasEnabled && (
+                    <div class="checkout-sumas-cuotas" id="checkout-sumas-cuotas" hidden>
+                      <label class="checkout-field">
+                        <span class="checkout-label">¿En cuántas cuotas quieres pagar?</span>
+                        <select name="sumasInstallments" class="checkout-select" id="sumas-installments">
+                          {sumasCuotas.map((n) => (
+                            <option value={n} selected={n === sumasCuotaInicial}>
+                              {n === 1 ? '1 cuota' : `${n} cuotas`}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <p class="checkout-sumas-hint">
+                        Usamos tu cédula del paso 1. SUMAS revisa tu cupo, envía un código OTP al celular que tienes
+                        registrado en SUMAS y confirmas el pago en su página.
+                      </p>
+                    </div>
+                  )}
 
                   <img
                     src="/images/Pasarale de pago.png"
@@ -771,6 +819,159 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
     }
 
     /**
+     * Crea la transacción SUMAS (valida cupo y envía OTP) y redirige a la página de SUMAS.
+     */
+    async function openSumasCheckout(form) {
+      var fd = new FormData(form);
+      var cart = loadCart();
+      if (!cart.length) {
+        showCheckoutToast('Tu carrito está vacío.');
+        return {};
+      }
+      var totalCop = computeCartTotalCop(cart);
+      if (totalCop < 1000) {
+        showCheckoutToast('El total a pagar no es válido.');
+        return {};
+      }
+      var rango = sumasRango();
+      if (rango && (totalCop < rango.min || totalCop > rango.max)) {
+        showCheckoutToast(
+          'SUMAS financia compras entre ' + formatCopSumas(rango.min) + ' y ' + formatCopSumas(rango.max) + '. Paga con otro medio.'
+        );
+        return {};
+      }
+      var idNumber = String(fd.get('idNumber') || '').replace(/\D/g, '');
+      if (idNumber.length < 5) {
+        showCheckoutToast('Ingresa tu cédula para pagar con SUMAS.');
+        return {};
+      }
+      var phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '');
+      if (phoneDigits.indexOf('57') === 0 && phoneDigits.length > 10) phoneDigits = phoneDigits.slice(2);
+      if (phoneDigits.length !== 10) {
+        showCheckoutToast('Ingresa tu celular de 10 dígitos para coordinar la entrega.');
+        return {};
+      }
+      var installments = parseInt(String(fd.get('sumasInstallments') || ''), 10);
+
+      var orderId = generatePaymentReference();
+      var fullName = String(fd.get('fullName') || '').trim();
+      var email = String(fd.get('email') || '').trim();
+      var addressLine = String(fd.get('addressLine') || '').trim();
+      var city = String(fd.get('city') || '').trim();
+
+      try {
+        localStorage.setItem(
+          'reiki_checkout_customer',
+          JSON.stringify({
+            fullName: fullName,
+            email: email,
+            phone: phoneDigits,
+            idNumber: idNumber,
+            addressLine: addressLine,
+            city: city,
+            department: String(fd.get('department') || ''),
+            zip: String(fd.get('zip') || ''),
+            gateway: 'sumas',
+            orderId: orderId,
+          })
+        );
+        localStorage.setItem('reiki_checkout_reference', orderId);
+      } catch (_e) {}
+
+      showCheckoutToast('Consultando tu cupo en SUMAS…');
+
+      try {
+        var res = await fetch('/api/sumas-checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: orderId,
+            totalAmount: totalCop,
+            installments: installments,
+            items: cart.map(function (item) {
+              return {
+                sku: item.id || item.slug || item.title,
+                name: item.title,
+                quantity: parseInt(item.quantity, 10) || 1,
+                unitPrice: extractPrice(item.price),
+              };
+            }),
+            client: { fullName: fullName, email: email, phone: phoneDigits, idNumber: idNumber },
+            shippingAddress: {
+              lineOne: addressLine,
+              city: city,
+              department: String(fd.get('department') || ''),
+            },
+          }),
+        });
+        var json = await res.json().catch(function () {
+          return {};
+        });
+        if (!res.ok || !json.redirectUrl) {
+          console.warn('[checkout] SUMAS', res.status, json && json.code);
+          showCheckoutToast(json.error || 'No se pudo abrir SUMAS. Intenta de nuevo o paga con otro medio.');
+          return {};
+        }
+        showCheckoutToast('Te enviamos a SUMAS. Ten a mano el código que llegará a tu celular.');
+        window.location.href = String(json.redirectUrl);
+        return json;
+      } catch (err) {
+        console.error('[checkout] SUMAS fetch', err);
+        showCheckoutToast('No se pudo contactar SUMAS. Intenta de nuevo o paga con otro medio.');
+        return {};
+      }
+    }
+
+    function sumasRango() {
+      var opt = document.getElementById('checkout-sumas-option');
+      if (!opt) return null;
+      var min = parseInt(opt.getAttribute('data-monto-min') || '', 10);
+      var max = parseInt(opt.getAttribute('data-monto-max') || '', 10);
+      return Number.isFinite(min) && Number.isFinite(max) ? { min: min, max: max } : null;
+    }
+
+    function formatCopSumas(n) {
+      return '$' + Math.round(n).toLocaleString('es-CO');
+    }
+
+    /**
+     * Muestra el selector de cuotas solo si se elige SUMAS, y desactiva SUMAS
+     * cuando el total del carrito está fuera del rango que SUMAS financia.
+     */
+    (function initSumasToggle() {
+      var box = document.getElementById('checkout-sumas-cuotas');
+      var opt = document.getElementById('checkout-sumas-option');
+      if (!box || !opt) return;
+      var radio = opt.querySelector('input[name="paymentMethod"]');
+      var rangoEl = opt.querySelector('[data-sumas-rango]');
+      var descEl = opt.querySelector('[data-sumas-desc]');
+      var sync = function () {
+        var rango = sumasRango();
+        var total = computeCartTotalCop(loadCart());
+        var fuera = !!rango && total > 0 && (total < rango.min || total > rango.max);
+        if (radio) {
+          radio.disabled = fuera;
+          if (fuera && radio.checked) {
+            radio.checked = false;
+            var first = document.querySelector('input[name="paymentMethod"]:not(:disabled)');
+            if (first) first.checked = true;
+          }
+        }
+        opt.classList.toggle('is-disabled', fuera);
+        if (rangoEl) rangoEl.hidden = !fuera;
+        if (descEl) descEl.hidden = fuera;
+        var sel = document.querySelector('input[name="paymentMethod"]:checked');
+        box.hidden = !(sel && sel.value === 'sumas');
+      };
+      document.querySelectorAll('input[name="paymentMethod"]').forEach(function (r) {
+        r.addEventListener('change', sync);
+      });
+      window.addEventListener('cartUpdated', sync);
+      window.addEventListener('reiki-cart-storage-changed', sync);
+      sync();
+    })();
+
+    /**
      * Construye los datos del checkout y abre el widget de Wompi.
      * @returns {Promise<object>}
      */
@@ -1261,6 +1462,10 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
             await openAddiCheckout(checkoutForm);
             return;
           }
+          if (paymentMethod === 'sumas') {
+            await openSumasCheckout(checkoutForm);
+            return;
+          }
 
           var activeWompiKey = resolveStoredWompiKey();
           if (!activeWompiKey) {
@@ -1745,6 +1950,41 @@ const wompiRedirectUrl = `${siteOrigin}/respuesta-pago`;
   .checkout-pay-logo--addi {
     width: 48px;
     height: 28px;
+  }
+
+  .checkout-pay-logo--sumas {
+    width: 28px;
+    height: 28px;
+    margin: 0 12px;
+    border-radius: 4px;
+  }
+
+  .checkout-pay-option.is-disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .checkout-sumas-rango {
+    color: #9a3412;
+  }
+
+  .checkout-sumas-cuotas {
+    margin-top: 0.85rem;
+    padding: 0.85rem 1rem;
+    border: 1.5px dashed #0d9488;
+    border-radius: 12px;
+    background: #f0fdfa;
+  }
+
+  .checkout-sumas-cuotas[hidden] {
+    display: none;
+  }
+
+  .checkout-sumas-hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: #4b5563;
+    line-height: 1.4;
   }
 
   .checkout-field-grid {

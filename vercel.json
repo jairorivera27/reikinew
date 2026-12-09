@@ -63,6 +63,18 @@
       "destination": "/api/checkout?accion=encuesta"
     },
     {
+      "source": "/api/sumas-checkout",
+      "destination": "/api/checkout?accion=sumas-checkout"
+    },
+    {
+      "source": "/api/sumas-status",
+      "destination": "/api/checkout?accion=sumas-status"
+    },
+    {
+      "source": "/api/sumas-webhook",
+      "destination": "/api/checkout?accion=sumas-webhook"
+    },
+    {
       "source": "/cotizacion/:id.pdf",
       "destination": "/api/cotizacion-download?id=:id"
     }

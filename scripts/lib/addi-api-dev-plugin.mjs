@@ -19,6 +19,25 @@ export function addiApiDevPlugin() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const pathOnly = (req.url || '').split('?')[0];
+        const sumasMatch = /^\/api\/(sumas-(?:checkout|status|webhook))$/.exec(pathOnly);
+        if (sumasMatch) {
+          // SUMAS va por el router api/checkout.js (igual que en Vercel).
+          injectEnv(server.config.mode, server.config.envDir);
+          try {
+            const qs = (req.url || '').includes('?') ? '&' + (req.url || '').split('?')[1] : '';
+            req.url = `/api/checkout?accion=${sumasMatch[1]}${qs}`;
+            const mod = await import('../../api/checkout.js');
+            await mod.default(req, res);
+          } catch (err) {
+            console.error('[sumas-api-dev]', err);
+            if (!res.headersSent) {
+              res.statusCode = 500;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.end(JSON.stringify({ ok: false, error: err.message || 'Error SUMAS local.' }));
+            }
+          }
+          return;
+        }
         if (pathOnly !== '/api/addi-checkout' && pathOnly !== '/api/addi-webhook') {
           next();
           return;

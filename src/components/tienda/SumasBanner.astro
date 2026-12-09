@@ -1,0 +1,121 @@
+---
+/**
+ * Banner "Crédito SUMAS" de la tienda. Se monta solo si isSumasEnabled().
+ * Escritorio: pieza gráfica completa (clic en todo el banner).
+ * Celular: franja en HTML (el banner ancho quedaría con letra ilegible).
+ */
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+---
+
+<a href={href} class="sumas-banner" aria-label="Ver equipos a cuotas con Crédito SUMAS">
+  <picture class="sumas-banner-img">
+    <source
+      media="(min-width: 641px)"
+      type="image/webp"
+      srcset="/images/sumas/banner-credito-sumas-1000.webp 1000w, /images/sumas/banner-credito-sumas.webp 2000w"
+      sizes="(min-width: 1200px) 900px, 100vw"
+    />
+    <img
+      src="/images/sumas/banner-credito-sumas-1000.webp"
+      alt="Tus equipos solares, ahora con Crédito SUMAS. Paneles, inversores, baterías y protecciones. Ver equipos a cuotas."
+      width="1000"
+      height="308"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+
+  <span class="sumas-banner-movil">
+    <img
+      src="/images/sumas/sello-sumas-oscuro.png"
+      srcset="/images/sumas/sello-sumas-oscuro.png 1x, /images/sumas/sello-sumas-oscuro@2x.png 2x"
+      alt=""
+      width="150"
+      height="40"
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="sumas-banner-movil-texto">Paneles, inversores, baterías y protecciones. Paga a tu ritmo.</span>
+    <span class="sumas-banner-movil-cta">Ver equipos a cuotas <span aria-hidden="true">→</span></span>
+    <small>Crédito sujeto a estudio y aprobación de SUMAS.</small>
+  </span>
+</a>
+
+<style>
+  .sumas-banner {
+    display: block;
+    margin: 0 0 1.5rem;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(45, 16, 72, 0.18);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .sumas-banner:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(45, 16, 72, 0.25);
+  }
+
+  .sumas-banner:focus-visible {
+    outline: 3px solid #facb03;
+    outline-offset: 3px;
+  }
+
+  .sumas-banner-img img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .sumas-banner-movil {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .sumas-banner-img {
+      display: none;
+    }
+
+    .sumas-banner-movil {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 1rem 1.1rem 0.9rem;
+      background: radial-gradient(120% 140% at 90% 10%, #5b2470 0%, #2d1048 55%, #1f0b33 100%);
+      color: #fff;
+    }
+
+    .sumas-banner-movil img {
+      height: 40px;
+      width: auto;
+    }
+
+    .sumas-banner-movil-texto {
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .sumas-banner-movil-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0 1.1rem;
+      border-radius: 999px;
+      background: #facb03;
+      color: #2d1048;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .sumas-banner-movil small {
+      font-size: 0.7rem;
+      opacity: 0.75;
+    }
+  }
+</style>
