@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { insertProductsBatch, buildMerchantProductResource } from './insert-product.mjs';
 import { MERCHANT_ID, DATA_SOURCE_ID, SITE_URL } from './config.mjs';
+import { isPrecioFinal, DEFAULT_IVA_TASA, DEFAULT_PRECIO_FINAL } from '../../api/_lib/iva.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -133,6 +134,17 @@ function priceDigits(price) {
   return String(price ?? '').replace(/[^\d]/g, '');
 }
 
+/**
+ * Google exige en Colombia el precio con impuestos incluidos: a los productos que no son
+ * "precio final" se les suma el 19 % de IVA, igual que en el carrito y en el schema de la ficha.
+ */
+function conIva(digits, data) {
+  if (!digits) return digits;
+  const base = Number(digits);
+  if (isPrecioFinal({ category: data.category, title: data.title }, DEFAULT_PRECIO_FINAL)) return String(base);
+  return String(base + Math.round(base * DEFAULT_IVA_TASA));
+}
+
 /** Google limita offerId a 50 caracteres. */
 /** SKUs que comparten varios productos visibles (p. ej. SQ8T-63 en 40A/50A/63A): no sirven como ID único. */
 const SKU_REPETIDOS = new Set();
@@ -156,14 +168,14 @@ function toMerchantInput(data, slug, categoryNames) {
   const image = String(data.image || '').trim();
   const promoImagen = String(data.promoImagen || '').trim();
 
-  const digits = priceDigits(data.price);
+  const digits = conIva(priceDigits(data.price), data);
   if (!digits) return { skip: 'sin precio válido' };
   if (!image) return { skip: 'sin imagen' };
   if (isWeakImage(image)) return { skip: `imagen débil/placeholder: ${image}` };
   if (isTruthyDraft(data.draft)) return { skip: 'draft' };
   if (brand && /^sin\s*marca$/i.test(brand)) return { skip: 'sin marca' };
 
-  const regularDigits = priceDigits(data.precioAnterior);
+  const regularDigits = conIva(priceDigits(data.precioAnterior), data);
   const hasSale = Boolean(regularDigits && Number(regularDigits) > Number(digits));
 
   /** @type {string[]} */

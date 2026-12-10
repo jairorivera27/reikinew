@@ -18,7 +18,7 @@ import {
   urlCategoria,
   type CategoriaTienda,
 } from '../../../../config/categorias-tienda';
-import { SITE, breadcrumbJsonLd, precioNumerico } from '../../../../utils/productoSeoMeta';
+import { SITE, breadcrumbJsonLd, precioConIva } from '../../../../utils/productoSeoMeta';
 import { calcularValor, ordenarPorValor, type ResultadoValor } from '../../../../utils/calidadPrecio';
 import { ordenarInversoresPorTipoYPotencia } from '../../../../utils/productCardCompactMeta';
 import { calcularFacetas, type FacetasCategoria } from '../../../../utils/facetasCategoria';
@@ -104,7 +104,7 @@ const itemListJsonLd = {
         ...(p.data.brand ? { brand: { '@type': 'Brand', name: p.data.brand } } : {}),
         offers: {
           '@type': 'Offer',
-          price: String(precioNumerico(p.data.price)),
+          price: String(precioConIva(p.data.price, p.data.category, p.data.title)),
           priceCurrency: 'COP',
         },
       },
