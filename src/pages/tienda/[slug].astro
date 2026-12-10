@@ -19,8 +19,9 @@ import { fechaIngreso, etiquetaStockVisible } from '../../utils/preorden';
 import {
   breadcrumbJsonLd,
   metaDescriptionProducto,
-  metaTitleProducto,
+  metaTitleUnico,
   migasProducto,
+  precioConIva,
   precioNumerico,
   productJsonLd,
 } from '../../utils/productoSeoMeta';
@@ -52,7 +53,10 @@ const categoria = getCategoria(d.category);
 const specs = d.specifications ?? [];
 const stock = d.stock ?? 'disponible';
 
-const metaTitle = metaTitleProducto(d);
+const metaTitle = metaTitleUnico(
+  d,
+  (await getCollection('productos', ({ data }) => !estaOculto(data))).map((p) => p.data)
+);
 const metaDescription = metaDescriptionProducto(d);
 const migas = migasProducto(d, producto.slug);
 const addiHint = getAddiInstallmentHint(d.price);
@@ -60,6 +64,8 @@ const addiHint = getAddiInstallmentHint(d.price);
 const precioCop = parseInt(String(d.price ?? '').replace(/[^0-9]/g, ''), 10) || 0;
 const sumasEnabled = isSumasEnabled() && precioCop > 0 && precioCop <= getSumasMontos().max;
 const muestraMasIva = productoMuestraMasIva(String(d.category), d.title);
+/** Total con IVA visible en la ficha: es el mismo precio que reciben Google (schema/Merchant) y el carrito. */
+const totalConIva = muestraMasIva ? precioConIva(d.price, String(d.category), d.title) : 0;
 
 const relacionados = (await getCollection('productos', ({ data }) => !estaOculto(data)))
   .filter((p) => p.data.category === d.category && p.slug !== producto.slug && visibleEnListadoTienda(p.data))
@@ -258,6 +264,9 @@ const precioUnitario = etiquetaPrecioPorUnidad(
 
             <p class="ficha-precio">
               {d.price}{muestraMasIva ? <span class="ficha-mas-iva"> + IVA</span> : ''}
+              {totalConIva > 0 && (
+                <span class="ficha-total-iva">Total con IVA: ${totalConIva.toLocaleString('es-CO')}</span>
+              )}
               {enLiquidacion && (
                 <>
                   <span class="ficha-precio-anterior">{d.precioAnterior}</span>
@@ -888,6 +897,14 @@ const precioUnitario = etiquetaPrecioPorUnidad(
     font-weight: 700;
     color: #4a1a5c;
     letter-spacing: 0.04em;
+  }
+
+  .ficha-total-iva {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
   }
 
   .ficha-addi {

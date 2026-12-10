@@ -2,6 +2,7 @@
  * Meta tags, JSON-LD y breadcrumbs de las fichas de producto y listados de categoría.
  */
 import { getCategoria, urlCategoria, urlProducto } from '../config/categorias-tienda';
+import { isPrecioFinal, DEFAULT_IVA_TASA } from '../lib/iva';
 
 export const SITE = 'https://www.reikisolar.com.co';
 export const SUFIJO_TITLE = ' | Reiki Solar';
@@ -55,13 +56,55 @@ export function precioNumerico(price: string): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/**
+ * Precio que realmente paga el cliente (IVA incluido), igual al que cobra el carrito:
+ * los productos de "precio final" no suman IVA; los demás suman redondeo(precio × 19 %).
+ * Google (schema y Merchant) exige en Colombia el precio con impuestos incluidos.
+ */
+export function precioConIva(price: string, category?: string, title?: string): number {
+  const base = precioNumerico(price);
+  if (!base) return 0;
+  if (isPrecioFinal({ categoria: category, nombre: title })) return base;
+  return base + Math.round(base * DEFAULT_IVA_TASA);
+}
+
 /** Meta title de máx. 60 caracteres: Tipo + Marca + Especificación principal. */
 export function metaTitleProducto(d: ProductoSeoData): string {
   if (d.seoTitle) return recortar(d.seoTitle, MAX_TITLE);
 
+  const max = MAX_TITLE - SUFIJO_TITLE.length;
+  // Sin potencia ni modelo, "Tipo + Marca" se repite entre productos: se usa el nombre del producto.
+  if (!d.power && !d.model) return `${recortar(d.title, max)}${SUFIJO_TITLE}`;
+
+  // Tipo + Marca + Potencia + Modelo: el modelo distingue equipos de la misma marca y potencia.
   const tipo = getCategoria(d.category)?.tipoSingular ?? 'Equipo solar';
-  const partes = [tipo, d.brand, d.power || d.model].filter(Boolean).join(' ');
-  return `${recortar(partes, MAX_TITLE - SUFIJO_TITLE.length)}${SUFIJO_TITLE}`;
+  const vistos = new Set<string>();
+  const partes = [tipo, d.brand, d.power, d.model]
+    .map((p) => String(p ?? '').trim())
+    .filter((p) => p && !vistos.has(p.toLowerCase()) && vistos.add(p.toLowerCase()))
+    .join(' ');
+  return `${recortar(partes, max)}${SUFIJO_TITLE}`;
+}
+
+let conteoTitulos: Map<string, number> | null = null;
+
+/**
+ * Meta title sin repetidos: si "Tipo + Marca + Potencia + Modelo" coincide con el de otro producto
+ * (variantes de color, tamaño o polos), se usa el nombre completo del producto.
+ */
+export function metaTitleUnico(d: ProductoSeoData, todos: ProductoSeoData[]): string {
+  if (!conteoTitulos) {
+    conteoTitulos = new Map();
+    for (const p of todos) {
+      const t = metaTitleProducto(p);
+      conteoTitulos.set(t, (conteoTitulos.get(t) || 0) + 1);
+    }
+  }
+  const t = metaTitleProducto(d);
+  if (d.seoTitle || (conteoTitulos.get(t) || 0) <= 1) return t;
+  const nombre = d.title.replace(/\s+/g, ' ').trim();
+  if (nombre.length + SUFIJO_TITLE.length <= MAX_TITLE) return `${nombre}${SUFIJO_TITLE}`;
+  return recortar(nombre, MAX_TITLE);
 }
 
 /** Meta description de máx. 155 caracteres, tomada de la descripción del producto. */
@@ -78,7 +121,7 @@ function disponibilidadSchema(stock?: string): string {
 /** JSON-LD Schema.org tipo Product para la ficha. */
 export function productJsonLd(d: ProductoSeoData, slug: string): Record<string, unknown> {
   const categoria = getCategoria(d.category);
-  const precio = precioNumerico(d.price);
+  const precio = precioConIva(d.price, d.category, d.title);
   const url = `${SITE}${urlProducto(slug)}`;
 
   const schema: Record<string, unknown> = {
@@ -93,6 +136,12 @@ export function productJsonLd(d: ProductoSeoData, slug: string): Record<string, 
       url,
       price: String(precio),
       priceCurrency: 'COP',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price: String(precio),
+        priceCurrency: 'COP',
+        valueAddedTaxIncluded: true,
+      },
       availability: disponibilidadSchema(d.stock),
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@type': 'Organization', name: 'Reiki Energía Solar' },

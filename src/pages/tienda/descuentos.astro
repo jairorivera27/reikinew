@@ -8,7 +8,7 @@ import SEO from '../../components/SEO.astro';
 import FontAwesome from '../../components/FontAwesome.astro';
 import ProductoCardCompact from '../../components/tienda/ProductoCardCompact.astro';
 import { CATEGORIAS, nombreCategoria, urlCategoria } from '../../config/categorias-tienda';
-import { SITE, breadcrumbJsonLd, precioNumerico } from '../../utils/productoSeoMeta';
+import { SITE, breadcrumbJsonLd, precioConIva } from '../../utils/productoSeoMeta';
 import {
   DESCUENTOS_NOMBRE,
   DESCUENTOS_URL,
@@ -60,7 +60,7 @@ const itemListJsonLd = {
         ...(p.data.brand ? { brand: { '@type': 'Brand', name: p.data.brand } } : {}),
         offers: {
           '@type': 'Offer',
-          price: String(precioNumerico(p.data.price)),
+          price: String(precioConIva(p.data.price, p.data.category, p.data.title)),
           priceCurrency: 'COP',
           availability:
             p.data.stock === 'agotado'

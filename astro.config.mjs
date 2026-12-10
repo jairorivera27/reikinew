@@ -67,8 +67,35 @@ function wompiIntegrityDevPlugin() {
   };
 }
 
+/**
+ * Blog: la página ya muestra el título como H1. Si el artículo empieza con "# Título", ese H1 se quita
+ * (era un H1 repetido) y cualquier otro "# " del cuerpo baja a H2. Así cada artículo tiene un solo H1.
+ */
+function remarkBlogUnSoloH1() {
+  return (tree, file) => {
+    const ruta = String(file?.path || file?.history?.[0] || '').replace(/\\/g, '/');
+    if (!ruta.includes('/content/blog/')) return;
+    let antesDeOtroTitulo = true;
+    tree.children = tree.children.filter((nodo) => {
+      if (nodo.type !== 'heading') return true;
+      if (nodo.depth === 1) {
+        if (antesDeOtroTitulo) {
+          antesDeOtroTitulo = false;
+          return false;
+        }
+        nodo.depth = 2;
+      }
+      antesDeOtroTitulo = false;
+      return true;
+    });
+  };
+}
+
 export default defineConfig({
   output: 'static', // Mantener static - los endpoints API funcionan en desarrollo
+  markdown: {
+    remarkPlugins: [remarkBlogUnSoloH1],
+  },
   site: 'https://www.reikisolar.com.co',
   prefetch: true,
   integrations: [react()],
