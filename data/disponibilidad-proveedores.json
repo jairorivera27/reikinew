@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-08 20:59",
+ "ultima_revision": "2026-12-09 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -779,7 +779,7 @@
    "consulta": "ok"
   },
   "deye-inversor-on-grid-8kw-sun-8k-g06p3-eu-bm2-lv-p1-trifasico-lv-220v-800voc": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1395,7 +1395,7 @@
   },
   "netion-bateria-gel-12v-55ah-1600-ciclos-50-w-17-5kg": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "panel-solar-bifacial-n-type-ja-solar-625w-1002139": {
@@ -1585,7 +1585,7 @@
   },
   "suntree-proteccion-breaker-sl7n-63-dc550v-2p-25a": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "suntree-proteccion-breaker-sl7n-63-dc550v-2p-40a": {
@@ -1689,7 +1689,7 @@
    "consulta": "ok"
   },
   "voltio-caja-de-proteccion-para-tacos-12p": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2179,8 +2179,8 @@
    "consulta": "ok"
   },
   "bloque-de-distribucion-tbloc-sdb-1000v-ac-dc-160a": {
-   "stock": "pre-orden",
-   "stockBajo": false,
+   "stock": "disponible",
+   "stockBajo": true,
    "consulta": "ok"
   },
   "bloque-de-terminales-exclusivo-para-tableros-abb-mistral": {
@@ -2234,7 +2234,7 @@
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-3p-20a": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2249,8 +2249,8 @@
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-3p-63a": {
-   "stock": "pre-orden",
-   "stockBajo": false,
+   "stock": "disponible",
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-tripolar-415vac-3vj-80a": {
@@ -2310,7 +2310,7 @@
   },
   "breaker-ac-siemens-230-400vac-2p-63a": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-1p-10a": {
@@ -2634,7 +2634,7 @@
    "consulta": "ok"
   },
   "cable-10awg-mtw-flexible-verde-amarillo-tableros-y-cableado-interno-de-baja-tension-c": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -3064,8 +3064,8 @@
    "consulta": "ok"
   },
   "interruptor-diferencial-siemens-2-polos-30ma-25a": {
-   "stock": "pre-orden",
-   "stockBajo": false,
+   "stock": "disponible",
+   "stockBajo": true,
    "consulta": "ok"
   },
   "interruptor-diferencial-siemens-2-polos-30ma-40a": {
@@ -3180,21 +3180,21 @@
   },
   "soporte-de-bloque-de-terminales-n-y-pe-abb-12m": {
    "stock": "disponible",
-   "stockBajo": true,
-   "consulta": "ok"
-  },
-  "soporte-de-bloque-de-terminales-n-y-pe-abb-18m": {
-   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
+  "soporte-de-bloque-de-terminales-n-y-pe-abb-18m": {
+   "stock": "disponible",
+   "stockBajo": true,
+   "consulta": "ok"
+  },
   "tablero-de-sobreponer-abb-12-modulos-ip65-retie": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "tablero-de-sobreponer-abb-18-modulos-ip65-retie": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },

@@ -14,10 +14,11 @@ specifications:
 brand: "Tbloc"
 model: "SDB160A"
 sku: "SNO-SDB160A"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
+stockBajo: true
 ---
 
 Proveedor: Suneo Energy (SDB160A).
