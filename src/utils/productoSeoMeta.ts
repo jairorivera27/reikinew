@@ -102,7 +102,9 @@ export function metaTitleUnico(d: ProductoSeoData, todos: ProductoSeoData[]): st
   }
   const t = metaTitleProducto(d);
   if (d.seoTitle || (conteoTitulos.get(t) || 0) <= 1) return t;
-  return recortar(d.title, MAX_TITLE);
+  const nombre = d.title.replace(/\s+/g, ' ').trim();
+  if (nombre.length + SUFIJO_TITLE.length <= MAX_TITLE) return `${nombre}${SUFIJO_TITLE}`;
+  return recortar(nombre, MAX_TITLE);
 }
 
 /** Meta description de máx. 155 caracteres, tomada de la descripción del producto. */
