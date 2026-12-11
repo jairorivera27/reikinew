@@ -153,6 +153,24 @@
               step="1"
               required
             >
+            <small class="form-hint">Aparece en tu factura como valor o costo unitario del kWh</small>
+          </div>
+
+          <div class="form-group">
+            <label for="tipo-cliente" class="form-label">
+              <i class="fas fa-building"></i>
+              El sistema es para
+            </label>
+            <select id="tipo-cliente" name="tipo-cliente" class="form-select">
+              <option value="hogar" selected>Hogar</option>
+              <option value="empresa">Empresa o negocio (declara renta)</option>
+            </select>
+          </div>
+
+          <!-- Campo trampa para bots: las personas no lo ven -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">No llenar</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
           </div>
 
           <button type="submit" class="calculate-button">
@@ -216,7 +234,7 @@
           <div class="result-content">
             <p class="result-label">Área requerida</p>
             <p class="result-value" id="result-area">-</p>
-            <p class="result-subtext">Según dimensiones estimadas de panel</p>
+            <p class="result-subtext">Paneles de 625 W (2,70 m² cada uno)</p>
           </div>
         </div>
 
@@ -227,7 +245,7 @@
           <div class="result-content">
             <p class="result-label">Ahorro mensual</p>
             <p class="result-value highlight-value" id="result-ahorro-mensual">-</p>
-            <p class="result-subtext">con cobertura del 100%</p>
+            <p class="result-subtext" id="result-ahorro-subtext">Año 1</p>
           </div>
         </div>
 
@@ -248,7 +266,7 @@
           <div class="result-content">
             <p class="result-label">CO₂ evitado</p>
             <p class="result-value" id="result-co2">-</p>
-            <p class="result-subtext">factor 0,25 kg CO₂/kWh</p>
+            <p class="result-subtext" id="result-co2-subtext">Factor UPME 0,166 t/MWh</p>
           </div>
         </div>
 
@@ -257,9 +275,9 @@
             <i class="fas fa-dollar-sign"></i>
           </div>
           <div class="result-content">
-            <p class="result-label">Valor aproximado del sistema</p>
+            <p class="result-label">Inversión estimada</p>
             <p class="result-value highlight-value" id="result-valor-sistema">-</p>
-            <p class="result-subtext">Incluye instalación y equipos</p>
+            <p class="result-subtext">IVA incluido: equipos, instalación, legalización y RETIE</p>
           </div>
         </div>
 
@@ -270,7 +288,7 @@
           <div class="result-content">
             <p class="result-label">Años de recuperación</p>
             <p class="result-value highlight-value" id="result-anos-recuperacion">-</p>
-            <p class="result-subtext">Con beneficios tributarios incluidos</p>
+            <p class="result-subtext" id="result-retorno-subtext">Tarifa +5 %/año</p>
           </div>
         </div>
 
@@ -281,7 +299,7 @@
           <div class="result-content">
             <p class="result-label">TIR (Tasa Interna de Retorno)</p>
             <p class="result-value highlight-value" id="result-tir">-</p>
-            <p class="result-subtext">Con depreciación acelerada</p>
+            <p class="result-subtext">Flujo de caja a 15 años</p>
           </div>
         </div>
       </div>
@@ -311,7 +329,12 @@
       <!-- Advertencia -->
       <div class="warning-message">
         <i class="fas fa-exclamation-triangle"></i>
-        <p>Esto es un estimado aproximado, no es valor exacto y real del valor del sistema, para obtenerlo contacta con un asesor.</p>
+        <p>Estimado de referencia para un sistema conectado a la red que entrega sus excedentes (AGPE), instalado en el Valle de Aburrá. Fuera de esta zona se suman transporte y viáticos. El valor final se define con una visita técnica y la cotización de un asesor.</p>
+      </div>
+
+      <div id="result-fuera-rango" class="warning-message" style="display: none;">
+        <i class="fas fa-industry"></i>
+        <p>Tu consumo corresponde a un sistema de más de 100 kWp. Para ese tamaño el estimado es solo una referencia: un ingeniero de Reiki debe dimensionarlo con tus facturas.</p>
       </div>
 
       <div class="results-cta">
@@ -769,10 +792,12 @@
 </style>
 
 <script>
+  import { calcular, PARAMS } from '../lib/calculadora-solar.js';
+
   // HSP aproximadas por ciudad (IDEAM/UPME, valores promedio)
   const HSP: Record<string, number> = {
     "Bogotá": 3.5,
-    "Medellín": 4.3,
+    "Medellín": 4.5, // mismo valor que las cotizaciones de Reiki
     "Cali": 4.5,
     "Barranquilla": 5.7,
     "Cartagena": 5.5,
@@ -869,28 +894,18 @@
     "Boyacá": ["Tunja"],
   };
 
-  // Panel fijo 620 Wp
-  const PANEL_WP = 620;
-  // Área típica de un panel 620 Wp
-  const PANEL_AREA_M2 = 2.4;
-  // Costo fijo por kW
-  const COSTO_FIJO_KW = 3700000;
-
   let map: L.Map | null = null;
   let selectedMarker: L.Marker | null = null;
   let currentMapCenter: [number, number] = [4.711, -74.072];
-  let currentResultado: {
+  let currentResultado: (ReturnType<typeof calcular> & {
     nombre: string;
     telefono: string;
     email: string;
     ciudad: string;
-    paneles: number;
-    potenciaSistema: number;
-    ahorroMensual: number;
-    ahorroAnual: number;
-    valorSistema: number;
     consumoMensual: number;
-  } | null = null;
+    tipoCliente: 'hogar' | 'empresa';
+  }) | null = null;
+  let ultimoLeadEnviado = '';
 
   document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('solar-form') as HTMLFormElement;
@@ -979,118 +994,77 @@
       // Ocultar error
       errorMessage.style.display = 'none';
 
-      // Calcular (usar HSP de la ciudad o valor por defecto 4.5)
+      const tipoCliente = (document.getElementById('tipo-cliente') as HTMLSelectElement | null)?.value === 'empresa'
+        ? 'empresa'
+        : 'hogar';
       const hsp = HSP[ciudad] || 4.5;
-      const consumoAnual = consumoMensualNum * 12;
+      const r = calcular({ consumoMes: consumoMensualNum, tarifa, hsp, tipoCliente });
 
-      const panelkW = PANEL_WP / 1000;
-      const PR = 0.75;
-
-      // Producción anual de 1 panel
-      const energiaAnualPorPanel = panelkW * hsp * 365 * PR;
-
-      const paneles = Math.ceil(consumoAnual / energiaAnualPorPanel);
-      const potenciaSistema = (paneles * PANEL_WP) / 1000;
-      const ahorroMensual = consumoMensualNum * tarifa;
-      const ahorroAnual = ahorroMensual * 12;
-
-      // Área total requerida
-      const areaTotal = paneles * PANEL_AREA_M2;
-
-      // CO2 evitado: consumo anual (kWh) * factor(kg/kWh) -> ton
-      const FACTOR_CO2_KG = 0.25; // kg CO2 por kWh
-      const co2Ton = (consumoAnual * FACTOR_CO2_KG) / 1000; // a toneladas
-
-      // Valor aproximado del sistema
-      const valorSistema = potenciaSistema * COSTO_FIJO_KW;
-
-      // Calcular años de recuperación y TIR con beneficios tributarios
-      const anosRecuperacion = calcularAnosRecuperacion(valorSistema, ahorroAnual);
-      const tir = calcularTIR(valorSistema, ahorroAnual);
-
-      // Enviar notificación silenciosa a WhatsApp (sin que el usuario lo note)
-      enviarNotificacionWhatsApp({
-        nombre,
-        telefono,
-        email,
-        ciudad,
-        consumoMensual: consumoMensualNum,
-        tarifa,
-        paneles,
-        potenciaSistema,
-        ahorroMensual,
-        ahorroAnual,
-        valorSistema,
-        anosRecuperacion,
-        tir,
-      });
-
-      // Mostrar resultados
-      try {
-        const resultCiudad = document.getElementById('result-ciudad');
-        const resultHsp = document.getElementById('result-hsp');
-        const resultConsumoMensual = document.getElementById('result-consumo-mensual');
-        const resultPaneles = document.getElementById('result-paneles');
-        const resultPotencia = document.getElementById('result-potencia');
-        const resultArea = document.getElementById('result-area');
-        const resultAhorroMensual = document.getElementById('result-ahorro-mensual');
-        const resultAhorroAnual = document.getElementById('result-ahorro-anual');
-        const resultCo2 = document.getElementById('result-co2');
-        const resultValorSistema = document.getElementById('result-valor-sistema');
-        const resultAnosRecuperacion = document.getElementById('result-anos-recuperacion');
-        const resultTir = document.getElementById('result-tir');
-        const resultNombre = document.getElementById('result-nombre');
-        const resultTelefono = document.getElementById('result-telefono');
-        const resultEmail = document.getElementById('result-email');
-
-        if (resultCiudad) resultCiudad.textContent = ciudad;
-        if (resultHsp) resultHsp.textContent = hsp.toFixed(1);
-        if (resultConsumoMensual) resultConsumoMensual.textContent = `${consumoMensualNum.toFixed(1)} kWh/mes`;
-        if (resultPaneles) resultPaneles.textContent = `${paneles}`;
-        if (resultPotencia) resultPotencia.textContent = `${potenciaSistema.toFixed(2)}`;
-        if (resultArea) resultArea.textContent = `${areaTotal.toFixed(2)} m²`;
-        if (resultAhorroMensual) resultAhorroMensual.textContent = formatCOP(ahorroMensual);
-        if (resultAhorroAnual) resultAhorroAnual.textContent = formatCOP(ahorroAnual);
-        if (resultCo2) resultCo2.textContent = `${co2Ton.toFixed(2)} ton/año`;
-        if (resultValorSistema) resultValorSistema.textContent = formatCOP(valorSistema);
-        if (resultAnosRecuperacion) {
-          if (isFinite(anosRecuperacion)) {
-            resultAnosRecuperacion.textContent = `${anosRecuperacion.toFixed(1)} años`;
-          } else {
-            resultAnosRecuperacion.textContent = '> 30 años';
-          }
-        }
-        if (resultTir) {
-          if (tir > 0 && isFinite(tir)) {
-            resultTir.textContent = `${(tir * 100).toFixed(2)}%`;
-          } else {
-            resultTir.textContent = 'N/A';
-          }
-        }
-        if (resultNombre) resultNombre.textContent = nombre;
-        if (resultTelefono) resultTelefono.textContent = telefono;
-        if (resultEmail) resultEmail.textContent = email;
-      } catch (err) {
-        console.error('Error actualizando resultados:', err);
-      }
-
-      // Guardar resultado actual
-      currentResultado = {
-        nombre,
-        telefono,
-        email,
-        ciudad,
-        paneles,
-        potenciaSistema,
-        ahorroMensual,
-        ahorroAnual,
-        valorSistema,
-        consumoMensual: consumoMensualNum,
+      const setText = (id: string, value: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
       };
+      const decimal = (n: number, d = 1) => n.toLocaleString('es-CO', { maximumFractionDigits: d });
+      const pct = (n: number) => `${Math.round(n * 100)} %`;
+
+      setText('result-ciudad', ciudad);
+      setText('result-hsp', decimal(hsp));
+      setText('result-consumo-mensual', `${decimal(consumoMensualNum)} kWh/mes`);
+      setText('result-paneles', `${r.paneles}`);
+      setText('result-potencia', decimal(r.kwp, 2));
+      setText('result-area', `${Math.ceil(r.areaM2)} m²`);
+      setText('result-ahorro-mensual', formatCOP(r.ahorroMes));
+      setText('result-ahorro-subtext', `Año 1: ≈${pct(r.porcentajeFactura)} de tu factura de energía`);
+      setText('result-ahorro-anual', formatCOP(r.ahorroAnio));
+      setText('result-co2', `${decimal(r.co2TonAnio)} t/año`);
+      setText('result-co2-subtext', `Equivale a ≈${Math.round(r.arboles)} árboles · factor UPME 0,166 t/MWh`);
+      setText('result-valor-sistema', `${formatMillones(r.precioMin)} – ${formatMillones(r.precioMax)}`);
+      setText(
+        'result-anos-recuperacion',
+        isFinite(r.retornoAnios) ? `${decimal(r.retornoAnios)} años` : `Más de ${PARAMS.horizonteAnios} años`
+      );
+      setText(
+        'result-retorno-subtext',
+        r.beneficiosTributarios
+          ? 'Con beneficios tributarios Ley 1715 (requieren certificado UPME)'
+          : 'Tarifa +5 %/año, sin beneficios tributarios'
+      );
+      setText('result-tir', isFinite(r.tir) && r.tir > 0 ? pct(r.tir) : 'N/A');
+      setText('result-nombre', nombre);
+      setText('result-telefono', telefono);
+      setText('result-email', email);
+      const fueraRango = document.getElementById('result-fuera-rango');
+      if (fueraRango) fueraRango.style.display = r.fueraDeRango ? 'flex' : 'none';
+
+      currentResultado = { ...r, nombre, telefono, email, ciudad, consumoMensual: consumoMensualNum, tipoCliente };
+
+      // Registrar el lead en el servidor (una vez por combinación de datos)
+      const claveLead = [telefono, ciudad, consumoMensualNum, tarifa, tipoCliente].join('|');
+      if (claveLead !== ultimoLeadEnviado) {
+        ultimoLeadEnviado = claveLead;
+        enviarLead({
+          nombre,
+          telefono,
+          email,
+          departamento: departamentoSelect.value,
+          ciudad,
+          tipoCliente,
+          consumoMes: consumoMensualNum,
+          tarifa,
+          resultado: {
+            paneles: r.paneles,
+            kwp: r.kwp,
+            ahorroMes: r.ahorroMes,
+            precioMin: r.precioMin,
+            precioMax: r.precioMax,
+            retornoAnios: isFinite(r.retornoAnios) ? r.retornoAnios : null,
+          },
+        });
+      }
 
       // Actualizar marcador en el mapa
       if (ciudad && COORDS[ciudad] && map) {
-        updateCityMarker(ciudad, hsp, potenciaSistema);
+        updateCityMarker(ciudad, hsp, r.kwp);
       }
 
       // Mostrar botón de WhatsApp
@@ -1104,279 +1078,31 @@
     });
 
     /**
-     * Envía una notificación silenciosa a WhatsApp con los datos del cálculo
-     * Esta función se ejecuta en segundo plano sin que el usuario lo note
-     * 
-     * NOTA: En modo estático, llamamos directamente a CallMeBot desde el cliente
-     * En modo desarrollo, intentamos usar el endpoint primero
+     * Envía el lead al servidor (/api/lead-calculadora), que lo guarda y avisa al asesor.
+     * Si falla, el visitante igual ve su estimado y tiene el botón de WhatsApp.
      */
-    async function enviarNotificacionWhatsApp(datos: {
-      nombre: string;
-      telefono: string;
-      email: string;
-      ciudad: string;
-      consumoMensual: number;
-      tarifa: number;
-      paneles: number;
-      potenciaSistema: number;
-      ahorroMensual: number;
-      ahorroAnual: number;
-      valorSistema: number;
-      anosRecuperacion: number;
-      tir: number;
-    }) {
+    function enviarLead(datos: Record<string, unknown>) {
+      const params = new URLSearchParams(window.location.search);
+      const website = (document.getElementById('website') as HTMLInputElement | null)?.value || '';
       try {
-        // Construir mensaje para WhatsApp
-        const formatCOP = (num: number) => {
-          return num.toLocaleString('es-CO', {
-            style: 'currency',
-            currency: 'COP',
-            maximumFractionDigits: 0,
-          });
-        };
-
-        let mensaje = `🔋 *NUEVA CONSULTA - CALCULADORA SOLAR*\n\n`;
-        mensaje += `*👤 DATOS DEL CLIENTE:*\n`;
-        mensaje += `Nombre: ${datos.nombre}\n`;
-        mensaje += `Teléfono: ${datos.telefono}\n`;
-        mensaje += `Email: ${datos.email}\n`;
-        mensaje += `Ciudad: ${datos.ciudad}\n\n`;
-        mensaje += `*⚡ CONSUMO:*\n`;
-        mensaje += `Consumo mensual: ${datos.consumoMensual.toFixed(1)} kWh/mes\n`;
-        mensaje += `Tarifa: ${formatCOP(datos.tarifa)}/kWh\n\n`;
-        mensaje += `*☀️ SISTEMA SOLAR:*\n`;
-        mensaje += `Paneles requeridos: ${datos.paneles}\n`;
-        mensaje += `Potencia del sistema: ${datos.potenciaSistema.toFixed(2)} kWp\n\n`;
-        mensaje += `*💰 AHORRO ESTIMADO:*\n`;
-        mensaje += `Ahorro mensual: ${formatCOP(datos.ahorroMensual)}\n`;
-        mensaje += `Ahorro anual: ${formatCOP(datos.ahorroAnual)}\n\n`;
-        mensaje += `*💵 INVERSIÓN:*\n`;
-        mensaje += `Valor aproximado: ${formatCOP(datos.valorSistema)}\n\n`;
-        if (isFinite(datos.anosRecuperacion)) {
-          mensaje += `*📊 ANÁLISIS FINANCIERO:*\n`;
-          mensaje += `Años de recuperación: ${datos.anosRecuperacion.toFixed(1)} años\n`;
-          if (datos.tir > 0 && isFinite(datos.tir)) {
-            mensaje += `TIR: ${(datos.tir * 100).toFixed(2)}%\n`;
-          }
-          mensaje += `\n`;
-        }
-        mensaje += `_Consulta generada desde la calculadora solar web_`;
-
-        // Configuración de CallMeBot
-        const CALLMEBOT_API_KEY = '5415200';
-        const WHATSAPP_NUMBER = '573004052638';
-        
-        // Intentar primero el endpoint (solo funciona en desarrollo)
-        // En producción estática, saltamos directamente a CallMeBot
-        const isDevelopment = window.location.hostname === 'localhost' || 
-                             window.location.hostname === '127.0.0.1' ||
-                             window.location.hostname.includes('localhost');
-        
-        if (isDevelopment) {
-          try {
-            const response = await fetch('/api/whatsapp-notify', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(datos),
-            });
-            if (response.ok) {
-              const data = await response.json();
-              console.log('✅ Notificación enviada vía endpoint:', data);
-              return;
-            }
-          } catch (err) {
-            // Silenciar error, continuar con CallMeBot directo
-          }
-        }
-
-        // Llamar directamente a CallMeBot (funciona en producción estática)
-        const callmebotUrl = `https://api.callmebot.com/whatsapp.php?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(mensaje)}&apikey=${CALLMEBOT_API_KEY}`;
-        
-        console.log('📤 Enviando notificación WhatsApp vía CallMeBot...');
-        const response = await fetch(callmebotUrl, {
-          method: 'GET',
-          headers: { 'User-Agent': 'Mozilla/5.0' },
-        });
-        
-        const responseText = await response.text();
-        console.log('📥 Respuesta de CallMeBot:', responseText.substring(0, 200));
-        
-        if (response.ok || responseText.includes('Message queued') || responseText.includes('Message sent')) {
-          console.log('✅ Mensaje enviado exitosamente a WhatsApp');
-        } else {
-          console.warn('⚠️ CallMeBot respondió pero puede haber un error:', responseText);
-        }
-      } catch (err) {
-        // Silenciar errores para que el usuario no se dé cuenta
-        console.error('❌ Error enviando notificación (silencioso):', err);
+        fetch('/api/lead-calculadora', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            ...datos,
+            website,
+            pagina: window.location.pathname,
+            utm: {
+              source: params.get('utm_source') || '',
+              medium: params.get('utm_medium') || '',
+              campaign: params.get('utm_campaign') || '',
+            },
+          }),
+        }).catch(() => {});
+      } catch {
+        /* sin conexión: no interrumpir al visitante */
       }
-    }
-
-    /**
-     * Calcula los años de recuperación de inversión considerando:
-     * - Ahorro energético anual
-     * - Deducción del 50% del valor del proyecto en la renta líquida
-     * - Depreciación acelerada (5 años)
-     */
-    function calcularAnosRecuperacion(inversionInicial: number, ahorroAnual: number): number {
-      // Parámetros tributarios
-      const TASA_IMPUESTO = 0.35; // 35% tasa de impuesto a la renta en Colombia
-      const DEDUCCION_PORCENTAJE = 0.50; // 50% de deducción del valor del proyecto
-      const ANOS_DEPRECIACION = 5; // Depreciación acelerada en 5 años
-      
-      // Beneficio tributario por deducción del 50%
-      // La deducción reduce la renta líquida, por lo que el ahorro fiscal es:
-      // deducción * tasa_impuesto
-      const beneficioDeduccion = inversionInicial * DEDUCCION_PORCENTAJE * TASA_IMPUESTO;
-      
-      // Depreciación anual
-      const depreciacionAnual = inversionInicial / ANOS_DEPRECIACION;
-      
-      // Ahorro fiscal por depreciación (reduce la base gravable)
-      const ahorroFiscalDepreciacion = depreciacionAnual * TASA_IMPUESTO;
-      
-      // Flujo de caja anual con depreciación (años 2-5)
-      const flujoCajaConDepreciacion = ahorroAnual + ahorroFiscalDepreciacion;
-      
-      // Flujo de caja anual sin depreciación (años 6+)
-      const flujoCajaSinDepreciacion = ahorroAnual;
-      
-      // Calcular años de recuperación
-      // La inversión inicial se reduce por el beneficio de la deducción (efectivamente)
-      const inversionEfectiva = inversionInicial - beneficioDeduccion;
-      
-      if (inversionEfectiva <= 0) {
-        return 0; // Ya se recuperó con la deducción
-      }
-      
-      // Año 1: flujo incluye el beneficio de la deducción + ahorro + depreciación
-      const flujoAno1 = ahorroAnual + beneficioDeduccion + ahorroFiscalDepreciacion;
-      
-      if (flujoAno1 >= inversionEfectiva) {
-        // Se recupera en el primer año
-        return inversionEfectiva / flujoAno1;
-      }
-      
-      // Años siguientes
-      let inversionRestante = inversionEfectiva - flujoAno1;
-      let anos = 1;
-      const maxAnos = 30; // Límite razonable
-      
-      // Años 2-5: con depreciación
-      for (let ano = 2; ano <= ANOS_DEPRECIACION && inversionRestante > 0 && anos < maxAnos; ano++) {
-        anos++;
-        inversionRestante -= flujoCajaConDepreciacion;
-      }
-      
-      // Años 6+: sin depreciación
-      while (inversionRestante > 0 && anos < maxAnos) {
-        anos++;
-        inversionRestante -= flujoCajaSinDepreciacion;
-      }
-      
-      if (anos >= maxAnos && inversionRestante > 0) {
-        return Infinity; // No se recupera en el plazo considerado
-      }
-      
-      // Ajuste para el último año parcial
-      if (inversionRestante < 0) {
-        // Determinar qué tipo de flujo se usó en el último año
-        const flujoUltimoAno = anos <= ANOS_DEPRECIACION ? flujoCajaConDepreciacion : flujoCajaSinDepreciacion;
-        const fraccionAno = 1 - (Math.abs(inversionRestante) / flujoUltimoAno);
-        anos = anos - 1 + fraccionAno;
-      }
-      
-      return anos;
-    }
-
-    /**
-     * Calcula la TIR (Tasa Interna de Retorno) considerando:
-     * - Ahorro energético anual
-     * - Deducción del 50% del valor del proyecto en la renta líquida
-     * - Depreciación acelerada (5 años)
-     * - Vida útil del sistema: 25 años
-     */
-    function calcularTIR(inversionInicial: number, ahorroAnual: number): number {
-      // Parámetros tributarios
-      const TASA_IMPUESTO = 0.35;
-      const DEDUCCION_PORCENTAJE = 0.50;
-      const ANOS_DEPRECIACION = 5;
-      const VIDA_UTIL = 25; // Años de vida útil del sistema
-      
-      // Beneficio tributario por deducción del 50%
-      const beneficioDeduccion = inversionInicial * DEDUCCION_PORCENTAJE * TASA_IMPUESTO;
-      
-      // Depreciación anual
-      const depreciacionAnual = inversionInicial / ANOS_DEPRECIACION;
-      
-      // Ahorro fiscal por depreciación
-      const ahorroFiscalDepreciacion = depreciacionAnual * TASA_IMPUESTO;
-      
-      // Flujo de caja anual (años 2-5 con depreciación, años 6-25 sin depreciación)
-      const flujoCajaConDepreciacion = ahorroAnual + ahorroFiscalDepreciacion;
-      const flujoCajaSinDepreciacion = ahorroAnual;
-      
-      // Función para calcular el VAN (Valor Actual Neto) para una tasa dada
-      function calcularVAN(tasa: number): number {
-        // Año 0: Inversión inicial (negativa)
-        let van = -inversionInicial;
-        
-        // Año 1: Ahorro + beneficio deducción + ahorro fiscal depreciación
-        const flujoAno1 = ahorroAnual + beneficioDeduccion + ahorroFiscalDepreciacion;
-        van += flujoAno1 / Math.pow(1 + tasa, 1);
-        
-        // Años 2-5: Con depreciación
-        for (let ano = 2; ano <= ANOS_DEPRECIACION; ano++) {
-          van += flujoCajaConDepreciacion / Math.pow(1 + tasa, ano);
-        }
-        
-        // Años 6-25: Sin depreciación
-        for (let ano = ANOS_DEPRECIACION + 1; ano <= VIDA_UTIL; ano++) {
-          van += flujoCajaSinDepreciacion / Math.pow(1 + tasa, ano);
-        }
-        
-        return van;
-      }
-      
-      // Método de bisección para encontrar la TIR
-      // La TIR es la tasa que hace VAN = 0
-      let tasaBaja = 0.0;
-      let tasaAlta = 1.0; // 100%
-      const tolerancia = 0.0001;
-      const maxIteraciones = 100;
-      
-      // Verificar si hay solución
-      if (calcularVAN(tasaBaja) < 0) {
-        return 0; // No hay TIR positiva
-      }
-      
-      // Buscar rango inicial
-      while (calcularVAN(tasaAlta) > 0 && tasaAlta < 5.0) {
-        tasaAlta *= 2;
-      }
-      
-      if (calcularVAN(tasaAlta) > 0) {
-        return tasaAlta; // TIR muy alta
-      }
-      
-      // Bisección
-      for (let i = 0; i < maxIteraciones; i++) {
-        const tasaMedia = (tasaBaja + tasaAlta) / 2;
-        const van = calcularVAN(tasaMedia);
-        
-        if (Math.abs(van) < tolerancia) {
-          return tasaMedia;
-        }
-        
-        if (van > 0) {
-          tasaBaja = tasaMedia;
-        } else {
-          tasaAlta = tasaMedia;
-        }
-      }
-      
-      // Retornar el promedio final
-      return (tasaBaja + tasaAlta) / 2;
     }
 
     function showError(message: string) {
@@ -1391,6 +1117,10 @@
         currency: 'COP',
         maximumFractionDigits: 0,
       });
+    }
+
+    function formatMillones(num: number): string {
+      return `$${(num / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} M`;
     }
 
     function initMap() {
@@ -1477,43 +1207,26 @@
       if (!currentResultado) return;
 
       const numero = '573004052638';
-      const formatCOP = (num: number) => {
-        return num.toLocaleString('es-CO', {
-          style: 'currency',
-          currency: 'COP',
-          maximumFractionDigits: 0,
-        });
-      };
 
-      // Calcular años de recuperación y TIR para el mensaje
-      const anosRecuperacion = calcularAnosRecuperacion(currentResultado.valorSistema, currentResultado.ahorroAnual);
-      const tir = calcularTIR(currentResultado.valorSistema, currentResultado.ahorroAnual);
+      const r = currentResultado;
+      const anios = isFinite(r.retornoAnios)
+        ? `${r.retornoAnios.toLocaleString('es-CO', { maximumFractionDigits: 1 })} años`
+        : `más de ${PARAMS.horizonteAnios} años`;
 
       let mensaje = `🔋 *SOLICITUD DE COTIZACIÓN - SISTEMA SOLAR*\n\n`;
-      mensaje += `*👤 DATOS DEL CLIENTE:*\n`;
-      mensaje += `Nombre: ${currentResultado.nombre}\n`;
-      mensaje += `Teléfono: ${currentResultado.telefono}\n`;
-      mensaje += `Correo: ${currentResultado.email}\n`;
-      mensaje += `Ciudad: ${currentResultado.ciudad}\n\n`;
-      mensaje += `*⚡ CONSUMO:*\n`;
-      mensaje += `Consumo mensual: ${currentResultado.consumoMensual.toFixed(1)} kWh/mes\n\n`;
-      mensaje += `*☀️ SISTEMA SOLAR ESTIMADO:*\n`;
-      mensaje += `Paneles requeridos: ${currentResultado.paneles}\n`;
-      mensaje += `Potencia del sistema: ${currentResultado.potenciaSistema.toFixed(2)} kWp\n\n`;
-      mensaje += `*💰 AHORRO ESTIMADO:*\n`;
-      mensaje += `Ahorro mensual: ${formatCOP(currentResultado.ahorroMensual)}\n`;
-      mensaje += `Ahorro anual: ${formatCOP(currentResultado.ahorroAnual)}\n\n`;
-      mensaje += `*💵 INVERSIÓN ESTIMADA:*\n`;
-      mensaje += `Valor aproximado: ${formatCOP(currentResultado.valorSistema)}\n\n`;
-      if (isFinite(anosRecuperacion)) {
-        mensaje += `*📊 ANÁLISIS FINANCIERO:*\n`;
-        mensaje += `Años de recuperación: ${anosRecuperacion.toFixed(1)} años\n`;
-        if (tir > 0 && isFinite(tir)) {
-          mensaje += `TIR: ${(tir * 100).toFixed(2)}%\n`;
-        }
-        mensaje += `\n`;
-      }
-      mensaje += `_Nota: Estos son valores estimados. Quiero una cotización personalizada con un asesor._`;
+      mensaje += `*👤 MIS DATOS:*\n`;
+      mensaje += `Nombre: ${r.nombre}\n`;
+      mensaje += `Teléfono: ${r.telefono}\n`;
+      mensaje += `Correo: ${r.email}\n`;
+      mensaje += `Ciudad: ${r.ciudad}\n`;
+      mensaje += `Para: ${r.tipoCliente === 'empresa' ? 'Empresa o negocio' : 'Hogar'}\n\n`;
+      mensaje += `*⚡ CONSUMO:* ${r.consumoMensual.toLocaleString('es-CO')} kWh/mes\n\n`;
+      mensaje += `*☀️ ESTIMADO DE LA CALCULADORA:*\n`;
+      mensaje += `Paneles: ${r.paneles} (${r.kwp.toLocaleString('es-CO', { maximumFractionDigits: 2 })} kWp)\n`;
+      mensaje += `Ahorro: ${formatCOP(r.ahorroMes)}/mes\n`;
+      mensaje += `Inversión estimada: ${formatMillones(r.precioMin)} – ${formatMillones(r.precioMax)}\n`;
+      mensaje += `Retorno: ${anios}\n\n`;
+      mensaje += `_Quiero una cotización personalizada con un asesor._`;
 
       const mensajeEncoded = encodeURIComponent(mensaje);
       window.open(`https://wa.me/${numero}?text=${mensajeEncoded}`, '_blank');
@@ -1530,6 +1243,14 @@
 </script>
 
 <style>
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
   .selected-city-marker {
     background: transparent !important;
     border: none !important;

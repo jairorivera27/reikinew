@@ -75,6 +75,10 @@
       "destination": "/api/checkout?accion=sumas-webhook"
     },
     {
+      "source": "/api/lead-calculadora",
+      "destination": "/api/checkout?accion=lead-calculadora"
+    },
+    {
       "source": "/cotizacion/:id.pdf",
       "destination": "/api/cotizacion-download?id=:id"
     }

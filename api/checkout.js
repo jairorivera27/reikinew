@@ -10,6 +10,7 @@
  *   POST /api/sumas-checkout       → ?accion=sumas-checkout (crédito SUMAS: crea transacción)
  *   GET  /api/sumas-status         → ?accion=sumas-status   (estado real en SUMAS)
  *   POST /api/sumas-webhook        → ?accion=sumas-webhook  (notificación firmada SUMAS)
+ *   GET|POST /api/lead-calculadora → ?accion=lead-calculadora (leads de la calculadora solar)
  */
 import registerCheckout from './_lib/handlers/register-checkout.js';
 import ordersSearch from './_lib/handlers/orders-search.js';
@@ -19,6 +20,7 @@ import orderStatus from './_lib/handlers/order-status.js';
 import seguimiento from './_lib/handlers/seguimiento.js';
 import encuesta from './_lib/handlers/encuesta.js';
 import precioCarrito from './_lib/handlers/precio-carrito.js';
+import leadCalculadora from './_lib/handlers/lead-calculadora.js';
 import { sumasCheckout, sumasStatus, sumasWebhook } from './_lib/handlers/sumas.js';
 
 const HANDLERS = {
@@ -33,6 +35,7 @@ const HANDLERS = {
   'sumas-checkout': sumasCheckout,
   'sumas-status': sumasStatus,
   'sumas-webhook': sumasWebhook,
+  'lead-calculadora': leadCalculadora,
 };
 
 export default async function handler(req, res) {
