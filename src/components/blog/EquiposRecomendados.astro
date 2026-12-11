@@ -8,6 +8,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import ProductoCardCompact from '../tienda/ProductoCardCompact.astro';
 import { recomendarProductos } from '../../utils/recomendadosBlog';
+import { isSumasEnabled } from '../../utils/sumas';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -16,6 +17,7 @@ interface Props {
 const { post } = Astro.props;
 const productos = await getCollection('productos');
 const recomendados = recomendarProductos(post, productos);
+const sumas = isSumasEnabled();
 ---
 
 {recomendados.length > 0 && (
@@ -25,13 +27,15 @@ const recomendados = recomendarProductos(post, productos);
       <h2 id="equipos-recomendados-titulo" class="er-titulo">Equipos recomendados para este tema</h2>
       <p class="er-texto">
         Los elegimos por relación calidad-precio entre los equipos disponibles hoy en nuestra tienda.
-        Paga con PSE, Nequi, tarjeta o a cuotas con Addi.
+        {sumas
+          ? 'Paga con PSE, Nequi, tarjeta o a cuotas con Crédito SUMAS (sujeto a aprobación).'
+          : 'Paga con PSE, Nequi o tarjeta.'}
       </p>
     </div>
 
     <div class="er-grid">
       {recomendados.map(({ producto, valor }) => (
-        <ProductoCardCompact producto={producto} valor={valor} />
+        <ProductoCardCompact producto={producto} valor={valor} financiacion="sumas" />
       ))}
     </div>
 

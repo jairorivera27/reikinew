@@ -6,14 +6,17 @@ import { formatTipoPotenciaLine, marcaVaEnLineaMorada } from '../../utils/produc
 import { urlProducto } from '../../config/categorias-tienda';
 import { etiquetaPrecioPorUnidad, type ResultadoValor } from '../../utils/calidadPrecio';
 import { productoMuestraMasIva } from '../../utils/precioIva';
+import { isSumasEnabled, getSumasMontos } from '../../utils/sumas';
 
 interface Props {
   producto: CollectionEntry<'productos'>;
   /** Puntaje de calidad-precio dentro de su categoría. Si falta, la tarjeta no lo muestra. */
   valor?: ResultadoValor;
+  /** Financiación que se promueve en la tarjeta. La tienda usa 'addi'; el blog, 'sumas'. */
+  financiacion?: 'addi' | 'sumas';
 }
 
-const { producto, valor } = Astro.props;
+const { producto, valor, financiacion = 'addi' } = Astro.props;
 const d = producto.data;
 const slug = producto.slug;
 const urlFicha = urlProducto(slug);
@@ -30,6 +33,10 @@ const mostrarMarcaSeparada = marcaDisplay !== '' && !marcaVaEnLineaMorada(String
 const modeloDisplay = String(d.model ?? '').trim() || d.title.trim();
 
 const addiHint = getAddiInstallmentHint(d.price);
+/** Sello SUMAS solo si el equipo cabe en el tope que SUMAS financia (igual que en la ficha). */
+const precioCop = parseInt(String(d.price ?? '').replace(/[^0-9]/g, ''), 10) || 0;
+const muestraSumas =
+  financiacion === 'sumas' && isSumasEnabled() && precioCop > 0 && precioCop <= getSumasMontos().max;
 const muestraMasIva = productoMuestraMasIva(String(d.category), d.title);
 const llegada = fechaIngreso(d.fechaDisponibilidad);
 const etiquetaPreorden = etiquetaStockVisible(d.stock, llegada);
@@ -105,10 +112,26 @@ const precioUnitario = etiquetaPrecioPorUnidad(valor);
           <span>{d.avisoEnvio}</span>
         </p>
       )}
-      <p class="producto-addi-hint">
-        <span>{addiHint}</span>
-        <img src="/images/Addi.png" alt="Addi" class="producto-addi-logo" loading="lazy" decoding="async" />
-      </p>
+      {financiacion === 'sumas' ? (
+        <p class="producto-sumas-sello">
+          {muestraSumas && (
+            <img
+              src="/images/sumas/sello-sumas-claro.png"
+              srcset="/images/sumas/sello-sumas-claro.png 1x, /images/sumas/sello-sumas-claro@2x.png 2x"
+              alt="Paga a cuotas con Crédito SUMAS"
+              width="135"
+              height="36"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+        </p>
+      ) : (
+        <p class="producto-addi-hint">
+          <span>{addiHint}</span>
+          <img src="/images/Addi.png" alt="Addi" class="producto-addi-logo" loading="lazy" decoding="async" />
+        </p>
+      )}
 
       <a class="producto-ver-detalles" href={urlFicha} data-product-slug={slug}>
         Ver detalles
@@ -359,6 +382,18 @@ const precioUnitario = etiquetaPrecioPorUnidad(valor);
     height: 14px;
     width: auto;
     object-fit: contain;
+  }
+
+  /* Alto fijo: las tarjetas sin sello (equipos por encima del tope de SUMAS) quedan alineadas. */
+  .producto-sumas-sello {
+    margin: 0.35rem 0 0.15rem;
+    min-height: 36px;
+    line-height: 0;
+  }
+
+  .producto-sumas-sello img {
+    height: 36px;
+    width: auto;
   }
 
   .producto-price {
