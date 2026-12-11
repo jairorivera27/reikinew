@@ -16,7 +16,7 @@ specifications:
 brand: "Suntree"
 model: "BR-DC-2P-25A-550V"
 sku: "ING-PROTB206"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-10-14"
 imagen_provisional: true

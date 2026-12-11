@@ -12,7 +12,7 @@ specifications:
 brand: "Suntree"
 sku: "5504210"
 power: "32A DC"
-stock: "disponible"
+stock: "pre-orden"
 order: 6534
 updatedAt: "2026-09-10"
 seoKeywords:

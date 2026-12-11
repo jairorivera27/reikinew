@@ -18,7 +18,7 @@ specifications:
 brand: "Suntree"
 sku: "5504138"
 power: "40kA DC"
-stock: "pre-orden"
+stock: "disponible"
 order: 6555
 updatedAt: "2026-09-10"
 seoKeywords:
