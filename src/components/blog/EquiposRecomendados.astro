@@ -1,0 +1,158 @@
+---
+/**
+ * Bloque "Equipos recomendados" al final de cada artículo del blog.
+ * Los productos se eligen solos según el tema del artículo (src/utils/recomendadosBlog.ts),
+ * con la misma tarjeta y el mismo ranking de la tienda. Los botones "Agregar" usan el carrito
+ * de la página (ShoppingCartDrawer en blog/[slug].astro).
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ProductoCardCompact from '../tienda/ProductoCardCompact.astro';
+import { recomendarProductos } from '../../utils/recomendadosBlog';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const productos = await getCollection('productos');
+const recomendados = recomendarProductos(post, productos);
+---
+
+{recomendados.length > 0 && (
+  <section class="equipos-recomendados" aria-labelledby="equipos-recomendados-titulo">
+    <div class="er-encabezado">
+      <p class="er-antetitulo">Tienda Reiki</p>
+      <h2 id="equipos-recomendados-titulo" class="er-titulo">Equipos recomendados para este tema</h2>
+      <p class="er-texto">
+        Los elegimos por relación calidad-precio entre los equipos disponibles hoy en nuestra tienda.
+        Paga con PSE, Nequi, tarjeta o a cuotas con Addi.
+      </p>
+    </div>
+
+    <div class="er-grid">
+      {recomendados.map(({ producto, valor }) => (
+        <ProductoCardCompact producto={producto} valor={valor} />
+      ))}
+    </div>
+
+    <div class="er-calculadora">
+      <div>
+        <p class="er-calc-titulo">¿No sabes qué tamaño de sistema necesitas?</p>
+        <p class="er-calc-texto">Con tu consumo mensual calculamos paneles, ahorro e inversión en un minuto.</p>
+      </div>
+      <a href="/mapa-solar" class="er-calc-boton">
+        <i class="fas fa-calculator" aria-hidden="true"></i>
+        Calcular mi sistema
+      </a>
+    </div>
+  </section>
+)}
+
+<style>
+  .equipos-recomendados {
+    /* Más ancho que la columna del artículo (900 px) para que quepan 3 tarjetas en una fila */
+    position: relative;
+    left: 50%;
+    width: min(1100px, calc(100vw - 2rem));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    margin: 3rem 0 0;
+    padding: 2.5rem 1.5rem;
+    background: #f7f2fa;
+    border-radius: 24px;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  .er-encabezado {
+    max-width: 720px;
+    margin: 0 auto 2rem;
+    text-align: center;
+  }
+
+  .er-antetitulo {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b2181;
+  }
+
+  .er-titulo {
+    margin: 0 0 0.75rem;
+    font-size: 1.9rem;
+    line-height: 1.2;
+    color: #2a0a36;
+  }
+
+  .er-texto {
+    margin: 0;
+    color: #37474f;
+    line-height: 1.6;
+  }
+
+  .er-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .er-calculadora {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 960px;
+    margin: 2.5rem auto 0;
+    padding: 1.5rem 2rem;
+    background: #2a0a36;
+    border-radius: 18px;
+    color: #fff;
+  }
+
+  .er-calc-titulo {
+    margin: 0 0 0.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .er-calc-texto {
+    margin: 0;
+    color: #ede3f3;
+  }
+
+  .er-calc-boton {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    background: #ffd700;
+    color: #2a0a36;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+
+  .er-calc-boton:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    .equipos-recomendados {
+      padding: 2rem 1rem;
+    }
+
+    .er-titulo {
+      font-size: 1.5rem;
+    }
+
+    .er-calculadora {
+      flex-direction: column;
+      text-align: center;
+      padding: 1.5rem;
+    }
+  }
+</style>

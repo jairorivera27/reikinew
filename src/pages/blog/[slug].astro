@@ -4,6 +4,9 @@ import Footer from '../../components/Footer.astro';
 import WhatsAppFloat from '../../components/WhatsAppFloat.astro';
 import SEO from '../../components/SEO.astro';
 import FontAwesome from '../../components/FontAwesome.astro';
+import ShoppingCartDrawer from '../../components/ShoppingCartDrawer.astro';
+import CartFloatButton from '../../components/CartFloatButton.astro';
+import EquiposRecomendados from '../../components/blog/EquiposRecomendados.astro';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -113,6 +116,9 @@ const articleSchema = {
             </div>
           </div>
 
+          <!-- Equipos de la tienda según el tema del artículo -->
+          <EquiposRecomendados post={post} />
+
           <!-- CTA al Final -->
           <div class="post-cta-section">
             <div class="cta-content">
@@ -152,7 +158,21 @@ const articleSchema = {
     </main>
     
     <Footer />
+    <ShoppingCartDrawer />
     <WhatsAppFloat />
+    <CartFloatButton />
+
+    <script>
+      // Botones +/- de cantidad en las tarjetas de equipos recomendados
+      document.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('.qty-btn') : null;
+        if (!(btn instanceof HTMLElement)) return;
+        const input = btn.parentElement?.querySelector('.qty-input');
+        if (!(input instanceof HTMLInputElement)) return;
+        const actual = parseInt(input.value, 10) || 1;
+        input.value = String(btn.classList.contains('plus') ? actual + 1 : Math.max(1, actual - 1));
+      });
+    </script>
   </body>
 </html>
 
