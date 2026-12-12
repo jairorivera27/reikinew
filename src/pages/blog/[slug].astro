@@ -396,6 +396,17 @@ const articleSchema = {
     margin: 2rem 0;
   }
 
+  /* Tablas anchas: se desplazan de lado dentro del artículo en vez de ensanchar la página */
+  .post-content :global(.tabla-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 2rem 0;
+  }
+
+  .post-content :global(.tabla-scroll > table) {
+    margin: 0;
+  }
+
   .post-content :global(th),
   .post-content :global(td) {
     padding: 1rem;

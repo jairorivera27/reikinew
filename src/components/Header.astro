@@ -393,14 +393,19 @@ const logoSrc = '/logo_blanco.webp';
     visibility: visible;
   }
 
-  /* Mobile Styles */
-  @media (max-width: 768px) {
-    .nav-container {
-      padding: 1rem;
-    }
-
-    .logo {
-      height: 39px;
+  /*
+   * Menú hamburguesa (celular y tablet, hasta 1024 px). El menú completo (logo de 255 px + 8 enlaces)
+   * necesita unos 1060 px, así que en tablet se salía por la derecha y la página tenía scroll lateral.
+   * El límite 1024.98px (y 1099.98px abajo) evita huecos cuando el ancho de la ventana tiene decimales (zoom).
+   */
+  @media (max-width: 1024.98px) {
+    /*
+     * El transform/backdrop-filter del header hace que el menú "fixed" se ubique respecto al header:
+     * cerrado (translateX(100%)) quedaba a la derecha y sumaba 300 px de scroll lateral. Se recorta solo
+     * en horizontal; en vertical el menú abierto sigue viéndose completo.
+     */
+    .header {
+      overflow-x: clip;
     }
 
     .nav-toggle {
@@ -409,11 +414,6 @@ const logoSrc = '/logo_blanco.webp';
       min-height: 44px;
       align-items: center;
       justify-content: center;
-    }
-
-    :global(html),
-    :global(body) {
-      overflow-x: clip;
     }
 
     .nav-menu {
@@ -506,27 +506,67 @@ const logoSrc = '/logo_blanco.webp';
     }
   }
 
-  /* Tablet Styles */
-  @media (max-width: 1024px) and (min-width: 769px) {
+  /* Celular */
+  @media (max-width: 768px) {
+    .nav-container {
+      padding: 1rem;
+    }
+
+    .logo {
+      height: 39px;
+    }
+
+    :global(html),
+    :global(body) {
+      overflow-x: clip;
+    }
+
+    /* Enlaces del menú en celular de 481 a 768 px (hasta 480 px los ajusta el bloque de más abajo) */
+    .nav-link {
+      font-size: 0.9rem;
+      padding: 0.6rem 0.7rem;
+    }
+  }
+
+  /* Tablet: mismo encabezado que antes, con menú hamburguesa */
+  @media (min-width: 769px) and (max-width: 1024.98px) {
     .nav-container {
       padding: 1rem 1.5rem;
     }
 
-    .nav-list {
-      gap: 0.3rem;
+    /* El encabezado mide ~141 px: la lista arranca debajo del botón de cerrar */
+    .nav-menu {
+      padding-top: 130px;
     }
 
+    /* Enlaces del menú como en celular, para que los 8 quepan en una tablet horizontal (768 px de alto) */
     .nav-link {
-      font-size: 0.95rem;
-      padding: 0.6rem 0.8rem;
+      font-size: 1.2rem;
+      padding: 1.2rem 1.5rem;
     }
   }
 
-  /* Medium devices */
-  @media (max-width: 900px) {
+  /*
+   * Escritorio angosto (1025–1099 px): menú completo más compacto para que quepa en una línea.
+   * El relleno lateral se mantiene en 2rem porque los enlaces entran deslizándose 30 px desde la derecha.
+   */
+  @media (min-width: 1025px) and (max-width: 1099.98px) {
+    .nav-list {
+      gap: 0.15rem;
+    }
+
     .nav-link {
-      font-size: 0.9rem;
-      padding: 0.6rem 0.7rem;
+      font-size: 0.875rem;
+      padding: 0.45rem 0.5rem;
+    }
+
+    .nav-item-cta {
+      margin-left: 0.25rem;
+      padding-left: 0.4rem;
+    }
+
+    .nav-link-cta {
+      padding: 0.55rem 0.8rem;
     }
   }
 
@@ -597,6 +637,18 @@ const logoSrc = '/logo_blanco.webp';
           closeMobileMenu();
         }
       });
+
+      // Si la pantalla pasa a escritorio con el menú abierto (p. ej. al girar una tablet), cerrarlo
+      // para no dejar el fondo oscuro ni el scroll bloqueado.
+      const drawerQuery = window.matchMedia('(max-width: 1024.98px)');
+      const onDrawerQueryChange = (e: MediaQueryListEvent) => {
+        if (!e.matches) closeMobileMenu();
+      };
+      if (drawerQuery.addEventListener) {
+        drawerQuery.addEventListener('change', onDrawerQueryChange);
+      } else if (drawerQuery.addListener) {
+        drawerQuery.addListener(onDrawerQueryChange);
+      }
 
       // Prevent body scroll when menu is open
       function toggleMobileMenu() {

@@ -91,10 +91,34 @@ function remarkBlogUnSoloH1() {
   };
 }
 
+/**
+ * Blog: una tabla con muchas columnas puede ser más ancha que la columna del artículo y ensanchaba toda la
+ * página (scroll lateral en tablet; en celular quedaba cortada). Cada <table> del blog queda dentro de
+ * <div class="tabla-scroll">, que se desplaza de lado dentro del artículo cuando la tabla no cabe.
+ */
+function rehypeBlogTablasDesplazables() {
+  return (tree, file) => {
+    const ruta = String(file?.path || file?.history?.[0] || '').replace(/\\/g, '/');
+    if (!ruta.includes('/content/blog/')) return;
+    const envolverTablas = (nodo) => {
+      if (!Array.isArray(nodo.children)) return;
+      nodo.children = nodo.children.map((hijo) => {
+        if (hijo.type === 'element' && hijo.tagName === 'table') {
+          return { type: 'element', tagName: 'div', properties: { className: ['tabla-scroll'] }, children: [hijo] };
+        }
+        envolverTablas(hijo);
+        return hijo;
+      });
+    };
+    envolverTablas(tree);
+  };
+}
+
 export default defineConfig({
   output: 'static', // Mantener static - los endpoints API funcionan en desarrollo
   markdown: {
     remarkPlugins: [remarkBlogUnSoloH1],
+    rehypePlugins: [rehypeBlogTablasDesplazables],
   },
   site: 'https://www.reikisolar.com.co',
   prefetch: true,
