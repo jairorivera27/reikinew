@@ -16,12 +16,13 @@ const cobertura: { tema: string; kits: string[] }[] = [
   { tema: 'Respaldo con baterías, híbridos e inyección cero', kits: ['hibrido'] },
   { tema: 'Sistemas aislados para fincas sin red', kits: ['hibrido'] },
   { tema: 'Bombeo solar para pozos, aljibes y quebradas', kits: ['bombeo'] },
-  { tema: 'Excel para dimensionar y cotizar con tu margen', kits: ['instalador', 'hibrido', 'bombeo'] },
-  { tema: 'Plantillas en Word con tu marca', kits: ['instalador', 'hibrido', 'bombeo'] },
+  { tema: 'Mantenimiento, diagnóstico de fallas y planes anuales', kits: ['mantenimiento'] },
+  { tema: 'Excel para cotizar con tu margen', kits: ['instalador', 'hibrido', 'bombeo', 'mantenimiento'] },
+  { tema: 'Plantillas en Word con tu marca', kits: ['instalador', 'hibrido', 'bombeo', 'mantenimiento'] },
 ];
 
 const preguntas: [string, string][] = [
-  ['¿Qué kit necesito?', 'Si haces techos conectados a la red, empieza por el Kit Instalador Solar Pro. Si tus clientes piden respaldo para los cortes o tienes fincas sin red, suma el Kit Híbrido y Aislado. Si trabajas en zonas rurales con pozos o riego, el Kit Bombeo Solar.'],
+  ['¿Qué kit necesito?', 'Si haces techos conectados a la red, empieza por el Kit Instalador Solar Pro. Si tus clientes piden respaldo para los cortes o tienes fincas sin red, suma el Kit Híbrido y Aislado. Si trabajas en zonas rurales con pozos o riego, el Kit Bombeo Solar. Y si ya tienes sistemas instalados y quieres cobrar por cuidarlos, el Kit Mantenimiento y Posventa.'],
   ['¿Incluyen equipos?', 'No. Son kits digitales de archivos descargables: Excel, plantillas en Word y guías en PDF.'],
   ['¿Cómo los recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas los archivos.'],
   ['¿Ya compré un kit, me sirve el combo?', 'Los combos son para quien todavía no tiene ninguno de sus kits. Si ya tienes uno, compra los otros por separado.'],
@@ -40,10 +41,10 @@ const preguntas: [string, string][] = [
     <FontAwesome />
     <SEO
       title="Kits solares para instaladores"
-      description="Kits digitales para instaladores solares en Colombia: on-grid con legalización AGPE y RETIE, híbridos y aislados con baterías, y bombeo solar para fincas. Por separado o en combo."
+      description="Kits digitales para instaladores solares en Colombia: on-grid con legalización AGPE y RETIE, híbridos y aislados con baterías, bombeo solar para fincas y mantenimiento con planes anuales. Por separado o en combo."
       canonical="/kits-solares"
       ogImage="/images/kits/combos/combo-completo.webp"
-      keywords="kit instalador solar, cotizador solar Excel, dimensionamiento baterías, bombeo solar fincas, plantillas instalador solar Colombia"
+      keywords="kit instalador solar, cotizador solar Excel, dimensionamiento baterías, bombeo solar fincas, mantenimiento paneles solares, plantillas instalador solar Colombia"
       schemaType="WebPage"
     />
   </head>
@@ -56,7 +57,7 @@ const preguntas: [string, string][] = [
           <div>
             <p class="ks-antetitulo">Para instaladores y electricistas</p>
             <h1 class="ks-h1">Kits solares para instaladores</h1>
-            <p class="ks-titular">Del techo conectado a la red a la finca sin red: las herramientas que usamos en Reiki Energía Solar para dimensionar, cotizar y entregar proyectos en Colombia.</p>
+            <p class="ks-titular">Del techo conectado a la red a la finca sin red, y el mantenimiento después: las herramientas que usamos en Reiki Energía Solar para dimensionar, cotizar, entregar y cuidar proyectos en Colombia.</p>
             <p class="ks-subtitulo">Excel para dimensionar y cotizar, plantillas en Word con tu marca y guías con ejemplos resueltos. Pago único desde {formatoCOP(desde)}.</p>
             <a href="#combos" class="ks-boton">Ver los combos <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
           </div>
@@ -68,7 +69,7 @@ const preguntas: [string, string][] = [
 
       <section class="ks-seccion">
         <div class="ks-contenedor">
-          <h2 class="ks-h2">Los 3 kits</h2>
+          <h2 class="ks-h2">Los {KITS.length} kits</h2>
           <div class="ks-kits">
             {KITS.map((k) => (
               <article class="ks-kit">
@@ -212,7 +213,8 @@ const preguntas: [string, string][] = [
   .ks-lila { background: #f7f2fa; }
   .ks-h2 { margin: 0 0 1.5rem; font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: #6b2181; }
   .ks-intro { max-width: 760px; margin: -0.5rem 0 2rem; font-size: 1.1rem; line-height: 1.6; }
-  .ks-kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .ks-kits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  @media (max-width: 1200px) { .ks-kits { grid-template-columns: 1fr 1fr; } }
   .ks-kit { display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(42, 10, 54, 0.1); }
   .ks-kit-imagen img { width: 100%; height: auto; display: block; }
   .ks-kit-cuerpo { display: flex; flex-direction: column; flex: 1; padding: 1.3rem 1.4rem 1.5rem; }

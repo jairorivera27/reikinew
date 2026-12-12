@@ -18,6 +18,7 @@ export { formatoCOP };
 const PAGOS: Record<string, string | null> = {
   hibrido: null,
   bombeo: null,
+  mantenimiento: null,
   comboOngridHibridoLanzamiento: null,
   comboOngridHibridoRegular: null,
   comboCompletoLanzamiento: null,
@@ -26,6 +27,7 @@ const PAGOS: Record<string, string | null> = {
 
 export const KIT_HIBRIDO_PRECIO = 77000;
 export const KIT_BOMBEO_PRECIO = 77000;
+export const KIT_MANTENIMIENTO_PRECIO = 77000;
 
 /** Precios de los combos: siempre por debajo de la suma de los kits a su precio vigente. */
 const COMBO_ONGRID_HIBRIDO = { lanzamiento: 137000, regular: 187000 };
@@ -41,7 +43,7 @@ const enlace = (pago: string | null, producto: string, origen: string) =>
   pago ? `${pago}${pago.includes('?') ? '&' : '?'}src=${encodeURIComponent(origen)}` : whatsapp(producto, origen);
 
 export interface Kit {
-  id: 'instalador' | 'hibrido' | 'bombeo';
+  id: 'instalador' | 'hibrido' | 'bombeo' | 'mantenimiento';
   nombre: string;
   pagina: string;
   imagen: string;
@@ -91,6 +93,18 @@ export const KITS: Kit[] = [
     luego: null,
     enHotmart: !!PAGOS.bombeo,
     compra: (origen) => enlace(PAGOS.bombeo, 'Kit Bombeo Solar', origen),
+  },
+  {
+    id: 'mantenimiento',
+    nombre: 'Kit Mantenimiento y Posventa',
+    pagina: '/kit-mantenimiento-solar',
+    imagen: '/images/kits/mantenimiento/portada.webp',
+    resumen: 'Cobra por cuidar tus sistemas: cotizador de visitas y planes anuales, guía de mantenimiento y diagnóstico, contrato, checklist e informe.',
+    archivos: 8,
+    precio: KIT_MANTENIMIENTO_PRECIO,
+    luego: null,
+    enHotmart: !!PAGOS.mantenimiento,
+    compra: (origen) => enlace(PAGOS.mantenimiento, 'Kit Mantenimiento y Posventa', origen),
   },
 ];
 

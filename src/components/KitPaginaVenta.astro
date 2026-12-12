@@ -169,14 +169,14 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
       <section class="kit-seccion kit-lila">
         <div class="kit-contenedor">
           <h2 class="kit-h2">Complétalo con los otros kits</h2>
-          <ul class="kit-combos-lista">
+          {combos.length > 0 && <ul class="kit-combos-lista">
             {combos.map((c) => (
               <li>
                 <i class="fas fa-tags" aria-hidden="true"></i>
                 <span><strong>{c.nombre}</strong>: {formatoCOP(c.precio)}. Ahorras {formatoCOP(c.ahorro)} frente a comprar sus kits por separado.</span>
               </li>
             ))}
-          </ul>
+          </ul>}
           <div class="kit-otros">
             {otros.map((k) => (
               <a class="kit-otro" href={`${k.pagina}?origen=${kit.id}`}>

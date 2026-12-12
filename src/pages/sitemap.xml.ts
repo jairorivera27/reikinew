@@ -71,6 +71,12 @@ export const GET: APIRoute = async () => {
       priority: '0.6' // Kit Bombeo Solar (producto digital en Hotmart)
     },
     {
+      url: `${site}/kit-mantenimiento-solar`,
+      lastmod: new Date().toISOString(),
+      changefreq: 'monthly',
+      priority: '0.6' // Kit Mantenimiento y Posventa (producto digital en Hotmart)
+    },
+    {
       url: `${site}/kits-solares`,
       lastmod: new Date().toISOString(),
       changefreq: 'monthly',

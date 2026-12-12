@@ -1,0 +1,82 @@
+---
+/** Página de venta del Kit Mantenimiento y Posventa (producto digital en Hotmart). Precio y enlace: src/config/kitsSolares.ts. */
+import KitPaginaVenta from '../components/KitPaginaVenta.astro';
+
+const problemas = [
+  'Haces el mantenimiento gratis «para quedar bien» o no lo haces, y el cliente solo te llama cuando algo falla.',
+  'No sabes cuánto cobrar por una visita y terminas perdiendo plata en los techos altos o en los viajes largos.',
+  'El sistema produce menos durante meses y nadie lo nota hasta que llega una factura alta.',
+  'Entregas un «todo bien» por WhatsApp en vez de un informe con fotos y mediciones que justifique el cobro.',
+  'El reclamo de garantía de un inversor se queda meses sin respuesta porque faltan la serie, la factura o las pruebas.',
+];
+
+const incluye = [
+  {
+    icono: 'fa-file-excel',
+    titulo: 'Cotizador de mantenimiento en Excel',
+    texto:
+      'Calcula el tiempo de la visita por actividad (paneles, strings, inversores, baterías y bombas), el factor de acceso según el techo, viajes, viáticos, consumibles y trabajo seguro, y el precio con tu margen e IVA. Arma tres planes anuales con su pago mensual y compara cada mes la producción real con la esperada.',
+  },
+  {
+    icono: 'fa-book-open',
+    titulo: 'Guía de mantenimiento y diagnóstico',
+    texto:
+      'Trabajo en alturas (Resolución 4272 de 2021), riesgo eléctrico, qué revisar y cada cuánto, limpieza, mediciones, diagnóstico de fallas, baterías, bombas, garantías y cómo vender planes. 10 páginas, actualizada a diciembre de 2026.',
+  },
+  {
+    icono: 'fa-file-signature',
+    titulo: 'Contrato de plan de mantenimiento',
+    texto: 'Alcance, lo que no incluye, precio, vigencia, renovación, obligaciones de las dos partes y datos personales. Para revisar con tu abogado.',
+  },
+  {
+    icono: 'fa-clipboard-check',
+    titulo: 'Checklist de mantenimiento preventivo',
+    texto: 'Seguridad, paneles, estructura, cableado, protecciones, mediciones de cada string, inversor, baterías y bombas, en el orden de la visita.',
+  },
+  {
+    icono: 'fa-file-lines',
+    titulo: 'Informe de visita y solicitud de garantía',
+    texto: 'Un informe con producción, mediciones, hallazgos por prioridad y fotos de antes y después, y el formato con lo que pide el proveedor para tramitar una garantía.',
+  },
+  {
+    icono: 'fa-gift',
+    titulo: 'Bono: guion y mensajes de posventa',
+    texto: 'Cómo ofrecer el plan, las respuestas a las dudas más comunes y 9 mensajes de WhatsApp listos: bienvenida, recordatorios, reportes, referidos y renovación.',
+  },
+];
+
+const figuras = [
+  { src: '/images/kits/mantenimiento/excel-resumen.webp', alt: 'Hoja Resumen del Cotizador de mantenimiento con tres planes anuales y su pago mensual para un cliente de ejemplo', ancho: 1100, alto: 928, leyenda: 'Hoja Resumen del Cotizador, con un cliente de ejemplo.', ancha: true },
+  { src: '/images/kits/mantenimiento/info-diagnostico.webp', alt: 'Diagrama de diagnóstico: si la producción bajó, revisar el monitoreo, las alarmas del inversor, las sombras, la suciedad y los breakers, y medir cada string', ancho: 900, alto: 997, leyenda: 'Guía: por dónde empezar cuando la producción baja.' },
+  { src: '/images/kits/mantenimiento/info-frecuencias.webp', alt: 'Calendario de un año de mantenimiento con 2 visitas: monitoreo cada mes, limpieza, inspección y mediciones en las visitas', ancho: 900, alto: 796, leyenda: 'Guía: frecuencias sugeridas de cada tarea.' },
+];
+
+const preguntas: [string, string][] = [
+  ['¿Incluye equipos o herramientas?', 'No. Es un kit digital de 8 archivos descargables. Los equipos de la imagen solo ilustran el tipo de sistema que vas a mantener.'],
+  ['¿Cómo lo recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas el kit completo.'],
+  ['¿Sirve si yo no instalé el sistema?', 'Sí. El checklist, el informe y el cotizador sirven para cualquier sistema on-grid, híbrido o de bombeo, lo haya instalado quien lo haya instalado.'],
+  ['¿Los precios del cotizador son tarifas de mercado?', 'No. Son valores de ejemplo para que veas cómo funciona. Escribes el costo de tu cuadrilla, tus viajes y tu margen, y el cotizador calcula tus precios.'],
+  ['¿El contrato está listo para firmar?', 'Es un modelo para adaptar a tu empresa. Antes de usarlo con clientes debe revisarlo un abogado.'],
+  ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones del kit en tu área de miembros.'],
+  ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
+  ['¿Puedo poner mi logo?', 'Sí. Todo el kit es marca blanca. Funciona en Excel 2010 o posterior, LibreOffice y Word.'],
+];
+---
+
+<KitPaginaVenta
+  kit="mantenimiento"
+  seo={{
+    title: 'Kit Mantenimiento y Posventa | Planes de mantenimiento solar',
+    description: 'Kit digital para instaladores solares en Colombia: cotizador de visitas y planes anuales de mantenimiento en Excel, guía de mantenimiento y diagnóstico, contrato, checklist, informe y mensajes de posventa.',
+    keywords: 'mantenimiento paneles solares, plan de mantenimiento solar, limpieza paneles solares, diagnóstico inversor solar, garantía inversor, kit instalador solar Colombia',
+  }}
+  antetitulo="Para instaladores y electricistas"
+  titular="Convierte los sistemas que ya instalaste en un ingreso que se repite cada año."
+  subtitulo="Las herramientas que usamos en Reiki Energía Solar para cotizar, hacer y cobrar el mantenimiento de sistemas solares, listas para usar con tu marca."
+  imagenAlt="Kit Mantenimiento y Posventa: cotizador en Excel, 5 plantillas en Word y guía con ejemplos"
+  problemas={problemas}
+  incluyeIntro="Todo lo que necesitas para vender, hacer y documentar el mantenimiento, desde la cotización hasta la renovación del plan."
+  incluye={incluye}
+  figuras={figuras}
+  preguntas={preguntas}
+/>
