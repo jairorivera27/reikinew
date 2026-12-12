@@ -17,13 +17,16 @@ const cobertura: { tema: string; kits: string[] }[] = [
   { tema: 'Sistemas aislados para fincas sin red', kits: ['hibrido'] },
   { tema: 'Bombeo solar para pozos, aljibes y quebradas', kits: ['bombeo'] },
   { tema: 'Mantenimiento, diagnóstico de fallas y planes anuales', kits: ['mantenimiento'] },
+  { tema: 'Publicaciones para redes, con textos y calendario', kits: ['contenido'] },
+  { tema: 'Presentación para reuniones de venta y respuestas a objeciones', kits: ['presentacion'] },
   { tema: 'Excel para cotizar con tu margen', kits: ['instalador', 'hibrido', 'bombeo', 'mantenimiento'] },
   { tema: 'Plantillas en Word con tu marca', kits: ['instalador', 'hibrido', 'bombeo', 'mantenimiento'] },
+  { tema: 'PowerPoint editable con tu logo y tus colores', kits: ['contenido', 'presentacion'] },
 ];
 
 const preguntas: [string, string][] = [
-  ['¿Qué kit necesito?', 'Si haces techos conectados a la red, empieza por el Kit Instalador Solar Pro. Si tus clientes piden respaldo para los cortes o tienes fincas sin red, suma el Kit Híbrido y Aislado. Si trabajas en zonas rurales con pozos o riego, el Kit Bombeo Solar. Y si ya tienes sistemas instalados y quieres cobrar por cuidarlos, el Kit Mantenimiento y Posventa.'],
-  ['¿Incluyen equipos?', 'No. Son kits digitales de archivos descargables: Excel, plantillas en Word y guías en PDF.'],
+  ['¿Qué kit necesito?', 'Si haces techos conectados a la red, empieza por el Kit Instalador Solar Pro. Si tus clientes piden respaldo para los cortes o tienes fincas sin red, suma el Kit Híbrido y Aislado. Si trabajas en zonas rurales con pozos o riego, el Kit Bombeo Solar. Y si ya tienes sistemas instalados y quieres cobrar por cuidarlos, el Kit Mantenimiento y Posventa. Para conseguir clientes en redes está el Pack de Contenido Solar, y para presentarles la propuesta, la Presentación Comercial Solar.'],
+  ['¿Incluyen equipos?', 'No. Son productos digitales de archivos descargables: Excel, plantillas en Word, PowerPoint y guías en PDF.'],
   ['¿Cómo los recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas los archivos.'],
   ['¿Ya compré un kit, me sirve el combo?', 'Los combos son para quien todavía no tiene ninguno de sus kits. Si ya tienes uno, compra los otros por separado.'],
   ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones de cada kit en tu área de miembros.'],
@@ -69,7 +72,7 @@ const preguntas: [string, string][] = [
 
       <section class="ks-seccion">
         <div class="ks-contenedor">
-          <h2 class="ks-h2">Los {KITS.length} kits</h2>
+          <h2 class="ks-h2">Los {KITS.length} productos</h2>
           <div class="ks-kits">
             {KITS.map((k) => (
               <article class="ks-kit">
@@ -138,7 +141,7 @@ const preguntas: [string, string][] = [
               <thead>
                 <tr>
                   <th scope="col">Tema</th>
-                  {KITS.map((k) => <th scope="col">{k.nombre.replace('Kit ', '')}</th>)}
+                  {KITS.map((k) => <th scope="col">{k.nombre.replace('Kit ', '').replace(' Solar', '')}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -213,7 +216,7 @@ const preguntas: [string, string][] = [
   .ks-lila { background: #f7f2fa; }
   .ks-h2 { margin: 0 0 1.5rem; font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: #6b2181; }
   .ks-intro { max-width: 760px; margin: -0.5rem 0 2rem; font-size: 1.1rem; line-height: 1.6; }
-  .ks-kits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .ks-kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
   @media (max-width: 1200px) { .ks-kits { grid-template-columns: 1fr 1fr; } }
   .ks-kit { display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(42, 10, 54, 0.1); }
   .ks-kit-imagen img { width: 100%; height: auto; display: block; }

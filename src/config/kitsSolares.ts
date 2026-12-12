@@ -19,6 +19,8 @@ const PAGOS: Record<string, string | null> = {
   hibrido: null,
   bombeo: null,
   mantenimiento: null,
+  contenido: null,
+  presentacion: null,
   comboOngridHibridoLanzamiento: null,
   comboOngridHibridoRegular: null,
   comboCompletoLanzamiento: null,
@@ -28,6 +30,8 @@ const PAGOS: Record<string, string | null> = {
 export const KIT_HIBRIDO_PRECIO = 77000;
 export const KIT_BOMBEO_PRECIO = 77000;
 export const KIT_MANTENIMIENTO_PRECIO = 77000;
+export const PACK_CONTENIDO_PRECIO = 57000;
+export const PRESENTACION_COMERCIAL_PRECIO = 47000;
 
 /** Precios de los combos: siempre por debajo de la suma de los kits a su precio vigente. */
 const COMBO_ONGRID_HIBRIDO = { lanzamiento: 137000, regular: 187000 };
@@ -43,7 +47,7 @@ const enlace = (pago: string | null, producto: string, origen: string) =>
   pago ? `${pago}${pago.includes('?') ? '&' : '?'}src=${encodeURIComponent(origen)}` : whatsapp(producto, origen);
 
 export interface Kit {
-  id: 'instalador' | 'hibrido' | 'bombeo' | 'mantenimiento';
+  id: 'instalador' | 'hibrido' | 'bombeo' | 'mantenimiento' | 'contenido' | 'presentacion';
   nombre: string;
   pagina: string;
   imagen: string;
@@ -105,6 +109,30 @@ export const KITS: Kit[] = [
     luego: null,
     enHotmart: !!PAGOS.mantenimiento,
     compra: (origen) => enlace(PAGOS.mantenimiento, 'Kit Mantenimiento y Posventa', origen),
+  },
+  {
+    id: 'contenido',
+    nombre: 'Pack de Contenido Solar',
+    pagina: '/pack-contenido-solar',
+    imagen: '/images/kits/contenido/portada.webp',
+    resumen: 'Consigue clientes en redes: 30 publicaciones editables en PowerPoint con tu logo, sus textos y un calendario de 10 semanas.',
+    archivos: 3,
+    precio: PACK_CONTENIDO_PRECIO,
+    luego: null,
+    enHotmart: !!PAGOS.contenido,
+    compra: (origen) => enlace(PAGOS.contenido, 'Pack de Contenido Solar', origen),
+  },
+  {
+    id: 'presentacion',
+    nombre: 'Presentación Comercial Solar',
+    pagina: '/presentacion-comercial-solar',
+    imagen: '/images/kits/presentacion/portada.webp',
+    resumen: 'Cierra más ventas: presentación de 15 diapositivas para mostrar tu propuesta, con guion y respuestas a 10 objeciones.',
+    archivos: 3,
+    precio: PRESENTACION_COMERCIAL_PRECIO,
+    luego: null,
+    enHotmart: !!PAGOS.presentacion,
+    compra: (origen) => enlace(PAGOS.presentacion, 'Presentación Comercial Solar', origen),
   },
 ];
 

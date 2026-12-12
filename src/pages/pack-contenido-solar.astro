@@ -1,0 +1,70 @@
+---
+/** Página de venta del Pack de Contenido Solar (producto digital en Hotmart). Precio y enlace: src/config/kitsSolares.ts. */
+import KitPaginaVenta from '../components/KitPaginaVenta.astro';
+
+const problemas = [
+  'Sabes que tienes que publicar, pero entre obras y cotizaciones nunca te queda tiempo para diseñar.',
+  'Publicas una semana y desapareces un mes, y los clientes te olvidan.',
+  'Tus publicaciones se ven distintas cada vez y no parecen de una empresa seria.',
+  'Copias contenido de otros con cifras de ahorro que no puedes sostener cuando el cliente pregunta.',
+  'Te escriben «¿cuánto vale?» y no tienes publicaciones que expliquen antes cómo funciona un sistema solar.',
+];
+
+const incluye = [
+  {
+    icono: 'fa-images',
+    titulo: '30 publicaciones editables en PowerPoint',
+    texto:
+      'Formato 4:5 para Instagram y Facebook. Educativas (cómo funciona, on-grid, híbrido o aislado, kW, kWh y kWp, factura, horas de sol pico, baterías, inversor), 5 mitos, normativa (Ley 1715, AGPE, RETIE), consejos de compra, mantenimiento, proyecto, antes y después, testimonio, equipo, promoción, cotización, financiación y preguntas para generar comentarios.',
+  },
+  {
+    icono: 'fa-palette',
+    titulo: 'Tu marca en un solo paso',
+    texto: 'El logo y tus datos de contacto van en el patrón de diapositivas y los colores en el tema: los cambias una vez y se aplican a las 30 publicaciones.',
+  },
+  {
+    icono: 'fa-pen-to-square',
+    titulo: 'Textos listos para cada publicación',
+    texto: 'La primera línea, el texto, el llamado a la acción y 5 hashtags de cada una, en Word y también en las notas de cada diapositiva.',
+  },
+  {
+    icono: 'fa-calendar-days',
+    titulo: 'Calendario de 10 semanas',
+    texto: 'El orden para publicar 3 veces por semana, mezclando contenido que enseña, que genera confianza y que invita a escribir, y reglas para no meterte en problemas con cifras, testimonios o normativa.',
+  },
+];
+
+const figuras = [
+  { src: '/images/kits/contenido/muestra-posts.webp', alt: 'Seis publicaciones del pack con el recuadro TU LOGO: cómo funciona un sistema solar, on-grid, híbrido o aislado, mito o realidad, cómo limpiar los paneles, promoción y una pregunta para los seguidores', ancho: 1100, alto: 914, leyenda: 'Seis de las 30 publicaciones, antes de poner tu logo y tus colores.', ancha: true },
+  { src: '/images/kits/contenido/calendario.webp', alt: 'Primera página del documento de textos con el calendario de 10 semanas: tres publicaciones por semana, lunes, miércoles y viernes', ancho: 900, alto: 1165, leyenda: 'Textos y calendario: el orden para publicar durante 10 semanas.' },
+  { src: '/images/kits/contenido/post-limpieza.webp', alt: 'Publicación «Cómo limpiar tus paneles (y cómo no)» con lo que sí y lo que no se debe hacer', ancho: 900, alto: 1126, leyenda: 'Una publicación de consejo, lista para exportar en PNG.' },
+];
+
+const preguntas: [string, string][] = [
+  ['¿En qué programa se edita?', 'En PowerPoint 2016 o posterior, o Microsoft 365. También se abre en Google Slides y se puede importar en Canva.'],
+  ['¿Cómo lo recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas los archivos.'],
+  ['¿Las publicaciones traen cifras de ahorro?', 'No. El pack no trae cifras inventadas. Si agregas datos de ahorro o de producción, que salgan de tus propios cálculos.'],
+  ['¿Las fotos vienen incluidas?', 'No. Las publicaciones de proyecto, testimonio y equipo tienen un espacio para tus fotos reales. Usa fotos de tus obras y pide permiso a las personas que aparezcan.'],
+  ['¿Puedo usarlo para mis clientes de marketing?', 'No. La licencia es para tu propia empresa: no se puede revender ni usar para hacer contenido para otras empresas.'],
+  ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones del pack en tu área de miembros.'],
+  ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
+];
+---
+
+<KitPaginaVenta
+  kit="contenido"
+  seo={{
+    title: 'Pack de Contenido Solar | 30 publicaciones para instaladores',
+    description: '30 publicaciones editables en PowerPoint para las redes de tu empresa solar, con textos, hashtags y un calendario de 10 semanas. Pones tu logo y tus colores una sola vez.',
+    keywords: 'contenido para redes empresa solar, publicaciones energía solar, plantillas Instagram energía solar, marketing instalador solar, posts paneles solares',
+  }}
+  antetitulo="Para instaladores y empresas solares"
+  titular="Publica 3 veces por semana durante 10 semanas sin pasar horas diseñando."
+  subtitulo="30 publicaciones con sus textos, listas para poner tu logo y tus colores. Hechas por un equipo que instala sistemas solares en Colombia, sin cifras inventadas."
+  imagenAlt="Pack de Contenido Solar: 30 diseños editables, textos y calendario, con tu logo y tus colores"
+  problemas={problemas}
+  incluyeIntro="Todo lo que necesitas para mantener tus redes activas y que los clientes te escriban."
+  incluye={incluye}
+  figuras={figuras}
+  preguntas={preguntas}
+/>

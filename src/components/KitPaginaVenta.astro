@@ -1,7 +1,7 @@
 ---
 /**
  * Plantilla de página de venta para los kits digitales (productos de Hotmart).
- * La usan /kit-hibrido-aislado y /kit-bombeo-solar. Precios y enlaces: src/config/kitsSolares.ts.
+ * La usan las páginas de los kits 2 a 4, el Pack de Contenido y la Presentación Comercial. Precios y enlaces: src/config/kitsSolares.ts.
  * Los avisos internos llegan con ?origen=<lugar> y el script del final lo pasa al parámetro src
  * del enlace de Hotmart (src=<origenBase>-<origen>).
  */
@@ -35,6 +35,8 @@ const notaPago = kit.enHotmart
   ? 'Pago seguro en Hotmart con tarjeta, PSE o efectivo. Garantía de 7 días.'
   : 'Escríbenos por WhatsApp y te enviamos el enlace de pago seguro de Hotmart (tarjeta, PSE o efectivo). Garantía de 7 días.';
 const otros = KITS.filter((k) => k.id !== kit.id);
+// Los kits técnicos aclaran que no traen equipos; el pack y la presentación son material de venta.
+const notaEquipos = ['contenido', 'presentacion'].includes(kit.id) ? '' : ', no incluye equipos';
 const combos = COMBOS.filter((c) => c.kits.includes(kit.id));
 const figAnchas = p.figuras.filter((f) => f.ancha);
 const figNormales = p.figuras.filter((f) => !f.ancha);
@@ -70,7 +72,7 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
                 {textoBoton}
                 <i class={kit.enHotmart ? 'fas fa-arrow-right' : 'fab fa-whatsapp'} aria-hidden="true"></i>
               </a>
-              <p class="kit-nota">Kit digital de {kit.archivos} archivos, no incluye equipos. {notaPago}</p>
+              <p class="kit-nota">Producto digital de {kit.archivos} archivos{notaEquipos}. {notaPago}</p>
             </div>
           </div>
           <div class="kit-hero-imagen">
@@ -92,7 +94,7 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
 
       <section class="kit-seccion kit-lila">
         <div class="kit-contenedor">
-          <h2 class="kit-h2">Qué incluye el kit</h2>
+          <h2 class="kit-h2">Qué incluye</h2>
           <p class="kit-intro">{p.incluyeIntro}</p>
           <div class="kit-tarjetas">
             {p.incluye.map((item) => (
@@ -141,7 +143,7 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
           </a>
           <div class="kit-garantia">
             <i class="fas fa-shield-halved" aria-hidden="true"></i>
-            <p><strong>Garantía de 7 días.</strong> Tienes 7 días para revisar el kit. Si no es para ti, pides el reembolso desde Hotmart.</p>
+            <p><strong>Garantía de 7 días.</strong> Tienes 7 días para revisar los archivos. Si no es para ti, pides el reembolso desde Hotmart.</p>
           </div>
         </div>
       </section>
@@ -159,7 +161,7 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
           </div>
           <div class="kit-centro kit-final">
             <a href={compra} class="kit-boton" data-kit-pago rel="noopener">
-              Quiero el kit
+              Lo quiero
               <i class={kit.enHotmart ? 'fas fa-arrow-right' : 'fab fa-whatsapp'} aria-hidden="true"></i>
             </a>
           </div>
@@ -168,7 +170,7 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
 
       <section class="kit-seccion kit-lila">
         <div class="kit-contenedor">
-          <h2 class="kit-h2">Complétalo con los otros kits</h2>
+          <h2 class="kit-h2">Complétalo con los otros productos</h2>
           {combos.length > 0 && <ul class="kit-combos-lista">
             {combos.map((c) => (
               <li>
@@ -574,7 +576,7 @@ const figNormales = p.figuras.filter((f) => !f.ancha);
 
   .kit-otros {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 1.5rem;
     margin-top: 2rem;
   }

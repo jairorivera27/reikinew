@@ -1,0 +1,71 @@
+---
+/** Página de venta de la Presentación Comercial Solar (producto digital en Hotmart). Precio y enlace: src/config/kitsSolares.ts. */
+import KitPaginaVenta from '../components/KitPaginaVenta.astro';
+
+const problemas = [
+  'Mandas la cotización por WhatsApp y el cliente deja de responder.',
+  'En la reunión hablas de kWp y de inversores, y el cliente solo quiere saber cuánto va a pagar.',
+  'Te dicen «lo voy a pensar» o «otro me cotizó más barato» y no sabes qué responder.',
+  'Tu propuesta se ve igual a la de cualquiera y compites solo por precio.',
+  'Prometes un ahorro sin mostrar de dónde sale y el cliente desconfía.',
+];
+
+const incluye = [
+  {
+    icono: 'fa-person-chalkboard',
+    titulo: 'Presentación de 15 diapositivas',
+    texto:
+      'Portada con el nombre del cliente, quiénes somos, su consumo, cómo funciona el sistema, el sistema propuesto, producción frente a consumo, lo que gana, la inversión y forma de pago, beneficios de la Ley 1715, el proceso en 6 pasos, garantías, mantenimiento, proyectos, preguntas frecuentes y próximos pasos.',
+  },
+  {
+    icono: 'fa-chart-column',
+    titulo: 'Gráficas editables',
+    texto: 'El consumo del cliente y la producción estimada son gráficas de PowerPoint: cambias los datos como en una tabla y la gráfica se actualiza.',
+  },
+  {
+    icono: 'fa-microphone-lines',
+    titulo: 'Guion en cada diapositiva',
+    texto: 'Qué decir en cada una, en las notas del orador, para una reunión de 15 a 20 minutos en persona o por videollamada.',
+  },
+  {
+    icono: 'fa-comments',
+    titulo: 'Respuestas a 10 objeciones',
+    texto: '«Está muy caro», «lo voy a pensar», «otro me cotizó más barato», «¿y si se daña?» y 6 más, con respuestas que no prometen lo que no puedes cumplir.',
+  },
+];
+
+const figuras = [
+  { src: '/images/kits/presentacion/muestra-diapositivas.webp', alt: 'Cuatro diapositivas de la presentación: portada con el nombre del cliente, el sistema propuesto, producción frente a consumo y lo que gana el cliente', ancho: 1100, alto: 635, leyenda: 'Cuatro de las 15 diapositivas, antes de poner tu logo y los datos del cliente.', ancha: true },
+  { src: '/images/kits/presentacion/guion-1.webp', alt: 'Primera página del guion: cómo llevar la reunión en 15 a 20 minutos y las primeras respuestas a objeciones', ancho: 900, alto: 1165, leyenda: 'Guion: cómo llevar la reunión, paso a paso.' },
+  { src: '/images/kits/presentacion/guion-2.webp', alt: 'Segunda página del guion con más respuestas a objeciones y los errores que hacen perder la venta', ancho: 900, alto: 1165, leyenda: 'Guion: más objeciones y errores que hacen perder la venta.' },
+];
+
+const preguntas: [string, string][] = [
+  ['¿En qué programa se edita?', 'En PowerPoint 2016 o posterior, o Microsoft 365. Para editar las gráficas usa PowerPoint.'],
+  ['¿Cómo lo recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas los archivos.'],
+  ['¿Trae los cálculos del sistema?', 'No. La presentación muestra los resultados de tu cotización. Las cifras de las gráficas son de ejemplo y las cambias por las de tu cálculo. Si tienes el Kit Instalador Solar Pro, las cifras salen de la hoja Resumen de su cotizador.'],
+  ['¿Sirve para hogares y empresas?', 'Sí. Para un hogar normalmente quitas la diapositiva de beneficios tributarios, que está pensada para empresas. Si tu cliente declara renta, que confirme con su contador si le aplican.'],
+  ['¿Cuántas veces la puedo usar?', 'Las que quieras: sin límite de propuestas, siempre para los clientes de tu propia empresa. No se puede revender ni compartir el archivo editable.'],
+  ['¿Puedo poner mi logo y mis colores?', 'Sí. El logo y el contacto van en el patrón de diapositivas y los colores en el tema: los cambias una vez y se aplican a toda la presentación.'],
+  ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones en tu área de miembros.'],
+  ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
+];
+---
+
+<KitPaginaVenta
+  kit="presentacion"
+  seo={{
+    title: 'Presentación Comercial Solar | Plantilla para vender sistemas solares',
+    description: 'Plantilla de PowerPoint de 15 diapositivas para presentar tu propuesta de energía solar al cliente, con gráficas editables, guion y respuestas a 10 objeciones.',
+    keywords: 'presentación propuesta solar, plantilla PowerPoint energía solar, cómo vender paneles solares, objeciones venta solar, propuesta comercial instalador solar',
+  }}
+  antetitulo="Para instaladores y empresas solares"
+  titular="Presenta tu propuesta solar como un profesional y responde las objeciones sin improvisar."
+  subtitulo="La estructura de presentación que usamos en Reiki Energía Solar para explicar un sistema al cliente, lista para tu marca y los datos de tu cotización."
+  imagenAlt="Presentación Comercial Solar en PowerPoint: gráficas con tus datos, sin límite de propuestas y 10 objeciones resueltas"
+  problemas={problemas}
+  incluyeIntro="Todo lo que necesitas para llevar una reunión de venta clara, de la portada al cierre."
+  incluye={incluye}
+  figuras={figuras}
+  preguntas={preguntas}
+/>
