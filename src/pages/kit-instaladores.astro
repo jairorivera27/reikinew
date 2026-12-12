@@ -10,7 +10,7 @@ import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import SEO from '../components/SEO.astro';
 import FontAwesome from '../components/FontAwesome.astro';
-import { KIT_IMAGEN, formatoCOP, kitPagoUrl, kitPrecio } from '../config/kitInstalador';
+import { KIT_IMAGEN, condicionesLanzamiento, formatoCOP, kitPagoUrl, kitPrecio } from '../config/kitInstalador';
 
 const precio = kitPrecio();
 const pago = kitPagoUrl('web-kit');
@@ -110,16 +110,17 @@ const preguntas = [
             </p>
             <div class="kit-compra">
               <p class="kit-precio">
-                {precio.antes && <s>{formatoCOP(precio.antes)}</s>}
                 <strong>{formatoCOP(precio.actual)}</strong>
-                <span>{precio.antes ? 'precio de lanzamiento' : 'pago único'}</span>
+                <span>
+                  {precio.luego ? `precio de lanzamiento · luego ${formatoCOP(precio.luego)}` : 'pago único'}
+                </span>
               </p>
               <a href={pago} class="kit-boton" data-kit-pago rel="noopener">
                 Comprar en Hotmart
                 <i class="fas fa-arrow-right" aria-hidden="true"></i>
               </a>
               <p class="kit-nota">
-                Kit digital de 10 archivos, no incluye equipos. Pago seguro en Hotmart con tarjeta, PSE o efectivo. Garantía de 7 días.
+                {precio.luego && `${condicionesLanzamiento()} `}Kit digital de 10 archivos, no incluye equipos. Pago seguro en Hotmart con tarjeta, PSE o efectivo. Garantía de 7 días.
               </p>
             </div>
           </div>
@@ -182,11 +183,10 @@ const preguntas = [
         <div class="kit-contenedor kit-angosto kit-centro">
           <h2 class="kit-h2">Precio</h2>
           <p class="kit-precio kit-precio-grande">
-            {precio.antes && <s>{formatoCOP(precio.antes)}</s>}
             <strong>{formatoCOP(precio.actual)}</strong>
           </p>
           <p class="kit-texto-claro">
-            {precio.antes ? 'Precio de lanzamiento. ' : ''}Pago único, sin mensualidades. Paga con tarjeta, PSE o efectivo a través de Hotmart.
+            {precio.luego ? `${condicionesLanzamiento()} Luego costará ${formatoCOP(precio.luego)}. ` : ''}Pago único, sin mensualidades. Paga con tarjeta, PSE o efectivo a través de Hotmart.
           </p>
           <a href={pago} class="kit-boton" data-kit-pago rel="noopener">
             Comprar en Hotmart
@@ -308,11 +308,6 @@ const preguntas = [
     align-items: baseline;
     gap: 0.3rem 0.75rem;
     margin: 0 0 1rem;
-  }
-
-  .kit-precio s {
-    font-size: 1.15rem;
-    color: #c9b6d6;
   }
 
   .kit-precio strong {

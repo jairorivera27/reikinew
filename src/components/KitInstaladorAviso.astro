@@ -29,9 +29,12 @@ const enlace = `${KIT_PAGINA}?origen=${origen}`;
     </p>
     <div class="kit-aviso-pie">
       <p class="kit-aviso-precio">
-        {precio.antes && <s>{formatoCOP(precio.antes)}</s>}
         <strong>{formatoCOP(precio.actual)}</strong>
-        <span>{precio.antes ? 'precio de lanzamiento · kit digital' : 'kit digital · pago único'}</span>
+        <span>
+          {precio.luego
+            ? `precio de lanzamiento · luego ${formatoCOP(precio.luego)} · kit digital`
+            : 'kit digital · pago único'}
+        </span>
       </p>
       <a href={enlace} class="kit-aviso-boton">
         Ver el kit
@@ -109,11 +112,6 @@ const enlace = `${KIT_PAGINA}?origen=${origen}`;
     align-items: baseline;
     gap: 0.25rem 0.6rem;
     margin: 0;
-  }
-
-  .kit-aviso-precio s {
-    font-size: 0.95rem;
-    color: #c9b6d6;
   }
 
   .kit-aviso-precio strong {

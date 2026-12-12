@@ -8,6 +8,14 @@
  */
 export const LANZAMIENTO_ACTIVO = true;
 
+/**
+ * Fecha en que termina el lanzamiento, como se quiere mostrar (p. ej. '27 de diciembre de 2026').
+ * Mientras sea null, la web dice "por 15 días". Si los 50 cupos se acaban antes, pon
+ * LANZAMIENTO_ACTIVO en false ese mismo día.
+ */
+export const LANZAMIENTO_HASTA: string | null = null;
+export const LANZAMIENTO_CUPOS = 50;
+
 const PAGO_LANZAMIENTO = 'https://pay.hotmart.com/E108920987H?off=48cwsnzp';
 const PAGO_REGULAR = 'https://pay.hotmart.com/E108920987H?off=jilbubh3';
 
@@ -17,11 +25,19 @@ export const KIT_PRECIO_LANZAMIENTO = 97000;
 export const KIT_PAGINA = '/kit-instaladores';
 export const KIT_IMAGEN = '/images/kit-instaladores/kit-instalador-solar-pro.webp';
 
-/** Precio que se cobra hoy y precio tachado (null si no hay descuento). */
+/**
+ * Precio que se cobra hoy y, durante el lanzamiento, el que tendrá después (null si no hay lanzamiento).
+ * Se muestra como "luego $147.000", sin tachar: el kit nunca se ha vendido a ese precio, así que
+ * presentarlo como precio anterior sería un descuento sobre un precio de referencia inexistente.
+ */
+export const condicionesLanzamiento = () =>
+  `Precio de lanzamiento ${LANZAMIENTO_HASTA ? `hasta el ${LANZAMIENTO_HASTA}` : 'por 15 días'} o para los ` +
+  `primeros ${LANZAMIENTO_CUPOS} compradores, lo que ocurra primero.`;
+
 export const kitPrecio = () =>
   LANZAMIENTO_ACTIVO
-    ? { actual: KIT_PRECIO_LANZAMIENTO, antes: KIT_PRECIO_REGULAR }
-    : { actual: KIT_PRECIO_REGULAR, antes: null };
+    ? { actual: KIT_PRECIO_LANZAMIENTO, luego: KIT_PRECIO_REGULAR }
+    : { actual: KIT_PRECIO_REGULAR, luego: null };
 
 /**
  * Enlace de pago de Hotmart con el origen de la visita (parámetro src),

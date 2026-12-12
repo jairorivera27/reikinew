@@ -4,7 +4,7 @@
  * Es una imagen con la marca de Reiki que lleva a la página de venta /kit-instaladores
  * con el origen de la visita (?origen=…), para medir en Hotmart de dónde vienen las ventas.
  * Las imágenes llevan el precio en un sello. Hay dos juegos: el de lanzamiento
- * (banner-*-lanzamiento.webp: "$97.000, antes $147.000") y el regular (banner-*.webp: "$147.000").
+ * (banner-*-lanzamiento.webp: "$97.000, luego $147.000") y el regular (banner-*.webp: "$147.000").
  * Se elige solo con LANZAMIENTO_ACTIVO de config/kitInstalador.ts. Si cambia el precio,
  * hay que volver a generar las imágenes.
  *
@@ -31,8 +31,8 @@ const escritorio =
     ? { src: `${base}/banner-articulo${sufijo}.webp`, ancho: 1600, alto: 560, desde: 769 }
     : { src: `${base}/banner-tienda${sufijo}.webp`, ancho: 2000, alto: 500, desde: 901 };
 const precio = kitPrecio();
-const textoPrecio = precio.antes
-  ? `Precio de lanzamiento ${formatoCOP(precio.actual)}, antes ${formatoCOP(precio.antes)}.`
+const textoPrecio = precio.luego
+  ? `Precio de lanzamiento ${formatoCOP(precio.actual)}, luego ${formatoCOP(precio.luego)}.`
   : `Precio ${formatoCOP(precio.actual)}, pago único.`;
 const alt =
   'Kit Instalador Solar Pro para instaladores y electricistas: cotizador en Excel, 7 plantillas en Word ' +
