@@ -3,7 +3,8 @@
  * Única fuente de verdad para precios y enlaces de pago en la web.
  *
  * Cuando termine el precio de lanzamiento, cambia LANZAMIENTO_ACTIVO a false:
- * la web pasa a mostrar el precio regular y a enlazar su oferta de Hotmart.
+ * la web pasa a mostrar el precio regular y a enlazar su oferta de Hotmart, y los
+ * banners gráficos (KitBanner) cambian a las imágenes con el sello de $147.000.
  */
 export const LANZAMIENTO_ACTIVO = true;
 

@@ -3,14 +3,17 @@
  * Banner gráfico del Kit Instalador Solar Pro (producto digital en Hotmart).
  * Es una imagen con la marca de Reiki que lleva a la página de venta /kit-instaladores
  * con el origen de la visita (?origen=…), para medir en Hotmart de dónde vienen las ventas.
- * Las imágenes no llevan precio: así no hay que rehacerlas cuando termine el lanzamiento.
+ * Las imágenes llevan el precio en un sello. Hay dos juegos: el de lanzamiento
+ * (banner-*-lanzamiento.webp: "$97.000, antes $147.000") y el regular (banner-*.webp: "$147.000").
+ * Se elige solo con LANZAMIENTO_ACTIVO de config/kitInstalador.ts. Si cambia el precio,
+ * hay que volver a generar las imágenes.
  *
  * - variante "articulo": 1600×560 desde 769 px de ancho (mitad de los artículos del blog).
  * - variante "tienda":   2000×500 desde 901 px de ancho (portada de la tienda y categorías).
  * Por debajo usan la versión vertical de 1080×1350, de máximo 480 px y centrada: en pantallas
  * medianas el formato ancho dejaría el número de WhatsApp y el subtítulo demasiado pequeños.
  */
-import { KIT_PAGINA } from '../config/kitInstalador';
+import { KIT_PAGINA, LANZAMIENTO_ACTIVO, formatoCOP, kitPrecio } from '../config/kitInstalador';
 
 interface Props {
   variante: 'articulo' | 'tienda';
@@ -22,20 +25,25 @@ interface Props {
 const { variante, origen, class: clase } = Astro.props;
 const enlace = `${KIT_PAGINA}?origen=${origen}`;
 const base = '/images/kit-instaladores';
+const sufijo = LANZAMIENTO_ACTIVO ? '-lanzamiento' : '';
 const escritorio =
   variante === 'articulo'
-    ? { src: `${base}/banner-articulo.webp`, ancho: 1600, alto: 560, desde: 769 }
-    : { src: `${base}/banner-tienda.webp`, ancho: 2000, alto: 500, desde: 901 };
+    ? { src: `${base}/banner-articulo${sufijo}.webp`, ancho: 1600, alto: 560, desde: 769 }
+    : { src: `${base}/banner-tienda${sufijo}.webp`, ancho: 2000, alto: 500, desde: 901 };
+const precio = kitPrecio();
+const textoPrecio = precio.antes
+  ? `Precio de lanzamiento ${formatoCOP(precio.actual)}, antes ${formatoCOP(precio.antes)}.`
+  : `Precio ${formatoCOP(precio.actual)}, pago único.`;
 const alt =
   'Kit Instalador Solar Pro para instaladores y electricistas: cotizador en Excel, 7 plantillas en Word ' +
-  'y guía de legalización AGPE y RETIE. Ver el kit.';
+  `y guía de legalización AGPE y RETIE. ${textoPrecio} Ver el kit.`;
 ---
 
 <a href={enlace} class:list={['kit-banner', `kit-banner--${variante}`, clase]}>
   <picture>
     <source media={`(min-width: ${escritorio.desde}px)`} srcset={escritorio.src} width={escritorio.ancho} height={escritorio.alto} />
     <img
-      src={`${base}/banner-movil.webp`}
+      src={`${base}/banner-movil${sufijo}.webp`}
       width="1080"
       height="1350"
       alt={alt}
