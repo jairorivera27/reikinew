@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-10 20:59",
+ "ultima_revision": "2026-12-11 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -2209,7 +2209,7 @@
    "consulta": "ok"
   },
   "breaker-dc-500vdc-chint-retie-160a": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2395,7 +2395,7 @@
   },
   "breaker-dc-chint-500vdc-retie-16a": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-dc-chint-500vdc-retie-20a": {
@@ -2445,7 +2445,7 @@
   },
   "breaker-dc-chint-250vdc-retie-25a": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-dc-chint-250vdc-retie-32a": {

@@ -13,7 +13,7 @@ specifications:
 brand: "Chint"
 model: "NM8NDC-250B-160A"
 sku: "SNO-NM8NDC-250B-160A"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
