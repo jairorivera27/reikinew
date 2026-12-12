@@ -1,0 +1,81 @@
+---
+/** Página de venta del Kit Híbrido y Aislado (producto digital en Hotmart). Precio y enlace: src/config/kitsSolares.ts. */
+import KitPaginaVenta from '../components/KitPaginaVenta.astro';
+
+const problemas = [
+  'El cliente quiere respaldo para los cortes y no sabes cuántas baterías ofrecerle sin quedarte corto ni encarecer la propuesta.',
+  'La nevera o la bomba no arrancan en modo isla porque nadie calculó el pico de arranque.',
+  'Compras un inversor y una batería que no se comunican, y lo descubres en la obra.',
+  'El cliente espera que las baterías le bajen la factura y se decepciona cuando entrega excedentes a la red.',
+  'Llamas «aislado» a un sistema que tiene red, y el trámite o la garantía se complican.',
+];
+
+const incluye = [
+  {
+    icono: 'fa-file-excel',
+    titulo: 'Dimensionador híbrido y aislado en Excel',
+    texto:
+      'Tabla de cargas con arranque de motores, potencia simultánea, banco de baterías por profundidad de descarga, autonomía con el uso normal y en el peor caso, inversor, validación de paneles en serie, costeo con tu margen e IVA, y ahorro y retorno con y sin baterías. Trae 29 ciudades con sus horas de sol y listas editables de paneles, inversores y baterías.',
+  },
+  {
+    icono: 'fa-diagram-project',
+    titulo: 'Guía de sistemas híbridos y aislados',
+    texto:
+      'Cómo elegir entre on-grid, inyección cero, híbrido y aislado; banco de baterías, inversor, strings, compatibilidad inversor-batería, protecciones DC, edificios con varios contadores, ahorro frente a respaldo y legalización. 11 páginas con ejemplos resueltos, actualizada a diciembre de 2026.',
+  },
+  {
+    icono: 'fa-clipboard-check',
+    titulo: 'Checklist de compatibilidad y puesta en marcha',
+    texto: 'Lo que debes verificar antes de comprar, al instalar y al entregar: comunicación del BMS, protecciones, simulacro de corte y arranque de motores.',
+  },
+  {
+    icono: 'fa-house-circle-check',
+    titulo: 'Checklist de visita técnica',
+    texto: 'Cortes de energía, servicio eléctrico, cargas a respaldar, ubicación de equipos y fotos que no pueden faltar.',
+  },
+  {
+    icono: 'fa-file-signature',
+    titulo: 'Propuesta para sistemas con baterías',
+    texto: 'Separa el ahorro del respaldo, muestra la autonomía y el retorno con y sin baterías, y deja claras las garantías.',
+  },
+  {
+    icono: 'fa-gift',
+    titulo: 'Manual de baterías y bono',
+    texto: 'Manual de uso y cuidado de las baterías para tu cliente, y un guion para responder las objeciones que frenan la venta.',
+  },
+];
+
+const figuras = [
+  { src: '/images/kits/hibrido/excel-resumen.webp', alt: 'Hoja Resumen del Dimensionador híbrido con el respaldo, la autonomía y la inversión de un cliente de ejemplo', ancho: 1100, alto: 731, leyenda: 'Hoja Resumen del Dimensionador, con un cliente de ejemplo.', ancha: true },
+  { src: '/images/kits/hibrido/info-decision.webp', alt: 'Árbol de decisión para elegir entre aislado, híbrido, on-grid con excedentes y on-grid con inyección cero', ancho: 900, alto: 1200, leyenda: 'Guía: cómo decidir la arquitectura del sistema.' },
+];
+
+const preguntas: [string, string][] = [
+  ['¿Incluye equipos?', 'No. Es un kit digital de 8 archivos descargables. Los equipos de la imagen solo ilustran el tipo de proyecto para el que sirve.'],
+  ['¿Cómo lo recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas el kit completo.'],
+  ['¿Sirve si no tengo el Kit Instalador Solar Pro?', 'Sí, funciona solo. Si también tienes el Kit Instalador Solar Pro, usa su contrato, su guía de legalización y sus documentos de cierre de obra para los proyectos con baterías.'],
+  ['¿Qué baterías y voltajes cubre?', 'Baterías de litio de 12, 24 y 48 V. Las listas de equipos son editables, así que puedes agregar los modelos que vendas.'],
+  ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones del kit en tu área de miembros.'],
+  ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
+  ['¿Con qué programas funciona?', 'Excel 2010 o posterior y LibreOffice. Las plantillas se abren en Word.'],
+  ['¿Puedo poner mi logo?', 'Sí. Todo el kit es marca blanca.'],
+];
+---
+
+<KitPaginaVenta
+  kit="hibrido"
+  seo={{
+    title: 'Kit Híbrido y Aislado | Dimensionador de baterías y guía para instaladores',
+    description: 'Kit digital para instaladores solares en Colombia: dimensionador en Excel de cargas, baterías y autonomía, guía de sistemas híbridos y aislados y 5 plantillas en Word.',
+    keywords: 'dimensionamiento baterías solares, sistema híbrido solar, sistema solar aislado, autonomía baterías litio, kit instalador solar Colombia',
+  }}
+  antetitulo="Para instaladores y electricistas"
+  titular="Dimensiona y cotiza sistemas solares con baterías sin quedarte corto en el respaldo ni en el arranque de los motores."
+  subtitulo="Las herramientas que usamos en Reiki Energía Solar para sistemas híbridos y aislados en Colombia, listas para usar con tu marca."
+  imagenAlt="Kit Híbrido y Aislado: dimensionador en Excel, 5 plantillas en Word y guía con ejemplos"
+  problemas={problemas}
+  incluyeIntro="Todo lo que necesitas para vender respaldo con baterías y sistemas para fincas sin red, desde la visita hasta la entrega."
+  incluye={incluye}
+  figuras={figuras}
+  preguntas={preguntas}
+/>

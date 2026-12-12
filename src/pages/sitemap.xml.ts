@@ -59,6 +59,24 @@ export const GET: APIRoute = async () => {
       priority: '0.7' // Kit Instalador Solar Pro (producto digital en Hotmart)
     },
     {
+      url: `${site}/kit-hibrido-aislado`,
+      lastmod: new Date().toISOString(),
+      changefreq: 'monthly',
+      priority: '0.6' // Kit Híbrido y Aislado (producto digital en Hotmart)
+    },
+    {
+      url: `${site}/kit-bombeo-solar`,
+      lastmod: new Date().toISOString(),
+      changefreq: 'monthly',
+      priority: '0.6' // Kit Bombeo Solar (producto digital en Hotmart)
+    },
+    {
+      url: `${site}/kits-solares`,
+      lastmod: new Date().toISOString(),
+      changefreq: 'monthly',
+      priority: '0.6' // Catálogo de kits digitales y combos
+    },
+    {
       url: `${site}/blog`,
       lastmod: new Date().toISOString(),
       changefreq: 'weekly',

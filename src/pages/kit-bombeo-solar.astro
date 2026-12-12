@@ -1,0 +1,82 @@
+---
+/** Página de venta del Kit Bombeo Solar (producto digital en Hotmart). Precio y enlace: src/config/kitsSolares.ts. */
+import KitPaginaVenta from '../components/KitPaginaVenta.astro';
+
+const problemas = [
+  'Eliges la bomba por su «altura máxima» y en la finca sale la mitad del agua que prometiste.',
+  'Diseñas con el nivel estático del pozo y, al bombear, el agua baja y la bomba trabaja en seco.',
+  'No sabes cuántos paneles poner ni cómo conectarlos para que el controlador los acepte.',
+  'La tubería se queda corta de diámetro y las pérdidas se comen el caudal todos los días.',
+  'El cliente se queda sin agua en los días nublados porque nadie calculó el tanque.',
+];
+
+const incluye = [
+  {
+    icono: 'fa-file-excel',
+    titulo: 'Dimensionador de bombeo solar en Excel',
+    texto:
+      'Demanda de agua por usos, altura dinámica total, pérdidas por fricción con Hazen-Williams, punto de trabajo con la curva de la bomba y su gráfica, velocidad y presión de la tubería, validación de paneles en serie, agua bombeada al día, tanque, costeo con tu margen e IVA y costo del agua en 15 años. Avisa si la bomba sacaría más agua de la que produce el pozo.',
+  },
+  {
+    icono: 'fa-book-open',
+    titulo: 'Guía de bombeo solar',
+    texto:
+      'Demanda, nivel estático y dinámico, tubería, curvas de bombas, paneles, tanque, protecciones, RETIE, permisos de agua y errores comunes, con un ejemplo resuelto paso a paso. 10 páginas, actualizada a diciembre de 2026.',
+  },
+  {
+    icono: 'fa-tractor',
+    titulo: 'Checklist de visita a la finca',
+    texto: 'Los datos del pozo, del recorrido del agua, del sitio de los paneles y de la logística que no pueden faltar para dimensionar.',
+  },
+  {
+    icono: 'fa-file-signature',
+    titulo: 'Propuesta de bombeo solar',
+    texto: 'Muestra el agua bombeada al día, la cobertura de la demanda, el tanque, la inversión y el costo del agua, con lo que incluye y lo que no.',
+  },
+  {
+    icono: 'fa-clipboard-check',
+    titulo: 'Checklist de instalación y puesta en marcha',
+    texto: 'Bomba, pozo, protecciones y las mediciones de entrega: tensión, potencia, caudal, presión y paradas por tanque lleno y pozo seco.',
+  },
+  {
+    icono: 'fa-gift',
+    titulo: 'Manual para la finca y bono',
+    texto: 'Manual de uso y mantenimiento para quien opera la bomba, y un guion de venta para fincas con las respuestas a las dudas más comunes.',
+  },
+];
+
+const figuras = [
+  { src: '/images/kits/bombeo/excel-resumen.webp', alt: 'Hoja Resumen del Dimensionador de bombeo con el agua al día, el tanque y la inversión de una finca de ejemplo', ancho: 1100, alto: 672, leyenda: 'Hoja Resumen del Dimensionador, con una finca de ejemplo.', ancha: true },
+  { src: '/images/kits/bombeo/info-tdh.webp', alt: 'Corte de un pozo con la altura geométrica, la presión y las pérdidas que suman la altura dinámica total', ancho: 900, alto: 865, leyenda: 'Guía: la altura dinámica total.' },
+  { src: '/images/kits/bombeo/info-curvas.webp', alt: 'Gráfica con la curva de la bomba, la curva del sistema y el punto de trabajo', ancho: 900, alto: 692, leyenda: 'Guía: el punto de trabajo de la bomba.' },
+];
+
+const preguntas: [string, string][] = [
+  ['¿Incluye equipos?', 'No. Es un kit digital de 8 archivos descargables. Los equipos de la imagen solo ilustran el tipo de proyecto para el que sirve.'],
+  ['¿Cómo lo recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas el kit completo.'],
+  ['¿Sirve para bombas de superficie?', 'Sí. El método es el mismo para bombas sumergibles y de superficie. Escribes la curva de la bomba que vendas en la hoja de equipos.'],
+  ['¿Tengo que escribir las curvas de las bombas?', 'El Dimensionador trae bombas con su curva de ejemplo. Para las demás, copias de la ficha del fabricante entre 6 y 9 puntos de caudal y altura; la guía explica cómo.'],
+  ['¿Reemplaza la prueba de bombeo del pozo?', 'No. Los cálculos son estimados para preparar propuestas. El nivel dinámico y el agua que produce el pozo deben confirmarse en sitio.'],
+  ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones del kit en tu área de miembros.'],
+  ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
+  ['¿Puedo poner mi logo?', 'Sí. Todo el kit es marca blanca. Funciona en Excel 2010 o posterior, LibreOffice y Word.'],
+];
+---
+
+<KitPaginaVenta
+  kit="bombeo"
+  seo={{
+    title: 'Kit Bombeo Solar | Dimensionador de bombeo solar para fincas',
+    description: 'Kit digital para instaladores solares en Colombia: dimensionador de bombeo solar en Excel con curvas de bombas y punto de trabajo, guía con ejemplo resuelto y 5 plantillas en Word.',
+    keywords: 'bombeo solar fincas, dimensionamiento bomba solar, altura dinámica total, curva de la bomba, bomba solar sumergible Colombia, kit instalador solar',
+  }}
+  antetitulo="Para instaladores y electricistas"
+  titular="Dimensiona bombeo solar para fincas con la curva real de la bomba, no a ojo."
+  subtitulo="Las herramientas que usamos en Reiki Energía Solar para llevar agua con el sol a viviendas rurales, ganado y riego, listas para usar con tu marca."
+  imagenAlt="Kit Bombeo Solar: dimensionador en Excel, 5 plantillas en Word y guía con ejemplos"
+  problemas={problemas}
+  incluyeIntro="Todo lo que necesitas para vender e instalar bombeo solar, desde la visita a la finca hasta la entrega."
+  incluye={incluye}
+  figuras={figuras}
+  preguntas={preguntas}
+/>

@@ -11,6 +11,10 @@ import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import SEO from '../components/SEO.astro';
 import FontAwesome from '../components/FontAwesome.astro';
 import { KIT_IMAGEN, condicionesLanzamiento, formatoCOP, kitPagoUrl, kitPrecio } from '../config/kitInstalador';
+import { COMBOS, KITS } from '../config/kitsSolares';
+
+const otrosKits = KITS.filter((k) => k.id !== 'instalador');
+const comboDesde = Math.min(...COMBOS.map((c) => c.precio));
 
 const precio = kitPrecio();
 const pago = kitPagoUrl('web-kit');
@@ -67,7 +71,7 @@ const preguntas = [
   ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones del kit en tu área de miembros, por ejemplo cuando cambie la normativa.'],
   ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
   ['¿Necesito saber de Excel?', 'No. Solo llenas las celdas amarillas; todo lo demás se calcula solo.'],
-  ['¿Funciona para sistemas híbridos o aislados?', 'El cotizador está hecho para sistemas conectados a la red (on-grid), que son la mayoría de proyectos. Puedes sumar baterías de respaldo. Las plantillas de contrato y cierre de obra sirven para cualquier tipo de sistema.'],
+  ['¿Funciona para sistemas híbridos o aislados?', 'El cotizador está hecho para sistemas conectados a la red (on-grid), que son la mayoría de proyectos. Las plantillas de contrato y cierre de obra sirven para cualquier tipo de sistema. Para dimensionar baterías, respaldo y sistemas aislados está el Kit Híbrido y Aislado, que puedes llevar en combo con este.'],
   ['¿Con qué programas funciona?', 'Excel 2010 o posterior y LibreOffice. Las plantillas se abren en Word.'],
   ['¿Puedo poner mi logo?', 'Sí. Todo el kit es marca blanca.'],
   ['¿Los precios de los equipos están actualizados?', 'Son precios de referencia de diciembre de 2026. El Excel está hecho para que pongas los de tu proveedor en una sola hoja.'],
@@ -214,6 +218,33 @@ const preguntas = [
             <a href={pago} class="kit-boton" data-kit-pago rel="noopener">
               Quiero el kit
               <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-seccion kit-lila">
+        <div class="kit-contenedor">
+          <h2 class="kit-h2">¿También haces sistemas con baterías o bombeo?</h2>
+          <p class="kit-intro">Completa tu caja de herramientas con los otros kits, o llévalos en combo desde {formatoCOP(comboDesde)}.</p>
+          <div class="kit-mas">
+            {otrosKits.map((k) => (
+              <a class="kit-mas-item" href={`${k.pagina}?origen=instalador`}>
+                <img src={k.imagen} alt={k.nombre} width="900" height="900" loading="lazy" decoding="async" />
+                <div>
+                  <h3>{k.nombre}</h3>
+                  <p>{k.resumen}</p>
+                  <strong>{formatoCOP(k.precio)}</strong>
+                </div>
+              </a>
+            ))}
+            <a class="kit-mas-item" href="/kits-solares?origen=instalador">
+              <img src="/images/kits/combos/combo-completo.webp" alt="Combo Instalador Completo" width="900" height="900" loading="lazy" decoding="async" />
+              <div>
+                <h3>Ver los combos</h3>
+                <p>Los kits juntos cuestan menos que por separado.</p>
+                <strong>Desde {formatoCOP(comboDesde)}</strong>
+              </div>
             </a>
           </div>
         </div>
@@ -523,6 +554,51 @@ const preguntas = [
   .kit-faq p {
     margin: 0.7rem 0 0;
     line-height: 1.6;
+  }
+
+  .kit-mas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .kit-mas-item {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(42, 10, 54, 0.1);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .kit-mas-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .kit-mas-item div {
+    padding: 1.1rem 1.25rem 1.4rem;
+  }
+
+  .kit-mas-item h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+    color: #6b2181;
+  }
+
+  .kit-mas-item p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .kit-mas-item strong {
+    display: block;
+    margin-top: 0.6rem;
+    color: #2a0a36;
   }
 
   .kit-final {

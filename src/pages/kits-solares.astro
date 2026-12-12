@@ -1,0 +1,270 @@
+---
+/** Catálogo de kits digitales para instaladores y sus combos. Precios y enlaces: src/config/kitsSolares.ts. */
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import SEO from '../components/SEO.astro';
+import FontAwesome from '../components/FontAwesome.astro';
+import { COMBOS, KITS, formatoCOP, kitPorId } from '../config/kitsSolares';
+
+const origenBase = 'web-kits';
+const desde = Math.min(...KITS.map((k) => k.precio));
+
+const cobertura: { tema: string; kits: string[] }[] = [
+  { tema: 'Sistemas conectados a la red (on-grid) y entrega de excedentes', kits: ['instalador'] },
+  { tema: 'Legalización AGPE y RETIE, contrato y cierre de obra', kits: ['instalador'] },
+  { tema: 'Respaldo con baterías, híbridos e inyección cero', kits: ['hibrido'] },
+  { tema: 'Sistemas aislados para fincas sin red', kits: ['hibrido'] },
+  { tema: 'Bombeo solar para pozos, aljibes y quebradas', kits: ['bombeo'] },
+  { tema: 'Excel para dimensionar y cotizar con tu margen', kits: ['instalador', 'hibrido', 'bombeo'] },
+  { tema: 'Plantillas en Word con tu marca', kits: ['instalador', 'hibrido', 'bombeo'] },
+];
+
+const preguntas: [string, string][] = [
+  ['¿Qué kit necesito?', 'Si haces techos conectados a la red, empieza por el Kit Instalador Solar Pro. Si tus clientes piden respaldo para los cortes o tienes fincas sin red, suma el Kit Híbrido y Aislado. Si trabajas en zonas rurales con pozos o riego, el Kit Bombeo Solar.'],
+  ['¿Incluyen equipos?', 'No. Son kits digitales de archivos descargables: Excel, plantillas en Word y guías en PDF.'],
+  ['¿Cómo los recibo?', 'Al pagar en Hotmart recibes el acceso a tu área de miembros, donde descargas los archivos.'],
+  ['¿Ya compré un kit, me sirve el combo?', 'Los combos son para quien todavía no tiene ninguno de sus kits. Si ya tienes uno, compra los otros por separado.'],
+  ['¿Recibo actualizaciones?', 'Sí. Durante 12 meses recibes gratis las nuevas versiones de cada kit en tu área de miembros.'],
+  ['¿Cómo pido soporte?', 'Escribe a soporte@reikisolar.com.co o por WhatsApp al 300 405 2638. Respondemos en máximo 2 días hábiles.'],
+];
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Kits solares para instaladores | Reiki Energía Solar</title>
+    <FontAwesome />
+    <SEO
+      title="Kits solares para instaladores"
+      description="Kits digitales para instaladores solares en Colombia: on-grid con legalización AGPE y RETIE, híbridos y aislados con baterías, y bombeo solar para fincas. Por separado o en combo."
+      canonical="/kits-solares"
+      ogImage="/images/kits/combos/combo-completo.webp"
+      keywords="kit instalador solar, cotizador solar Excel, dimensionamiento baterías, bombeo solar fincas, plantillas instalador solar Colombia"
+      schemaType="WebPage"
+    />
+  </head>
+  <body>
+    <Header />
+
+    <main class="ks">
+      <section class="ks-hero">
+        <div class="ks-contenedor ks-hero-grid">
+          <div>
+            <p class="ks-antetitulo">Para instaladores y electricistas</p>
+            <h1 class="ks-h1">Kits solares para instaladores</h1>
+            <p class="ks-titular">Del techo conectado a la red a la finca sin red: las herramientas que usamos en Reiki Energía Solar para dimensionar, cotizar y entregar proyectos en Colombia.</p>
+            <p class="ks-subtitulo">Excel para dimensionar y cotizar, plantillas en Word con tu marca y guías con ejemplos resueltos. Pago único desde {formatoCOP(desde)}.</p>
+            <a href="#combos" class="ks-boton">Ver los combos <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+          </div>
+          <div class="ks-hero-imagen">
+            <img src="/images/kits/combos/combo-completo.webp" alt="Combo Instalador Completo: los 3 kits digitales para instaladores" width="900" height="900" loading="eager" />
+          </div>
+        </div>
+      </section>
+
+      <section class="ks-seccion">
+        <div class="ks-contenedor">
+          <h2 class="ks-h2">Los 3 kits</h2>
+          <div class="ks-kits">
+            {KITS.map((k) => (
+              <article class="ks-kit">
+                <a href={k.pagina} class="ks-kit-imagen">
+                  <img src={k.imagen} alt={k.nombre} width="900" height="900" loading="lazy" decoding="async" />
+                </a>
+                <div class="ks-kit-cuerpo">
+                  <h3>{k.nombre}</h3>
+                  <p>{k.resumen}</p>
+                  <p class="ks-archivos"><i class="fas fa-file-zipper" aria-hidden="true"></i> {k.archivos} archivos</p>
+                  <p class="ks-precio-kit">
+                    <strong>{formatoCOP(k.precio)}</strong>
+                    {k.luego && <span>Precio de lanzamiento · luego {formatoCOP(k.luego)}</span>}
+                  </p>
+                  <div class="ks-acciones">
+                    <a href={k.pagina} class="ks-enlace">Ver qué incluye</a>
+                    <a href={k.compra(origenBase)} class="ks-boton ks-boton-chico" data-kit-pago rel="noopener">
+                      {k.enHotmart ? 'Comprar' : 'Pedirlo'}
+                      <i class={k.enHotmart ? 'fas fa-arrow-right' : 'fab fa-whatsapp'} aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="ks-seccion ks-lila" id="combos">
+        <div class="ks-contenedor">
+          <h2 class="ks-h2">Combos: los kits juntos cuestan menos</h2>
+          <p class="ks-intro">Cada combo cuesta menos que comprar sus kits por separado al precio de hoy.</p>
+          <div class="ks-combos">
+            {COMBOS.map((c) => (
+              <article class="ks-combo">
+                <img src={c.imagen} alt={c.nombre} width="900" height="900" loading="lazy" decoding="async" />
+                <div class="ks-combo-cuerpo">
+                  <h3>{c.nombre}</h3>
+                  <ul>
+                    {c.kits.map((id) => (
+                      <li><i class="fas fa-check" aria-hidden="true"></i> {kitPorId(id).nombre}</li>
+                    ))}
+                  </ul>
+                  <p class="ks-archivos"><i class="fas fa-file-zipper" aria-hidden="true"></i> {c.archivos} archivos</p>
+                  <p class="ks-precio-combo"><strong>{formatoCOP(c.precio)}</strong></p>
+                  <p class="ks-ahorro">
+                    Por separado: {formatoCOP(c.separado)} · <strong>ahorras {formatoCOP(c.ahorro)}</strong>
+                  </p>
+                  {c.luego && <p class="ks-luego">Precio de lanzamiento. Luego costará {formatoCOP(c.luego)}.</p>}
+                  <a href={c.compra(origenBase)} class="ks-boton" data-kit-pago rel="noopener">
+                    {c.enHotmart ? 'Comprar el combo' : 'Pedir el combo'}
+                    <i class={c.enHotmart ? 'fas fa-arrow-right' : 'fab fa-whatsapp'} aria-hidden="true"></i>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="ks-seccion">
+        <div class="ks-contenedor ks-angosto">
+          <h2 class="ks-h2">Qué cubre cada kit</h2>
+          <div class="ks-tabla-envoltura">
+            <table class="ks-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Tema</th>
+                  {KITS.map((k) => <th scope="col">{k.nombre.replace('Kit ', '')}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {cobertura.map((fila) => (
+                  <tr>
+                    <th scope="row">{fila.tema}</th>
+                    {KITS.map((k) => (
+                      <td>{fila.kits.includes(k.id) ? <i class="fas fa-check" aria-label="Sí"></i> : <span aria-label="No">–</span>}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="ks-seccion ks-lila">
+        <div class="ks-contenedor ks-angosto">
+          <h2 class="ks-h2">Preguntas frecuentes</h2>
+          <div class="ks-faq">
+            {preguntas.map(([pregunta, respuesta]) => (
+              <details>
+                <summary>{pregunta}</summary>
+                <p>{respuesta}</p>
+              </details>
+            ))}
+          </div>
+          <div class="ks-garantia">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <p><strong>Garantía de 7 días.</strong> Pago seguro en Hotmart con tarjeta, PSE o efectivo. Si un kit no es para ti, pides el reembolso desde Hotmart en los primeros 7 días.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <Footer />
+    <WhatsAppFloat />
+
+    <script define:vars={{ origenBase }}>
+      // Pasa el origen del aviso (?origen=blog|hibrido|...) al enlace de pago de Hotmart.
+      const origen = new URLSearchParams(window.location.search).get('origen');
+      if (origen && /^[a-z0-9-]{1,30}$/.test(origen)) {
+        document.querySelectorAll('a[data-kit-pago]').forEach((a) => {
+          const url = new URL(a.href);
+          if (url.hostname.endsWith('hotmart.com')) {
+            url.searchParams.set('src', `${origenBase}-${origen}`);
+            a.href = url.toString();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .ks { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #37474f; }
+  .ks-contenedor { max-width: 1150px; margin: 0 auto; padding: 0 1.5rem; }
+  .ks-angosto { max-width: 860px; }
+  .ks-hero { padding: 9rem 0 4rem; background: radial-gradient(circle at 85% 20%, #4a148c 0%, #2a0a36 55%); color: #fff; }
+  .ks-hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; }
+  .ks-antetitulo { margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffd700; }
+  .ks-h1 { margin: 0 0 1rem; font-size: 3rem; line-height: 1.1; font-weight: 700; color: #fff; }
+  .ks-titular { margin: 0 0 1rem; font-size: 1.35rem; line-height: 1.45; font-weight: 600; color: #fff; }
+  .ks-subtitulo { margin: 0 0 2rem; font-size: 1.1rem; line-height: 1.6; color: #ede3f3; }
+  .ks-hero-imagen img { width: 100%; height: auto; border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .ks-boton { display: inline-flex; align-items: center; gap: 0.6rem; padding: 1rem 2rem; background: #ffd700; color: #2a0a36; font-size: 1.1rem; font-weight: 700; border-radius: 999px; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .ks-boton:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 215, 0, 0.35); }
+  .ks-boton-chico { padding: 0.7rem 1.3rem; font-size: 1rem; background: #6b2181; color: #fff; }
+  .ks-boton-chico:hover { box-shadow: 0 10px 24px rgba(107, 33, 129, 0.3); }
+  .ks-seccion { padding: 4.5rem 0; background: #fff; }
+  .ks-lila { background: #f7f2fa; }
+  .ks-h2 { margin: 0 0 1.5rem; font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: #6b2181; }
+  .ks-intro { max-width: 760px; margin: -0.5rem 0 2rem; font-size: 1.1rem; line-height: 1.6; }
+  .ks-kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .ks-kit { display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(42, 10, 54, 0.1); }
+  .ks-kit-imagen img { width: 100%; height: auto; display: block; }
+  .ks-kit-cuerpo { display: flex; flex-direction: column; flex: 1; padding: 1.3rem 1.4rem 1.5rem; }
+  .ks-kit h3, .ks-combo h3 { margin: 0 0 0.5rem; font-size: 1.25rem; color: #2a0a36; }
+  .ks-kit-cuerpo > p { margin: 0 0 0.8rem; line-height: 1.55; }
+  .ks-archivos { font-size: 0.95rem; color: #6b2181; font-weight: 600; }
+  .ks-precio-kit { margin-top: auto !important; }
+  .ks-precio-kit strong { display: block; font-size: 1.8rem; color: #6b2181; }
+  .ks-precio-kit span { font-size: 0.9rem; color: #5f6b73; }
+  .ks-acciones { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+  .ks-enlace { color: #6b2181; font-weight: 600; }
+  .ks-combos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .ks-combo { display: grid; grid-template-columns: 0.9fr 1.1fr; background: #2a0a36; color: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgba(42, 10, 54, 0.25); }
+  .ks-combo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ks-combo-cuerpo { padding: 1.5rem 1.5rem 1.7rem; display: flex; flex-direction: column; align-items: flex-start; }
+  .ks-combo h3 { color: #fff; }
+  .ks-combo ul { list-style: none; margin: 0 0 0.6rem; padding: 0; }
+  .ks-combo li { margin: 0.3rem 0; color: #ede3f3; }
+  .ks-combo li i { color: #ffd700; margin-right: 0.3rem; }
+  .ks-combo .ks-archivos { margin: 0 0 0.6rem; color: #ffd700; }
+  .ks-precio-combo { margin: 0.2rem 0 0.3rem; }
+  .ks-precio-combo strong { font-size: 2.3rem; line-height: 1; color: #fff; }
+  .ks-ahorro { margin: 0 0 0.3rem; color: #ede3f3; }
+  .ks-ahorro strong { color: #ffd700; }
+  .ks-luego { margin: 0 0 1rem; font-size: 0.9rem; color: #c9b6d6; }
+  .ks-combo .ks-boton { margin-top: auto; font-size: 1rem; padding: 0.85rem 1.5rem; }
+  .ks-tabla-envoltura { overflow-x: auto; }
+  .ks-tabla { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  .ks-tabla th, .ks-tabla td { padding: 0.8rem 0.7rem; border-bottom: 1px solid #e5d9ec; text-align: center; }
+  .ks-tabla thead th { background: #6b2181; color: #fff; font-weight: 700; }
+  .ks-tabla tbody th { text-align: left; font-weight: 500; color: #37474f; }
+  .ks-tabla td i { color: #6b2181; }
+  .ks-tabla td span { color: #b0a3b8; }
+  .ks-faq details { border-bottom: 1px solid #e5d9ec; padding: 1rem 0; }
+  .ks-faq summary { cursor: pointer; font-size: 1.1rem; font-weight: 600; color: #2a0a36; }
+  .ks-faq p { margin: 0.7rem 0 0; line-height: 1.6; }
+  .ks-garantia { display: flex; gap: 0.9rem; align-items: flex-start; margin: 2rem 0 0; padding: 1.1rem 1.3rem; background: #fff; border-radius: 14px; }
+  .ks-garantia i { font-size: 1.5rem; color: #6b2181; }
+  .ks-garantia p { margin: 0; line-height: 1.5; }
+  @media (max-width: 980px) {
+    .ks-hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .ks-hero-imagen { max-width: 460px; }
+    .ks-kits { grid-template-columns: 1fr 1fr; }
+    .ks-combos { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .ks-hero { padding: 7.5rem 0 3rem; }
+    .ks-h1 { font-size: 2.2rem; }
+    .ks-titular { font-size: 1.15rem; }
+    .ks-kits { grid-template-columns: 1fr; }
+    .ks-combo { grid-template-columns: 1fr; }
+    .ks-boton { justify-content: center; }
+    .ks-tabla { font-size: 0.9rem; }
+  }
+</style>
