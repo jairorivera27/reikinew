@@ -39,8 +39,11 @@ const COMBO_COMPLETO = { lanzamiento: 177000, regular: 247000 };
 
 const precioKit1 = () => (LANZAMIENTO_ACTIVO ? KIT_PRECIO_LANZAMIENTO : KIT_PRECIO_REGULAR);
 
+/** Artículo del nombre del producto ("la Presentación…", "el Kit…"). */
+const articulo = (producto: string) => (producto.startsWith('Presentación') ? 'la' : 'el');
+
 const whatsapp = (producto: string, origen: string) =>
-  `https://wa.me/${CONTACT_PHONE_E164}?text=${encodeURIComponent(`Hola, quiero comprar el ${producto} (vi la página ${origen}).`)}`;
+  `https://wa.me/${CONTACT_PHONE_E164}?text=${encodeURIComponent(`Hola, quiero comprar ${articulo(producto)} ${producto} (vi la página ${origen}).`)}`;
 
 /** Enlace de compra: Hotmart con el origen de la visita, o WhatsApp si el producto aún no tiene enlace. */
 const enlace = (pago: string | null, producto: string, origen: string) =>
