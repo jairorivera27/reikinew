@@ -11,6 +11,8 @@ import { DESCUENTOS_URL, estaRebajado, enPromocion } from '../utils/descuentos';
 import { visibleEnListadoTienda } from '../utils/catalogoVisible';
 import { isSumasEnabled } from '../utils/sumas';
 import SumasBanner from './tienda/SumasBanner.astro';
+import KitBanner from './KitBanner.astro';
+import { KIT_PAGINA } from '../config/kitInstalador';
 
 /** Tope de tarjetas por carrusel: el resto se ve en el listado paginado de la categoría. */
 const MAX_POR_CARRUSEL = 12;
@@ -172,6 +174,16 @@ const marcasLoop = [...marcasConSrc, ...marcasConSrc];
             </a>
           )}
 
+          <!-- Producto digital para instaladores (se vende en Hotmart, no entra al carrito) -->
+          <a href={`${KIT_PAGINA}?origen=tienda-menu`} class="sidebar-kit">
+            <i class="fas fa-toolbox" aria-hidden="true"></i>
+            <span class="sidebar-kit-texto">
+              <span>¿Eres instalador?</span>
+              <strong>Kit Instalador Solar Pro</strong>
+            </span>
+            <i class="fas fa-arrow-right sidebar-kit-flecha" aria-hidden="true"></i>
+          </a>
+
           <nav class="categories-menu">
             {secciones.map(({ categoria, total }) => (
               <a href={`#${categoria.id}`} class="category-link" data-category={categoria.id}>
@@ -203,7 +215,13 @@ const marcasLoop = [...marcasConSrc, ...marcasConSrc];
       </a>
     )}
 
-    {secciones.map(({ categoria, total, visibles, restantes }) => (
+    {secciones.map(({ categoria, total, visibles, restantes }, indice) => (
+      <Fragment>
+      {indice === 2 && (
+        <div class="kit-banner-tienda">
+          <KitBanner variante="tienda" origen="tienda" />
+        </div>
+      )}
       <div id={categoria.id} class="categoria-section">
         <div class="categoria-header">
           <h2 class="categoria-title">
@@ -242,6 +260,7 @@ const marcasLoop = [...marcasConSrc, ...marcasConSrc];
           </div>
         </div>
       </div>
+      </Fragment>
     ))}
       </div>
     </div>
@@ -502,6 +521,61 @@ const marcasLoop = [...marcasConSrc, ...marcasConSrc];
     color: #ffffff;
     font-size: 0.8rem;
     font-weight: 700;
+  }
+
+  /* Acceso al kit para instaladores, debajo de Promociones (el menú es más alto que muchas pantallas). */
+  .sidebar-kit {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: #2a0a36;
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(42, 10, 54, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .sidebar-kit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(42, 10, 54, 0.35);
+  }
+
+  .sidebar-kit > i {
+    font-size: 1.15rem;
+    color: #ffd700;
+  }
+
+  .sidebar-kit-texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    font-size: 0.78rem;
+    color: #ede3f3;
+  }
+
+  .sidebar-kit-texto strong {
+    font-size: 0.95rem;
+    color: #ffffff;
+  }
+
+  .sidebar-kit > .sidebar-kit-flecha {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: #ffd700;
+  }
+
+  /* Banner del kit entre las categorías de la portada de la tienda. */
+  .kit-banner-tienda {
+    margin: 0 0 5rem;
+  }
+
+  @media (max-width: 768px) {
+    .kit-banner-tienda {
+      margin-bottom: 3rem;
+    }
   }
 
   /* Misma llamada en el cuerpo, para quien entra directo al listado sin mirar el menú. */
@@ -1105,6 +1179,11 @@ const marcasLoop = [...marcasConSrc, ...marcasConSrc];
       position: sticky;
       top: 1rem;
       z-index: 10;
+    }
+
+    /* En pantallas angostas el menú queda fijo arriba: el kit se ve en el banner del listado. */
+    .sidebar-kit {
+      display: none;
     }
 
     .categories-menu {

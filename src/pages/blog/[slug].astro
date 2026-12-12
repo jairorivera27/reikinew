@@ -8,6 +8,8 @@ import ShoppingCartDrawer from '../../components/ShoppingCartDrawer.astro';
 import CartFloatButton from '../../components/CartFloatButton.astro';
 import EquiposRecomendados from '../../components/blog/EquiposRecomendados.astro';
 import KitInstaladorAviso from '../../components/KitInstaladorAviso.astro';
+import KitBanner from '../../components/KitBanner.astro';
+import { esArticuloParaInstaladores } from '../../config/kitInstalador';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -25,6 +27,9 @@ type Props = {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+// En los artículos que leen sobre todo instaladores (normativa, instalación, inversores…)
+// va además un banner del kit a mitad del texto.
+const paraInstaladores = esArticuloParaInstaladores(post.data);
 
 const site = 'https://www.reikisolar.com.co';
 const articleSchema = {
@@ -116,6 +121,26 @@ const articleSchema = {
               <Content />
             </div>
           </div>
+
+          {paraInstaladores && (
+            <div class="kit-banner-medio" data-kit-banner-medio>
+              <KitBanner variante="articulo" origen="blog-medio" />
+            </div>
+          )}
+          <script is:inline>
+            // Lleva el banner del kit antes del subtítulo (h2) de la mitad del artículo.
+            // Corre apenas se lee esta parte de la página, para que el texto no salte después.
+            (function () {
+              var banner = document.querySelector('[data-kit-banner-medio]');
+              var contenido = document.querySelector('.post-content');
+              if (!banner || !contenido) return;
+              var subtitulos = contenido.querySelectorAll(':scope > h2');
+              if (subtitulos.length < 3) return;
+              var destino = subtitulos[Math.floor(subtitulos.length / 2)];
+              destino.parentNode.insertBefore(banner, destino);
+              banner.classList.add('kit-banner-medio--dentro');
+            })();
+          </script>
 
           <!-- Equipos de la tienda según el tema del artículo -->
           <EquiposRecomendados post={post} />
@@ -282,6 +307,19 @@ const articleSchema = {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Banner del kit para instaladores (a mitad del artículo; sin JS queda al final del texto) */
+  .kit-banner-medio {
+    margin: 0 0 2.5rem;
+  }
+
+  .kit-banner-medio--dentro {
+    margin: 2.5rem 0;
+  }
+
+  .post-content :global(.kit-banner) {
+    text-decoration: none;
   }
 
   /* Contenido con mismo ancho que la imagen */

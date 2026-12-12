@@ -32,3 +32,24 @@ export const kitPagoUrl = (origen: string) =>
 /** 97000 → "$97.000" (sin depender del ICU del servidor de compilación). */
 export const formatoCOP = (valor: number) =>
   `$${String(Math.round(valor)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+
+/** Categorías de la tienda donde compran los instaladores: ahí se muestra el kit. */
+export const KIT_CATEGORIAS_TIENDA = ['paneles', 'inversores', 'baterias', 'controladores', 'protecciones', 'accesorios', 'estructuras'];
+
+/**
+ * Palabras (sin tildes, en minúscula) que indican que un artículo del blog lo leen sobre todo
+ * instaladores: en esos artículos va además el banner gráfico a mitad del texto.
+ * Se buscan solo en el título y la categoría (las etiquetas son demasiado amplias), así que
+ * también aplica a los artículos nuevos que se publiquen.
+ */
+const TEMAS_INSTALADOR = [
+  'normativa', 'regulacion', 'retie', 'agpe', 'ventanilla', 'legaliz',
+  'instalacion', 'inversores', 'tipos de paneles', 'vida util', 'mantenimiento', 'dimensionamiento', 'cotizacion',
+];
+
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export function esArticuloParaInstaladores(data: { title: string; category?: string }) {
+  const texto = sinTildes(`${data.title} | ${data.category ?? ''}`);
+  return TEMAS_INSTALADOR.some((p) => texto.includes(p));
+}

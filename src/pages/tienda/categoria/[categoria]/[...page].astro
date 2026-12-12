@@ -12,6 +12,8 @@ import SEO from '../../../../components/SEO.astro';
 import FontAwesome from '../../../../components/FontAwesome.astro';
 import ProductoCardCompact from '../../../../components/tienda/ProductoCardCompact.astro';
 import FiltrosCategoria from '../../../../components/tienda/FiltrosCategoria.astro';
+import KitBanner from '../../../../components/KitBanner.astro';
+import { KIT_CATEGORIAS_TIENDA } from '../../../../config/kitInstalador';
 import {
   CATEGORIAS,
   PRODUCTOS_POR_PAGINA,
@@ -231,6 +233,12 @@ const ventana = (() => {
                   </span>
                 )}
               </nav>
+            )}
+
+            {KIT_CATEGORIAS_TIENDA.includes(categoria.id) && (
+              <div class="kit-banner-categoria">
+                <KitBanner variante="tienda" origen="categoria" />
+              </div>
             )}
           </div>
         </div>
@@ -455,6 +463,11 @@ const ventana = (() => {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
     gap: 1.5rem;
+  }
+
+  /* Banner del kit para instaladores, al final del listado de las categorías que compran ellos. */
+  .kit-banner-categoria {
+    margin-top: 3rem;
   }
 
   .paginacion {

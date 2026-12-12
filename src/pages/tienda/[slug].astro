@@ -10,6 +10,7 @@ import CartFloatButton from '../../components/CartFloatButton.astro';
 import SEO from '../../components/SEO.astro';
 import FontAwesome from '../../components/FontAwesome.astro';
 import PagoConfianza from '../../components/PagoConfianza.astro';
+import { KIT_CATEGORIAS_TIENDA, KIT_PAGINA } from '../../config/kitInstalador';
 import { getCategoria, urlCategoria, urlProducto } from '../../config/categorias-tienda';
 import { CONTACT_WHATSAPP_URL } from '../../config/contact';
 import { getAddiInstallmentHint } from '../../utils/addiHint';
@@ -363,6 +364,17 @@ const precioUnitario = etiquetaPrecioPorUnidad(
                 Compartir
               </button>
             </div>
+
+            {KIT_CATEGORIAS_TIENDA.includes(d.category) && (
+              <a class="ficha-kit" href={`${KIT_PAGINA}?origen=producto`}>
+                <i class="fas fa-toolbox" aria-hidden="true"></i>
+                <span>
+                  <strong>¿Eres instalador?</strong> Cotiza, contrata y legaliza tus proyectos con el
+                  Kit Instalador Solar Pro (producto digital).
+                </span>
+                <i class="fas fa-arrow-right ficha-kit-flecha" aria-hidden="true"></i>
+              </a>
+            )}
 
             <div class="ficha-bloque">
               <h2>Descripción</h2>
@@ -1067,6 +1079,41 @@ const precioUnitario = etiquetaPrecioPorUnidad(
 
   .ficha-btn-compartir.copiado {
     color: #10b981;
+  }
+
+  /* Acceso al kit para instaladores (producto digital en Hotmart, no entra al carrito). */
+  .ficha-kit {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: #ede3f3;
+    color: #37474f;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .ficha-kit:hover {
+    background: #e2d2ec;
+  }
+
+  .ficha-kit strong {
+    color: #6b2181;
+  }
+
+  .ficha-kit > i {
+    flex: 0 0 auto;
+    font-size: 1.1rem;
+    color: #6b2181;
+  }
+
+  .ficha-kit > .ficha-kit-flecha {
+    margin-left: auto;
+    font-size: 0.85rem;
   }
 
   .ficha-bloque {
