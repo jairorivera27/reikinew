@@ -5,6 +5,7 @@ import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import SEO from '../components/SEO.astro';
 import FontAwesome from '../components/FontAwesome.astro';
 import SolarCalculator from '../components/SolarCalculator.astro';
+import KitInstaladorAviso from '../components/KitInstaladorAviso.astro';
 ---
 
 <!DOCTYPE html>
@@ -40,6 +41,9 @@ import SolarCalculator from '../components/SolarCalculator.astro';
       <section class="calculator-section">
         <div class="container">
           <SolarCalculator />
+          <div class="kit-aviso-calculadora">
+            <KitInstaladorAviso origen="calculadora" />
+          </div>
         </div>
       </section>
     </main>
@@ -75,6 +79,11 @@ import SolarCalculator from '../components/SolarCalculator.astro';
     max-width: 700px;
     margin: 0 auto;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  .kit-aviso-calculadora {
+    max-width: 900px;
+    margin: 3rem auto 0;
   }
 
   .calculator-section {

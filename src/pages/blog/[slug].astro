@@ -7,6 +7,7 @@ import FontAwesome from '../../components/FontAwesome.astro';
 import ShoppingCartDrawer from '../../components/ShoppingCartDrawer.astro';
 import CartFloatButton from '../../components/CartFloatButton.astro';
 import EquiposRecomendados from '../../components/blog/EquiposRecomendados.astro';
+import KitInstaladorAviso from '../../components/KitInstaladorAviso.astro';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -145,6 +146,9 @@ const articleSchema = {
               </div>
             </div>
           </div>
+
+          <!-- Aviso para instaladores: Kit Instalador Solar Pro -->
+          <KitInstaladorAviso origen="blog" />
 
           <!-- Navegación -->
           <div class="post-navigation">

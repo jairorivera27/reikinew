@@ -53,6 +53,12 @@ export const GET: APIRoute = async () => {
       priority: '0.8' // Calculadora - herramienta útil
     },
     {
+      url: `${site}/kit-instaladores`,
+      lastmod: new Date().toISOString(),
+      changefreq: 'monthly',
+      priority: '0.7' // Kit Instalador Solar Pro (producto digital en Hotmart)
+    },
+    {
       url: `${site}/blog`,
       lastmod: new Date().toISOString(),
       changefreq: 'weekly',

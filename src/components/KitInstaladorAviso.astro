@@ -1,0 +1,171 @@
+---
+/**
+ * Aviso del Kit Instalador Solar Pro (producto digital en Hotmart) para instaladores y electricistas.
+ * Lleva a la página de venta /kit-instaladores con el origen de la visita (?origen=…),
+ * que esa página pasa al enlace de pago de Hotmart para medir de dónde vienen las ventas.
+ */
+import { KIT_IMAGEN, KIT_PAGINA, formatoCOP, kitPrecio } from '../config/kitInstalador';
+
+interface Props {
+  /** Dónde está el aviso: se usa para medir ventas por origen (solo letras, números y guiones). */
+  origen: 'blog' | 'calculadora';
+}
+
+const { origen } = Astro.props;
+const precio = kitPrecio();
+const enlace = `${KIT_PAGINA}?origen=${origen}`;
+---
+
+<aside class="kit-aviso" aria-labelledby={`kit-aviso-${origen}`}>
+  <a href={enlace} class="kit-aviso-imagen" tabindex="-1" aria-hidden="true">
+    <img src={KIT_IMAGEN} alt="" width="900" height="900" loading="lazy" decoding="async" />
+  </a>
+  <div class="kit-aviso-texto">
+    <p class="kit-aviso-antetitulo">¿Eres instalador o electricista?</p>
+    <h2 id={`kit-aviso-${origen}`} class="kit-aviso-titulo">Kit Instalador Solar Pro</h2>
+    <p class="kit-aviso-descripcion">
+      Cotizador en Excel, 7 plantillas en Word y guía de legalización AGPE y RETIE para cotizar,
+      contratar y legalizar sistemas solares en Colombia con tu marca.
+    </p>
+    <div class="kit-aviso-pie">
+      <p class="kit-aviso-precio">
+        {precio.antes && <s>{formatoCOP(precio.antes)}</s>}
+        <strong>{formatoCOP(precio.actual)}</strong>
+        <span>{precio.antes ? 'precio de lanzamiento · kit digital' : 'kit digital · pago único'}</span>
+      </p>
+      <a href={enlace} class="kit-aviso-boton">
+        Ver el kit
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .kit-aviso {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    margin: 2.5rem 0 0;
+    padding: 1.5rem;
+    background: #2a0a36;
+    border-radius: 20px;
+    color: #fff;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    box-sizing: border-box;
+  }
+
+  .kit-aviso-imagen {
+    flex: 0 0 190px;
+    line-height: 0;
+  }
+
+  .kit-aviso-imagen img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
+
+  .kit-aviso-texto {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kit-aviso-antetitulo {
+    margin: 0 0 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffd700;
+  }
+
+  .kit-aviso-titulo {
+    margin: 0 0 0.5rem;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .kit-aviso-descripcion {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #ede3f3;
+  }
+
+  .kit-aviso-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .kit-aviso-precio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+  }
+
+  .kit-aviso-precio s {
+    font-size: 0.95rem;
+    color: #c9b6d6;
+  }
+
+  .kit-aviso-precio strong {
+    font-size: 1.6rem;
+    color: #fff;
+  }
+
+  .kit-aviso-precio span {
+    font-size: 0.85rem;
+    color: #ede3f3;
+  }
+
+  .kit-aviso-boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.4rem;
+    background: #ffd700;
+    color: #2a0a36;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .kit-aviso-boton:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(255, 215, 0, 0.35);
+  }
+
+  @media (max-width: 640px) {
+    .kit-aviso {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.25rem;
+      padding: 1.25rem;
+    }
+
+    .kit-aviso-imagen {
+      flex: none;
+      width: 160px;
+      margin: 0 auto;
+    }
+
+    .kit-aviso-titulo {
+      font-size: 1.4rem;
+    }
+
+    .kit-aviso-boton {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
