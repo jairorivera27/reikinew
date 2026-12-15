@@ -402,8 +402,10 @@ export function renderCotizacionHtml(datos) {
       }</li>
       <li>Los equipos cuentan con la garantía directa del fabricante; Reiki Energía Solar te acompaña en el trámite ante defectos de fábrica. La garantía no cubre mala manipulación, instalación por personal no certificado ni daños por falta de protecciones DC/AC exigidas por el RETIE.</li>
       <li>Antes de comprar verifica tensión, capacidad y compatibilidad entre equipos; nuestro ingeniero te ayuda sin costo en el WhatsApp ${esc(e.atencion.telefono)}.</li>
-      <li>Derecho de retracto: 5 días hábiles desde la entrega (Ley 1480 de 2011), con el producto sin uso y en su empaque original.</li>
+      <li>Al recibir, revisa las cajas frente al transportador antes de firmar. Cualquier golpe, rotura o faltante debe quedar anotado en la guía de la transportadora en ese momento; si firmas la guía sin novedades, no se aceptan reclamos posteriores por daños en el transporte.</li>
+<li>Derecho de retracto: 5 días hábiles desde la entrega (Ley 1480 de 2011). El producto debe devolverse a nuestra sede en Guarne nuevo, sin uso, en su empaque original sellado y con sus manuales; los costos de transporte de la devolución los asume el cliente.</li>
       <li>Esta cotización no incluye instalación, estructura, cableado ni trámites, salvo que se indique.</li>
+<li>Términos y condiciones completos (envíos, entregas, garantías y retracto): <a href="https://www.reikisolar.com.co/terminos-condiciones">reikisolar.com.co/terminos-condiciones</a>.</li>
     </ol>
   </div>
 </div>
