@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-12 20:59",
+ "ultima_revision": "2026-12-14 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -769,7 +769,7 @@
    "consulta": "ok"
   },
   "deye-inversor-on-grid-6kw-sun-6k-g06p3-eu-bm2-lv-p1-trifasico-lv-220v-800voc": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -924,7 +924,7 @@
    "consulta": "ok"
   },
   "epever-controlador-mppt-para-iluminacion-tracer-5206-bpl-12-24v-20a-60voc": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2280,7 +2280,7 @@
   },
   "breaker-ac-siemens-230-400vac-2p-40a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-6a": {
@@ -2320,7 +2320,7 @@
   },
   "breaker-ac-siemens-230-400vac-1p-20a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-1p-32a": {
@@ -2330,7 +2330,7 @@
   },
   "breaker-ac-siemens-230-400vac-1p-40a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-1p-16a": {
@@ -3069,8 +3069,8 @@
    "consulta": "ok"
   },
   "interruptor-diferencial-siemens-2-polos-30ma-40a": {
-   "stock": "disponible",
-   "stockBajo": true,
+   "stock": "pre-orden",
+   "stockBajo": false,
    "consulta": "ok"
   },
   "interruptor-diferencial-siemens-2-polos-30ma-63a": {

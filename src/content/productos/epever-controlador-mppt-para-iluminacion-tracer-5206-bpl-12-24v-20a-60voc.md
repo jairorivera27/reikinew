@@ -16,7 +16,7 @@ specifications:
 brand: "Epever"
 model: "TRACER-5206BPL"
 sku: "ING-CONM19"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: false
