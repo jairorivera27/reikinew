@@ -20,7 +20,7 @@ export const ESTADOS_ETAPA = ['pendiente', 'en_curso', 'hecho', 'no_aplica'];
 export const PLANTILLAS = {
   tienda: [
     { key: 'datos_facturacion', label: 'Datos del cliente para facturar', ayuda: 'Nombre o razón social, cédula/NIT, RUT si es empresa, correo para la factura electrónica, celular y dirección de entrega.' },
-    { key: 'verificacion_pago', label: 'Verificación de pagos', ayuda: 'Confirmar que el dinero llegó a la cuenta (Wompi/Addi se confirman solos; transferencias y consignaciones se revisan en el banco).' },
+    { key: 'verificacion_pago', label: 'Verificación de pagos', ayuda: 'Confirmar que el dinero llegó a la cuenta (Wompi, Addi y SUMAS se confirman solos; transferencias y consignaciones se revisan en el banco).' },
     { key: 'factura', label: 'Facturación electrónica', ayuda: 'Con los datos completos y el pago verificado, la prefactura se crea sola en Alegra; revísala y emítela a la DIAN con el botón del panel. Se envía sola al correo del cliente.' },
     { key: 'disponibilidad', label: 'Disponibilidad de los equipos', ayuda: 'Confirmar existencias con el proveedor de cada equipo antes de comprar.' },
     { key: 'compra_proveedor', label: 'Compra a proveedores', ayuda: 'Pedir y pagar los equipos a cada proveedor; guardar su factura o remisión.' },
@@ -477,7 +477,20 @@ export async function sincronizarPendientesAlegra(by = 'claude') {
   return res;
 }
 
-/** Pedido web aprobado (Wompi/Addi) → expediente de compra en tienda, una sola vez. */
+/** Medio de pago del pedido web según la pasarela que lo aprobó. */
+function medioPasarela(order) {
+  const g = String(order?.gateway || '').toLowerCase();
+  if (g === 'addi') return 'Addi';
+  if (g === 'sumas') return 'SUMAS';
+  return 'Wompi';
+}
+
+/** Referencia de la pasarela para conciliar (transacción Wompi, solicitud Addi o crédito SUMAS). */
+function referenciaPasarela(order) {
+  return order.wompiTransactionId || order.addiApplicationId || order.sumasCreditNumber || order.sumasNut || order.orderId;
+}
+
+/** Pedido web aprobado (Wompi/Addi/SUMAS) → expediente de compra en tienda, una sola vez. */
 export async function expedienteDesdePedido(order) {
   if (!order || !order.orderId) return null;
   const redis = getRedis();
@@ -506,8 +519,8 @@ export async function expedienteDesdePedido(order) {
     const pagoWeb = {
       fecha: String(order.paidAt || order.updatedAt || order.createdAt || '').slice(0, 10),
       monto: order.totalAmount,
-      medio: order.gateway === 'addi' ? 'Addi' : 'Wompi',
-      referencia: order.wompiTransactionId || order.addiApplicationId || order.orderId,
+      medio: medioPasarela(order),
+      referencia: referenciaPasarela(order),
       estado: 'verificado',
       nota: `Pago en línea (pedido ${order.orderId}). Aprobado por la pasarela.`,
     };
@@ -544,8 +557,8 @@ export async function expedienteDesdePedido(order) {
         {
           fecha: String(order.paidAt || order.updatedAt || order.createdAt || '').slice(0, 10),
           monto: order.totalAmount,
-          medio: order.gateway === 'addi' ? 'Addi' : 'Wompi',
-          referencia: order.wompiTransactionId || order.addiApplicationId || order.orderId,
+          medio: medioPasarela(order),
+          referencia: referenciaPasarela(order),
           estado: 'verificado',
           nota: 'Aprobado por la pasarela.',
         },

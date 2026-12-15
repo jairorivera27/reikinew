@@ -65,6 +65,9 @@ function fechaLarga(ymd) {
 export const CORREOS = {
   tienda: {
     'verificacion_pago:hecho': {
+      // Compra en la tienda web: el pago llega aprobado por la pasarela y en ese mismo momento sale
+      // "Compra confirmada" (que ya confirma el pago). Este correo queda para pagos registrados en el panel.
+      omitir: (e) => e.origen === 'web',
       asunto: (e) => `Recibimos tu pago — ${ref(e)}`,
       cuerpo: (e, r) => [
         `Confirmamos el pago de tu compra por ${cop(r.pagado)}.`,
@@ -400,7 +403,7 @@ export async function correoDespacho(exp, { enviar: mandar = true, soloGuia } = 
  */
 export async function correoPorEtapa(exp, etapa, resumenExp) {
   const regla = (CORREOS[exp.tipo] || {})[`${etapa.key}:${etapa.estado}`];
-  if (!regla) return null;
+  if (!regla || (regla.omitir && regla.omitir(exp, etapa))) return null;
   const clave = `${etapa.key}:${etapa.estado}`;
   exp.correos = exp.correos || [];
   if (exp.correos.some((c) => c.clave === clave && c.estado === 'enviado')) return { enviado: false, motivo: 'ya se había enviado' };
