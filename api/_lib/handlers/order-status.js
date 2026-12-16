@@ -4,7 +4,7 @@
  *    o   { orderId, aprobarPago: true }  → confirma a mano un pago en estado "revisar"
  * Header: Authorization: Bearer <ADMIN_ORDERS_SECRET>
  */
-import { adminAuthOk, readJsonBody } from '../admin-auth.js';
+import { adminAuthOk, readJsonBody, rolDe } from '../admin-auth.js';
 import { getCheckoutOrder, patchCheckoutOrder } from '../checkout-order-store.js';
 
 const ALLOWED = new Set(['nuevo', 'en_revision', 'cerrado']);
@@ -18,6 +18,10 @@ export default async function handler(req, res) {
   if (!adminAuthOk(req)) {
     res.statusCode = 401;
     return res.end(JSON.stringify({ ok: false, error: 'No autorizado.' }));
+  }
+  if ((await rolDe(req)) === 'compras') {
+    res.statusCode = 403;
+    return res.end(JSON.stringify({ ok: false, error: 'Tu usuario no tiene acceso a esta sección.' }));
   }
 
   try {

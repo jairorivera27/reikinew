@@ -4,7 +4,7 @@
  * Opcional: header X-Admin-User debe coincidir con ADMIN_ORDERS_USER (default admin).
  * También acepta sesiones de usuarios del panel (Comercial, Logística…: ver usuarios.js).
  */
-import { sesionDe } from './usuarios.js';
+import { sesionDe, rolDeSesion } from './usuarios.js';
 export function getAdminSecret() {
   return String(process.env.ADMIN_ORDERS_SECRET || '').trim();
 }
@@ -31,6 +31,19 @@ export function adminActor(req) {
   const ses = sesionDe(bearerOf(req));
   if (ses) return ses.n || ses.u;
   return String(req.headers['x-admin-user'] || '').trim() || getAdminUser();
+}
+
+/**
+ * Rol de quien llama: 'admin' (clave de administrador o token de Claude), 'comercial' o 'compras'
+ * (usuarios del panel). null si no está autorizado o el usuario fue borrado.
+ */
+export async function rolDe(req) {
+  const b = bearerOf(req);
+  const agent = getAgentToken();
+  if (agent && b === agent) return 'admin';
+  const ses = sesionDe(b);
+  if (ses) return rolDeSesion(ses);
+  return adminAuthOk(req) ? 'admin' : null;
 }
 
 export function adminAuthOk(req) {

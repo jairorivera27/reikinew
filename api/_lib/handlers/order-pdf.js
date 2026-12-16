@@ -1,4 +1,4 @@
-import { adminAuthOk } from '../admin-auth.js';
+import { adminAuthOk, rolDe } from '../admin-auth.js';
 import { getCheckoutOrder, patchCheckoutOrder } from '../checkout-order-store.js';
 import { createCotizacion, getCotizacion } from '../cotizacion-store.js';
 
@@ -19,6 +19,10 @@ export default async function handler(req, res) {
   if (!adminAuthOk(req)) {
     res.statusCode = 401;
     return res.end(JSON.stringify({ ok: false, error: 'No autorizado.' }));
+  }
+  if ((await rolDe(req)) === 'compras') {
+    res.statusCode = 403;
+    return res.end(JSON.stringify({ ok: false, error: 'Tu usuario no tiene acceso a esta sección.' }));
   }
 
   const q = parseQuery(req);

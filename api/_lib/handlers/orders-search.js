@@ -2,7 +2,7 @@
  * GET /api/orders-search?nombre=&documento=&fecha=YYYY-MM-DD&dias=3
  * Header: Authorization: Bearer <ADMIN_ORDERS_SECRET>
  */
-import { adminAuthOk } from '../admin-auth.js';
+import { adminAuthOk, rolDe } from '../admin-auth.js';
 import { searchCheckoutOrders, listRecentCheckoutOrders } from '../checkout-order-store.js';
 import { conProveedores } from '../proveedores.js';
 
@@ -33,6 +33,10 @@ export default async function handler(req, res) {
   if (!adminAuthOk(req)) {
     res.statusCode = 401;
     return res.end(JSON.stringify({ ok: false, error: 'No autorizado. Define ADMIN_ORDERS_SECRET.' }));
+  }
+  if ((await rolDe(req)) === 'compras') {
+    res.statusCode = 403;
+    return res.end(JSON.stringify({ ok: false, error: 'Tu usuario no tiene acceso a esta sección.' }));
   }
 
   const q = parseQuery(req);

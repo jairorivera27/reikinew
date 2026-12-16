@@ -117,6 +117,9 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         <button type="button" class="cat-tab" role="tab" data-cat="web">
           <i class="fas fa-shopping-cart" aria-hidden="true"></i> Pedidos web (carrito)
         </button>
+        <button type="button" class="cat-tab" role="tab" data-cat="usuarios" hidden>
+          <i class="fas fa-users-cog" aria-hidden="true"></i> Usuarios
+        </button>
       </nav>
 
       <div id="pane-inicio">
@@ -186,6 +189,15 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       <div id="pane-desempeno" hidden>
         <p id="de-status" class="dash-status" aria-live="polite"></p>
         <div id="de-body"></div>
+      </div>
+
+      <div id="pane-usuarios" hidden>
+        <header class="pc-head">
+          <h2>Usuarios del panel</h2>
+          <p><b>Comercial</b> ve cotizaciones, ventas, clientes, pagos y facturación. <b>Compras</b> ve lo que hay que comprar a cada proveedor, la disponibilidad y los envíos. <b>Admin</b> ve todo. Cada persona entra con su usuario y su contraseña.</p>
+        </header>
+        <p id="us-status" class="dash-status" aria-live="polite"></p>
+        <div id="us-body"></div>
       </div>
 
       <div id="pane-web" hidden>
@@ -264,7 +276,101 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           sin_pago: ['Sin pago', 'bad'],
         };
 
-        var st = { cat: 'inicio', items: [], q: '', estado: 'activo', openId: null, loaded: false, meta: { correos: {}, conFecha: {}, correoConfigurado: true } };
+        var st = { cat: 'inicio', rol: 'admin', items: [], q: '', estado: 'activo', openId: null, loaded: false, meta: { correos: {}, conFecha: {}, correoConfigurado: true } };
+
+        // ── Roles: admin ve todo; comercial lo comercial; compras lo de compras y envíos ──
+        var ETAPAS_COMPRAS = ['disponibilidad', 'compra_proveedor', 'confirmacion_envio', 'coordinacion_envio', 'guia', 'entrega', 'logistica'];
+        var TABS_ROL = {
+          admin: null,
+          comercial: ['inicio', 'cotizaciones', 'tienda', 'proyecto', 'disenofv', 'web'],
+          compras: ['compras', 'tienda', 'proyecto'],
+        };
+        function tabPermitida(cat) {
+          var l = TABS_ROL[st.rol];
+          return !l || l.indexOf(cat) >= 0;
+        }
+        function etapaDelRol(key) {
+          if (st.rol === 'admin') return true;
+          var deCompras = ETAPAS_COMPRAS.indexOf(key) >= 0;
+          return st.rol === 'compras' ? deCompras : !deCompras;
+        }
+        /** Compras solo ve las ventas con algo pendiente de compra o despacho. */
+        function pendienteCompras(e) {
+          return (e.etapas || []).some(function (et) {
+            return ETAPAS_COMPRAS.indexOf(et.key) >= 0 && (et.estado === 'pendiente' || et.estado === 'en_curso');
+          });
+        }
+        function aplicarRol(rol) {
+          st.rol = Object.prototype.hasOwnProperty.call(TABS_ROL, rol) ? rol : 'comercial';
+          document.body.setAttribute('data-rol', st.rol);
+          document.querySelectorAll('.cat-tab').forEach(function (b) {
+            var cat = b.getAttribute('data-cat');
+            b.hidden = cat === 'usuarios' ? st.rol !== 'admin' : !tabPermitida(cat);
+          });
+          var tituloTienda = document.querySelector('.cat-tab[data-cat="tienda"]');
+          var tituloProy = document.querySelector('.cat-tab[data-cat="proyecto"]');
+          [
+            [tituloTienda, ' Despachos tienda '],
+            [tituloProy, ' Despachos proyectos '],
+          ].forEach(function (par) {
+            var t = par[0] && par[0].childNodes[2];
+            if (!t) return;
+            if (!par[0].dataset.titulo) par[0].dataset.titulo = t.textContent;
+            t.textContent = st.rol === 'compras' ? par[1] : par[0].dataset.titulo;
+          });
+          var nuevo = $('seg-nuevo');
+          if (nuevo) nuevo.hidden = st.rol === 'compras';
+          if (!tabPermitida(st.cat)) st.cat = (TABS_ROL[st.rol] || ['inicio'])[0];
+        }
+        /** Copia del expediente con solo las etapas que maneja el rol. */
+        function vistaRol(e) {
+          if (!e || st.rol === 'admin') return e;
+          var etapas = (e.etapas || []).filter(function (et) {
+            return etapaDelRol(et.key);
+          });
+          return Object.assign({}, e, { etapas: etapas });
+        }
+        /** Oculta en el expediente abierto lo que no es del rol. */
+        function ajustarModalRol() {
+          if (st.rol === 'admin') return;
+          var b = el.body;
+          var ocultar = function (sel) {
+            b.querySelectorAll(sel).forEach(function (n) {
+              n.classList.add('rol-oculto');
+            });
+          };
+          if (st.rol === 'comercial') {
+            b.querySelectorAll('[data-item-costo]').forEach(function (inp) {
+              var td = inp.closest('td');
+              if (td) td.classList.add('rol-oculto');
+            });
+            b.querySelectorAll('th').forEach(function (th) {
+              if (/Costo unit/.test(th.textContent)) th.classList.add('rol-oculto');
+            });
+            ocultar('.seg-margen, [data-envia-box]');
+            b.querySelectorAll('[data-item-prov]').forEach(function (inp) {
+              inp.readOnly = true;
+            });
+            var oc = b.querySelector('[name="costosAdicionales"]');
+            if (oc && oc.closest('label')) oc.closest('label').classList.add('rol-oculto');
+          }
+          if (st.rol === 'compras') {
+            ocultar('section[data-pasos^="verificacion_pago"], div[data-pasos="factura"]');
+            var resumenPagos = Array.prototype.find.call(b.querySelectorAll('.seg-metric span'), function (sp) {
+              return sp.textContent === 'Verificado';
+            });
+            if (resumenPagos && resumenPagos.closest('.seg-metric')) resumenPagos.closest('.seg-metric').parentNode.classList.add('rol-oculto');
+            ['c_documento', 'c_correo', 'f_numero', 'total', 'costosAdicionales'].forEach(function (n) {
+              var inp = b.querySelector('[name="' + n + '"]');
+              if (inp && inp.closest('label')) inp.closest('label').classList.add('rol-oculto');
+            });
+            ['c_nombre', 'c_celular', 'c_ciudad', 'c_direccion'].forEach(function (n) {
+              var inp = b.querySelector('[name="' + n + '"]');
+              if (inp) inp.readOnly = true;
+            });
+            ocultar('[data-estado]');
+          }
+        }
         var $ = function (id) {
           return document.getElementById(id);
         };
@@ -375,6 +481,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           return st.items.filter(function (e) {
             if (e.tipo !== st.cat) return false;
             if (st.estado && e.estado !== st.estado) return false;
+            if (st.rol === 'compras' && st.estado === 'activo' && !pendienteCompras(e)) return false;
             if (!q) return true;
             var hay = [
               e.titulo,
@@ -398,13 +505,13 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         function render() {
           ['tienda', 'proyecto'].forEach(function (t) {
             var n = st.items.filter(function (e) {
-              return e.tipo === t && e.estado === 'activo';
+              return e.tipo === t && e.estado === 'activo' && (st.rol !== 'compras' || pendienteCompras(e));
             }).length;
             var c = document.querySelector('[data-count="' + t + '"]');
             if (c) c.textContent = n ? String(n) : '';
           });
           var activos = st.items.filter(function (e) {
-            return e.tipo === st.cat && e.estado === 'activo';
+            return e.tipo === st.cat && e.estado === 'activo' && (st.rol !== 'compras' || pendienteCompras(e));
           });
           var porVerificar = 0;
           var saldo = 0;
@@ -417,10 +524,12 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             });
           });
           el.metrics.innerHTML =
-            metric('En curso', activos.length) +
-            metric('Saldo por cobrar', cop(saldo)) +
-            metric('Pagos por verificar', cop(porVerificar)) +
-            metric('Equipos sin proveedor', sinProv);
+            st.rol === 'compras'
+              ? metric('Por comprar o despachar', activos.length) + metric('Equipos sin proveedor', sinProv)
+              : metric('En curso', activos.length) +
+                metric('Saldo por cobrar', cop(saldo)) +
+                metric('Pagos por verificar', cop(porVerificar)) +
+                (st.rol === 'comercial' ? '' : metric('Equipos sin proveedor', sinProv));
 
           var list = visibles();
           if (!list.length) {
@@ -512,9 +621,11 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         }
 
         function openDetail(id) {
-          var e = st.items.find(function (x) {
-            return x.id === id;
-          });
+          var e = vistaRol(
+            st.items.find(function (x) {
+              return x.id === id;
+            })
+          );
           if (!e) return;
           st.openId = id;
           var r = e.resumen;
@@ -752,6 +863,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             '<p id="seg-modal-msg" class="dash-status" aria-live="polite"></p>';
 
           el.modal.hidden = false;
+          ajustarModalRol();
           bindDetail(e);
         }
 
@@ -1090,6 +1202,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         }
 
         function setCat(cat) {
+          if (!tabPermitida(cat) || (cat === 'usuarios' && st.rol !== 'admin')) cat = (TABS_ROL[st.rol] || ['inicio'])[0];
           st.cat = cat;
           document.querySelectorAll('.cat-tab').forEach(function (b) {
             b.classList.toggle('is-active', b.getAttribute('data-cat') === cat);
@@ -1102,6 +1215,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           $('pane-cotizaciones').hidden = cat !== 'cotizaciones';
           $('pane-desempeno').hidden = cat !== 'desempeno';
           $('pane-disenofv').hidden = cat !== 'disenofv';
+          $('pane-usuarios').hidden = cat !== 'usuarios';
+          if (cat === 'usuarios') cargarUsuarios();
           if (cat === 'tienda' || cat === 'proyecto') render();
           if (window.reikiPanes && window.reikiPanes[cat]) window.reikiPanes[cat]();
           if (cat === 'desempeno') loadDesempeno();
@@ -1327,10 +1442,117 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           }
         }
 
+        var ROL_TXT = { admin: 'Admin', comercial: 'Comercial', compras: 'Compras' };
+        function htmlUsuarios(lista) {
+          var filas = lista.length
+            ? lista
+                .map(function (u) {
+                  return (
+                    '<tr><td><b>' + esc(u.usuario) + '</b><br><small>' + esc(u.nombre || '') + '</small></td><td><select data-us-rol="' + esc(u.usuario) + '">' +
+                    ['comercial', 'compras', 'admin']
+                      .map(function (r) {
+                        return '<option value="' + r + '"' + (r === u.rol ? ' selected' : '') + '>' + ROL_TXT[r] + '</option>';
+                      })
+                      .join('') +
+                    '</select></td><td><small>' + esc(u.claveCambiada ? 'Clave cambiada ' + fecha(u.claveCambiada) : 'Creado ' + fecha(u.creado)) + '</small></td>' +
+                    '<td><button type="button" class="btn btn-ghost seg-mini" data-us-clave="' + esc(u.usuario) + '">Cambiar clave</button> <button type="button" class="btn btn-ghost seg-mini" data-us-borrar="' + esc(u.usuario) + '">Quitar</button></td></tr>'
+                  );
+                })
+                .join('')
+            : '<tr><td colspan="4" class="notes-empty">Aún no hay usuarios.</td></tr>';
+          return (
+            '<div class="modal-block"><h3>Usuarios activos</h3><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Rol</th><th></th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div></div>' +
+            '<form id="us-form" class="modal-block"><h3>Crear usuario</h3><div class="seg-form-grid">' +
+            '<label class="seg-field"><span>Usuario (para entrar)</span><input name="usuario" required placeholder="compras" autocapitalize="none" /></label>' +
+            '<label class="seg-field"><span>Nombre de la persona</span><input name="nombre" required placeholder="Área de compras" /></label>' +
+            '<label class="seg-field"><span>Rol</span><select name="rol"><option value="compras">Compras</option><option value="comercial">Comercial</option><option value="admin">Admin</option></select></label>' +
+            '<label class="seg-field"><span>Contraseña (mín. 8 caracteres)</span><input name="clave" type="password" minlength="8" required autocomplete="new-password" /></label>' +
+            '</div><div class="modal-actions"><button class="btn btn-primary" type="submit">Crear usuario</button></div></form>'
+          );
+        }
+        async function guardarUsuario(cambio, msg) {
+          var s = $('us-status');
+          s.textContent = 'Guardando…';
+          try {
+            await api('usuarios', { usuarios: cambio });
+            s.textContent = msg;
+            cargarUsuarios(true);
+          } catch (err) {
+            s.textContent = 'No se pudo guardar: ' + err.message;
+          }
+        }
+        async function cargarUsuarios(silencio) {
+          var s = $('us-status');
+          var body = $('us-body');
+          if (isDemo()) {
+            s.textContent = 'No disponible en la demo.';
+            return;
+          }
+          if (!silencio) s.textContent = 'Cargando…';
+          try {
+            var j = await api('usuarios');
+            if (!silencio) s.textContent = '';
+            body.innerHTML = htmlUsuarios(j.usuarios || []);
+            body.querySelectorAll('[data-us-rol]').forEach(function (sel) {
+              sel.addEventListener('change', function () {
+                var u = sel.getAttribute('data-us-rol');
+                var c = {};
+                c[u] = { rol: sel.value };
+                guardarUsuario(c, 'Rol de ' + u + ' cambiado a ' + ROL_TXT[sel.value] + '. Aplica en su próxima acción.');
+              });
+            });
+            body.querySelectorAll('[data-us-clave]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var u = btn.getAttribute('data-us-clave');
+                var clave = prompt('Nueva contraseña para ' + u + ' (mínimo 8 caracteres):');
+                if (!clave) return;
+                if (clave.length < 8) return alert('La contraseña debe tener al menos 8 caracteres.');
+                var c = {};
+                c[u] = { clave: clave };
+                guardarUsuario(c, 'Contraseña de ' + u + ' cambiada.');
+              });
+            });
+            body.querySelectorAll('[data-us-borrar]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var u = btn.getAttribute('data-us-borrar');
+                if (!confirm('¿Quitar el acceso de ' + u + '? Ya no podrá entrar al panel.')) return;
+                var c = {};
+                c[u] = null;
+                guardarUsuario(c, 'Se quitó el acceso de ' + u + '.');
+              });
+            });
+            var f = $('us-form');
+            f.addEventListener('submit', function (ev) {
+              ev.preventDefault();
+              var d = new FormData(f);
+              var u = String(d.get('usuario') || '').trim().toLowerCase();
+              var clave = String(d.get('clave') || '');
+              if (!u || clave.length < 8) return;
+              var c = {};
+              c[u] = { nombre: String(d.get('nombre') || u).trim(), rol: String(d.get('rol') || 'comercial'), clave: clave };
+              guardarUsuario(c, 'Usuario ' + u + ' creado. Ya puede entrar con su contraseña.');
+            });
+          } catch (err) {
+            s.textContent = 'No se pudo cargar: ' + err.message;
+          }
+        }
+
         window.reikiSeg = {
-          show: function () {
+          show: async function () {
+            if (isDemo()) aplicarRol('admin');
+            else {
+              try {
+                var yo = await api('yo');
+                aplicarRol(yo.rol);
+              } catch (err) {
+                aplicarRol('comercial');
+              }
+            }
             setCat(st.cat);
             load();
+          },
+          rol: function () {
+            return st.rol;
           },
           api: api,
           esc: esc,
@@ -2405,8 +2627,11 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         }
         function showDash() {
           setView('dash');
-          loadOrders();
-          if (window.reikiSeg) window.reikiSeg.show();
+          if (window.reikiSeg) {
+            Promise.resolve(window.reikiSeg.show()).then(function () {
+              if (window.reikiSeg.rol() !== 'compras') loadOrders();
+            });
+          } else loadOrders();
         }
 
         el.loginForm.addEventListener('submit', function (e) {
@@ -2480,7 +2705,9 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           clearSession();
           showLogin();
         });
-        document.getElementById('btn-refresh').addEventListener('click', loadOrders);
+        document.getElementById('btn-refresh').addEventListener('click', function () {
+          if (!window.reikiSeg || window.reikiSeg.rol() !== 'compras') loadOrders();
+        });
 
         el.q.addEventListener('input', function () {
           state.query = el.q.value || '';
@@ -4088,6 +4315,10 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         line-height: 1.4;
       }
       /* ===== Por comprar ===== */
+      .rol-oculto,
+      .car-oculto.rol-oculto {
+        display: none !important;
+      }
       .pc-head {
         color: #fff;
         margin-bottom: 0.6rem;

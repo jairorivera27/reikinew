@@ -43,8 +43,29 @@
  * POST op=correo  { id, key } → reintenta el correo al cliente de esa etapa
  * POST op=pago    { id, pago: { id?, fecha, monto, medio, referencia, estado: verificado|por_verificar, nota } }
  */
-import { adminAuthOk, adminActor, readJsonBody } from '../admin-auth.js';
-import { guardarUsuarios, iniciarSesion, leerUsuarios } from '../usuarios.js';
+import { adminAuthOk, adminActor, readJsonBody, rolDe } from '../admin-auth.js';
+import { guardarUsuarios, iniciarSesion, leerUsuarios, listarUsuarios } from '../usuarios.js';
+import { puede, puedeEtapa, filtrarGuardado, vistaExpediente } from '../permisos.js';
+
+/** Comercial: las respuestas salen sin costos de proveedor, margen ni tareas de Compras. */
+function filtrarParaComercial(res) {
+  const end = res.end.bind(res);
+  res.end = (chunk, ...rest) => {
+    try {
+      if (typeof chunk === 'string' && chunk.startsWith('{')) {
+        const b = JSON.parse(chunk);
+        if (b.expediente) b.expediente = vistaExpediente('comercial', b.expediente);
+        if (Array.isArray(b.expedientes)) b.expedientes = b.expedientes.map((e) => vistaExpediente('comercial', e));
+        if (Array.isArray(b.kpis)) b.kpis = b.kpis.filter((k) => !/margen|costo/i.test(String(k && k.key)));
+        if (Array.isArray(b.acciones)) b.acciones = b.acciones.filter((a) => !(a && a.ir && a.ir.cat === 'compras'));
+        chunk = JSON.stringify(b);
+      }
+    } catch {
+      /* se envía tal cual */
+    }
+    return end(chunk, ...rest);
+  };
+}
 import {
   PLANTILLAS,
   cotizarEnvioVenta,
@@ -185,14 +206,25 @@ export default async function handler(req, res) {
     const b = await readJsonBody(req).catch(() => ({}));
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || '';
     const r = await iniciarSesion(b.usuario, b.clave, ip);
-    return send(res, r.ok ? 200 : r.status, r.ok ? { ok: true, token: r.token, usuario: r.usuario, nombre: r.nombre } : { ok: false, error: r.error });
+    return send(res, r.ok ? 200 : r.status, r.ok ? { ok: true, token: r.token, usuario: r.usuario, nombre: r.nombre, rol: r.rol } : { ok: false, error: r.error });
   }
   const chat = !adminAuthOk(req) && OPS_CHAT.has(op) && req.method === 'POST' && tokenChatOk(req);
   if (!chat && !adminAuthOk(req)) return send(res, 401, { ok: false, error: 'No autorizado.' });
   const by = chat ? 'Claude (chat)' : adminActor(req);
+  const rol = chat ? 'chat' : await rolDe(req);
+  if (!chat) {
+    if (!rol) return send(res, 401, { ok: false, error: 'Tu usuario ya no está activo. Vuelve a entrar.' });
+    if (!puede(rol, op)) return send(res, 403, { ok: false, error: 'Tu usuario no tiene acceso a esta sección.' });
+    if (rol === 'comercial') filtrarParaComercial(res);
+  }
 
   try {
     if (req.method === 'GET') {
+      if (op === 'yo') return send(res, 200, { ok: true, usuario: by, rol });
+      if (op === 'usuarios') {
+        if (rol !== 'admin') return send(res, 403, { ok: false, error: 'Solo el administrador.' });
+        return send(res, 200, { ok: true, usuarios: await listarUsuarios() });
+      }
       if (op === 'list') {
         await sincronizarPedidosWeb();
         const items = (await listExpedientes()).map(conResumen);
@@ -243,14 +275,23 @@ export default async function handler(req, res) {
     }
 
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Método no permitido.' });
-    const body = await readJsonBody(req);
+    let body = await readJsonBody(req);
 
     if (op === 'save') {
-      if (body.id && !(await getExpediente(body.id))) return send(res, 404, { ok: false, error: 'No existe.' });
+      const prevExp = body.id ? await getExpediente(body.id) : null;
+      if (body.id && !prevExp) return send(res, 404, { ok: false, error: 'No existe.' });
+      if (!chat) {
+        const f = filtrarGuardado(rol, body, prevExp);
+        if (!f.ok) return send(res, 403, { ok: false, error: f.error });
+        body = f.body;
+      }
       const e = await saveExpediente(body, by);
       return send(res, 200, { ok: true, expediente: conResumen(e) });
     }
     if (op === 'etapa') {
+      if (!chat && !puedeEtapa(rol, body.key)) {
+        return send(res, 403, { ok: false, error: rol === 'compras' ? 'Esa etapa la maneja Comercial.' : 'Esa etapa la maneja Compras.' });
+      }
       const e = await updateEtapa(body.id, String(body.key || ''), { estado: body.estado, nota: body.nota, fechaCliente: body.fechaCliente }, by);
       return e ? send(res, 200, { ok: true, expediente: conResumen(e) }) : send(res, 404, { ok: false, error: 'No existe.' });
     }
@@ -293,9 +334,13 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, ...(await calcularMetas()) });
     }
     if (op === 'usuarios') {
-      // Solo el asistente (token de Claude) crea usuarios o cambia contraseñas
-      if (by !== 'claude') return send(res, 403, { ok: false, error: 'Solo el asistente puede administrar usuarios.' });
-      return send(res, 200, { ok: true, usuarios: await guardarUsuarios(body.usuarios || {}) });
+      // El administrador (o el asistente) crea usuarios, asigna su rol o cambia contraseñas
+      if (by !== 'claude' && rol !== 'admin') return send(res, 403, { ok: false, error: 'Solo el administrador puede administrar usuarios.' });
+      try {
+        return send(res, 200, { ok: true, usuarios: await guardarUsuarios(body.usuarios || {}) });
+      } catch (err) {
+        return send(res, err.status || 500, { ok: false, error: err.message });
+      }
     }
     if (op === 'bodegas') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
