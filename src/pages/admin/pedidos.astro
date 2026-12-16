@@ -194,7 +194,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       <div id="pane-usuarios" hidden>
         <header class="pc-head">
           <h2>Usuarios del panel</h2>
-          <p><b>Comercial</b> ve cotizaciones, ventas, clientes, pagos y facturación. <b>Compras</b> ve lo que hay que comprar a cada proveedor, la disponibilidad y los envíos. <b>Admin</b> ve todo. Cada persona entra con su usuario y su contraseña.</p>
+          <p><b>Comercial</b> ve cotizaciones, ventas, clientes, pagos y facturación. <b>Compras y logística</b> (usuario <code>logistica</code>) ve lo que hay que comprar a cada proveedor, la disponibilidad, los envíos y las guías. <b>Admin</b> ve todo. Cada persona entra con su usuario y su contraseña.</p>
         </header>
         <p id="us-status" class="dash-status" aria-live="polite"></p>
         <div id="us-body"></div>
@@ -1442,7 +1442,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           }
         }
 
-        var ROL_TXT = { admin: 'Admin', comercial: 'Comercial', compras: 'Compras' };
+        var ROL_TXT = { admin: 'Admin', comercial: 'Comercial', compras: 'Compras y logística' };
         function htmlUsuarios(lista) {
           var filas = lista.length
             ? lista
@@ -1463,9 +1463,9 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           return (
             '<div class="modal-block"><h3>Usuarios activos</h3><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Rol</th><th></th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div></div>' +
             '<form id="us-form" class="modal-block"><h3>Crear usuario</h3><div class="seg-form-grid">' +
-            '<label class="seg-field"><span>Usuario (para entrar)</span><input name="usuario" required placeholder="compras" autocapitalize="none" /></label>' +
-            '<label class="seg-field"><span>Nombre de la persona</span><input name="nombre" required placeholder="Área de compras" /></label>' +
-            '<label class="seg-field"><span>Rol</span><select name="rol"><option value="compras">Compras</option><option value="comercial">Comercial</option><option value="admin">Admin</option></select></label>' +
+            '<label class="seg-field"><span>Usuario (para entrar)</span><input name="usuario" required placeholder="logistica" autocapitalize="none" /></label>' +
+            '<label class="seg-field"><span>Nombre de la persona</span><input name="nombre" required placeholder="Compras y logística" /></label>' +
+            '<label class="seg-field"><span>Rol</span><select name="rol"><option value="compras">Compras y logística</option><option value="comercial">Comercial</option><option value="admin">Admin</option></select></label>' +
             '<label class="seg-field"><span>Contraseña (mín. 8 caracteres)</span><input name="clave" type="password" minlength="8" required autocomplete="new-password" /></label>' +
             '</div><div class="modal-actions"><button class="btn btn-primary" type="submit">Crear usuario</button></div></form>'
           );

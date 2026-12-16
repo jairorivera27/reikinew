@@ -65,7 +65,10 @@ export async function leerUsuarios() {
 
 /** usuarios: { comercial: { nombre: 'Comercial', clave: '…' }, logistica: null (borra) } */
 export async function guardarUsuarios(input = {}) {
-  const out = { ...(await leerUsuarios()) };
+  const antes = await leerUsuarios();
+  const out = { ...antes };
+  const hayAdmin = (lista) => Object.entries(lista).some(([k, v]) => rolDeUsuario(k, v) === 'admin');
+  const habiaAdmin = hayAdmin(antes);
   for (const [u0, d] of Object.entries(input || {})) {
     const u = norm(u0);
     if (!u) continue;
@@ -90,7 +93,7 @@ export async function guardarUsuarios(input = {}) {
     out[u] = reg;
   }
   // Nunca dejar el panel sin administrador
-  if (Object.keys(out).length && !Object.entries(out).some(([k, v]) => rolDeUsuario(k, v) === 'admin')) {
+  if (habiaAdmin && !hayAdmin(out)) {
     const e = new Error('Debe quedar al menos un usuario con rol Admin.');
     e.status = 400;
     throw e;
