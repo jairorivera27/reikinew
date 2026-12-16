@@ -4,7 +4,21 @@
  * Soporta teléfono (`to`) y BSUID (`recipient` / from_user_id) — necesario para iOS con username/privacidad.
  */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 const GRAPH = 'https://graph.facebook.com/v21.0';
+
+/**
+ * Simulación del bot: dentro de waCapture.run([], fn) nada sale a Meta, CallMeBot ni Sheets;
+ * cada envío se agrega al arreglo. Solo lo usa el simulador de pruebas.
+ */
+export const waCapture = new AsyncLocalStorage();
+function capturar(tipo, datos) {
+  const store = waCapture.getStore();
+  if (!store) return false;
+  store.push({ tipo, ...datos });
+  return true;
+}
 
 export function getWhatsAppConfig() {
   const personalPhone = String(
@@ -113,6 +127,7 @@ async function graphPost(phoneNumberId, token, payload) {
 
 /** Texto simple */
 export async function sendText({ to, body, cfg = getWhatsAppConfig() }) {
+  if (capturar('texto', { body })) return { simulado: true };
   return graphPost(cfg.phoneNumberId, cfg.token, {
     messaging_product: 'whatsapp',
     ...recipientFields(to),
@@ -123,6 +138,7 @@ export async function sendText({ to, body, cfg = getWhatsAppConfig() }) {
 
 /** Botones de respuesta (máx. 3) */
 export async function sendButtons({ to, body, buttons, cfg = getWhatsAppConfig() }) {
+  if (capturar('botones', { body, botones: buttons.map((b) => `${b.title} [${b.id}]`) })) return { simulado: true };
   return graphPost(cfg.phoneNumberId, cfg.token, {
     messaging_product: 'whatsapp',
     ...recipientFields(to),
@@ -142,6 +158,13 @@ export async function sendButtons({ to, body, buttons, cfg = getWhatsAppConfig()
 
 /** Lista interactiva */
 export async function sendList({ to, body, buttonText, sections, cfg = getWhatsAppConfig() }) {
+  if (
+    capturar('lista', {
+      body,
+      filas: (sections || []).flatMap((s) => (s.rows || []).map((r) => `${r.title} [${r.id}]`)),
+    })
+  )
+    return { simulado: true };
   return graphPost(cfg.phoneNumberId, cfg.token, {
     messaging_product: 'whatsapp',
     ...recipientFields(to),
@@ -162,6 +185,7 @@ export async function sendList({ to, body, buttonText, sections, cfg = getWhatsA
  * @param {{ to: string, body: string, displayText: string, url: string, cfg?: object }} opts
  */
 export async function sendCtaUrl({ to, body, displayText, url, cfg = getWhatsAppConfig() }) {
+  if (capturar('boton_link', { body, boton: displayText, url })) return { simulado: true };
   return graphPost(cfg.phoneNumberId, cfg.token, {
     messaging_product: 'whatsapp',
     ...recipientFields(to),
@@ -182,6 +206,7 @@ export async function sendCtaUrl({ to, body, displayText, url, cfg = getWhatsApp
 
 /** Imagen por URL pública https */
 export async function sendImage({ to, link, caption, cfg = getWhatsAppConfig() }) {
+  if (capturar('imagen', { link, caption })) return { simulado: true };
   return graphPost(cfg.phoneNumberId, cfg.token, {
     messaging_product: 'whatsapp',
     ...recipientFields(to),
@@ -201,6 +226,7 @@ export async function sendImage({ to, link, caption, cfg = getWhatsAppConfig() }
  * @returns {Promise<string>} media id
  */
 export async function uploadWhatsAppMedia(pdfBuffer, filename = 'cotizacion.pdf', cfg = getWhatsAppConfig()) {
+  if (capturar('subida_pdf', { filename })) return 'media-simulado';
   const FormData = globalThis.FormData;
   const Blob = globalThis.Blob;
   if (!FormData || !Blob) throw new Error('FormData/Blob no disponibles en este runtime');
@@ -231,6 +257,7 @@ export async function uploadWhatsAppMedia(pdfBuffer, filename = 'cotizacion.pdf'
  * @param {{ to: string, mediaId?: string, link?: string, filename?: string, caption?: string, cfg?: object }} opts
  */
 export async function sendDocument({ to, mediaId, link, filename, caption, cfg = getWhatsAppConfig() }) {
+  if (capturar('documento', { filename, caption })) return { simulado: true };
   const doc = {
     filename: String(filename || 'documento.pdf').slice(0, 240),
     ...(caption ? { caption: String(caption).slice(0, 1024) } : {}),
@@ -267,6 +294,7 @@ export async function sendDocument({ to, mediaId, link, filename, caption, cfg =
  * Variables al llamar notifyOwner(msg, cfg, { templateVars, documentLink, documentFilename })
  */
 export async function notifyOwner(message, cfg = getWhatsAppConfig(), opts = {}) {
+  if (capturar('aviso_dueno', { body: String(message || '') })) return { ok: true, method: 'simulado' };
   const plain = String(message || '')
     .replace(/\*/g, '')
     .replace(/_/g, '')
@@ -404,6 +432,7 @@ export async function notifyOwner(message, cfg = getWhatsAppConfig(), opts = {})
  * @param {Record<string, unknown>} payload
  */
 export async function postLeadWebhook(payload) {
+  if (capturar('lead_sheets', { payload })) return { ok: true, simulado: true };
   const url = String(process.env.LEADS_WEBHOOK_URL || '').trim();
   if (!url) return { ok: false, skipped: true };
   try {

@@ -87,7 +87,7 @@ export const SOLAR_TIPS = [
     title: 'Pagos y cuotas',
     body:
       'En la tienda online puedes pagar con *Wompi* (tarjeta, PSE, Nequi, Bancolombia) y en muchos casos *Addi* a cuotas.\n\n' +
-      'Si es un proyecto de instalación, el *ingeniero de diseño fotovoltaico* te explica alcance y formas de pago, sin costo. ¿Prefieres ver la tienda o que te coticiemos el sistema completo?',
+      'Si es un proyecto de instalación, el *ingeniero de diseño fotovoltaico* te explica alcance y formas de pago, sin costo. ¿Prefieres ver la tienda o que te coticemos el sistema completo?',
     cta: 'tienda',
   },
   {
@@ -95,7 +95,7 @@ export const SOLAR_TIPS = [
     keywords: ['cobertura', 'envio', 'envío', 'colombia', 'nacional', 'medellin', 'medellín'],
     title: 'Cobertura',
     body:
-      'Estamos en *Medellín* y atendemos *toda Colombia*: equipos con envío nacional, y proyectos de instalación según ciudad y logística.\n\n' +
+      'Estamos en *Guarne (Antioquia)*, cerca de Medellín, y atendemos *toda Colombia*: equipos con envío nacional, y proyectos de instalación según ciudad y logística.\n\n' +
       '¿Desde qué ciudad me escribes? Con eso te indico el siguiente paso más rápido.',
     cta: 'proyecto',
   },

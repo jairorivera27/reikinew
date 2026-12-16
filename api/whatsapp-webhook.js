@@ -18,6 +18,7 @@ import { getWhatsAppConfig, isWhatsAppConfigured, sendText } from './_lib/whatsa
 import { extractInboundMessages, handleIncomingMessage } from './_lib/whatsapp-bot.js';
 import { claimMessageId, withUserLock } from './_lib/whatsapp-idem.js';
 import { isRedisConfigured } from './_lib/whatsapp-redis.js';
+import { isSimuladorRequest, handleSimulador } from './_lib/whatsapp-simulador.js';
 
 function readRawBody(req) {
   return new Promise((resolve, reject) => {
@@ -103,6 +104,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     const q = parseQuery(req);
+    if (isSimuladorRequest(q)) return handleSimulador(q, res);
     const mode = q.get('hub.mode');
     const token = q.get('hub.verify_token');
     const challenge = q.get('hub.challenge');

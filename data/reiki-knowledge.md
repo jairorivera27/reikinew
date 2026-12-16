@@ -25,14 +25,17 @@
 ## Formas de pago (tienda / cotizaciones)
 - Wompi: tarjeta, PSE, Nequi, Bancolombia, etc.
 - Addi: compra a cuotas (sujeto a aprobación de Addi).
+- SUMAS: crédito para pagar a cuotas (sujeto a aprobación de SUMAS), desde el link de pago.
 - Transferencia Bancolombia: cuenta de ahorros N.º 36600008477.
 - Bre-B: llave 0089262235 (QR estático de la empresa).
 - Los comprobantes de pago se envían al WhatsApp de atención +57 324 573 7413, no al bot.
 
 ## Envíos y recogida
-- Envío nacional: se cotiza según destino y peso/volumen. [VERIFICAR] tiempos exactos por transportadora.
+- Envío nacional: no está incluido en el precio (salvo que el producto lo indique); se cotiza según destino y peso/volumen. Los tiempos dependen de la transportadora y del destino: los confirma el equipo al despachar.
 - Recogida en sede Guarne (Parque Comercial Tierra Santa, Local #4, Vereda Bellavista) según disponibilidad.
 - No inventes plazos de entrega concretos si no están en el catálogo o en esta base.
+- Productos en pre-orden: se piden al proveedor; el plazo lo confirma el asesor.
+- Al recibir: revisar las cajas frente al transportador y anotar en la guía cualquier golpe o faltante antes de firmar.
 
 ## Garantías (equipos de tienda)
 - Garantía de fabricante (tiempos varían: paneles suelen tener plazos largos; inversores/baterías según marca).

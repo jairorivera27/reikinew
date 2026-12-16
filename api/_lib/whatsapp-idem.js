@@ -4,7 +4,7 @@
 import { getRedis, waKey } from './whatsapp-redis.js';
 
 const MSG_TTL_SEC = 48 * 60 * 60;
-const LOCK_TTL_SEC = 20;
+const LOCK_TTL_SEC = 55;
 
 /**
  * Marca message.id como procesado (SET NX).
@@ -54,7 +54,7 @@ export async function withUserLock(from, fn) {
     return fn();
   }
   const key = waKey('lock', id);
-  const deadline = Date.now() + 12_000;
+  const deadline = Date.now() + 30_000;
   let acquired = false;
   while (Date.now() < deadline) {
     try {

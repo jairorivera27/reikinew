@@ -86,6 +86,19 @@ async function saveCart(from, cart) {
   return payload;
 }
 
+/** Vacía la cotización (carrito) del cliente. */
+export async function clearCart(from) {
+  return saveCart(from, { items: [] });
+}
+
+/** Firma del contenido del carrito: sirve para saber si la última cotización sigue vigente. */
+function cartKey(cart) {
+  return (cart?.items || [])
+    .map((it) => `${it.sku || it.slug}x${it.cantidad}@${it.precioNum}`)
+    .sort()
+    .join('|');
+}
+
 export function summarizeCart(cart) {
   const items = (cart?.items || []).map((it) => {
     const precioFinal = isPrecioFinal(it);
@@ -216,7 +229,8 @@ export async function stubGeneratePdf(from, cfg = getWhatsAppConfig()) {
   await finalizePdfStub(from, cfg);
 }
 
-export async function finalizePdfStub(from, cfg = getWhatsAppConfig()) {
+/** @param {{ silencioso?: boolean }} [opts] silencioso: sin textos propios (los escribe la IA). */
+export async function finalizePdfStub(from, cfg = getWhatsAppConfig(), opts = {}) {
   const cart = await getCart(from);
   const sum = summarizeCart(cart);
   if (sum.vacio) {
@@ -234,11 +248,13 @@ export async function finalizePdfStub(from, cfg = getWhatsAppConfig()) {
       ? 'Número oculto (WhatsApp)'
       : formatPhoneCO(from) || String(from);
 
-  await sendText({
-    to: from,
-    body: `Perfecto, *${nombre.split(/\s+/)[0] || 'cliente'}*. Estoy generando tu cotización en PDF…`,
-    cfg,
-  });
+  if (!opts.silencioso) {
+    await sendText({
+      to: from,
+      body: `Perfecto, *${nombre.split(/\s+/)[0] || 'cliente'}*. Estoy generando tu cotización en PDF…`,
+      cfg,
+    });
+  }
 
   let doc;
   try {
@@ -266,13 +282,19 @@ export async function finalizePdfStub(from, cfg = getWhatsAppConfig()) {
       cfg,
     });
 
-    await sendText({
-      to: from,
-      body:
-        `Listo ✅ Aquí tienes tu cotización *${doc.numero}* (válida ${doc.validez}).\n\n` +
-        `Si quieres, ¿te gustaría avanzar con la compra? Puedo enviarte las formas de pago o el link para pagar en línea. Sin compromiso.`,
-      cfg,
-    });
+    if (!opts.silencioso) {
+      await sendButtons({
+        to: from,
+        body:
+          `Listo ✅ Aquí tienes tu cotización *${doc.numero}* (válida ${doc.validez}). El envío no está incluido: se cotiza según tu ciudad.\n\n` +
+          '¿Quieres avanzar con la compra?',
+        buttons: [
+          { id: 'quiere_comprar', title: 'Sí, quiero comprar' },
+          { id: 'menu_asesor', title: 'Hablar ingeniero' },
+        ],
+        cfg,
+      });
+    }
 
     await notifyOwner(
       `📄 Cotización PDF generada\n` +
@@ -303,7 +325,9 @@ export async function finalizePdfStub(from, cfg = getWhatsAppConfig()) {
     s.step = 'idle';
     s.data.lastCotizacionId = doc.id;
     s.data.lastCotizacionNumero = doc.numero;
+    s.data.lastCotizacionCartKey = cartKey(cart);
     await saveSession(from, s);
+    return { ok: true, numero: doc.numero, total: doc.totalFmt };
   } catch (err) {
     console.error('[whatsapp-cart] PDF falló', err?.message || err);
     await sendText({
@@ -317,6 +341,7 @@ export async function finalizePdfStub(from, cfg = getWhatsAppConfig()) {
       `⚠️ Falló PDF cotización\n${formatClientContact(from, { telefono })}\nNombre: ${nombre}\nCiudad: ${ciudad}\nTotal: ${sum.total}\nError: ${String(err?.message || err).slice(0, 200)}`,
       cfg
     );
+    return { ok: false };
   }
 }
 
@@ -565,7 +590,7 @@ export async function sendPaymentOptions(from, cfg = getWhatsAppConfig()) {
     to: from,
     body:
       '*Formas de pago*\n' +
-      '• *Wompi / Addi:* compra en línea desde el link de la cotización o la tienda.\n' +
+      '• *En línea:* Wompi (tarjeta, PSE, Nequi), Addi o SUMAS (a cuotas), desde el link de la cotización o la tienda.\n' +
       '• *Transferencia Bancolombia:* ahorro N.º *36600008477*.\n' +
       '• *Bre-B:* llave *0089262235* (QR abajo).\n\n' +
       `Cuando pagues, envía el comprobante al *${ATTENTION_PHONE_DISPLAY}* (no a este chat).`,
@@ -731,7 +756,8 @@ export async function handleCartMessage(from, text, id, cfg) {
 /**
  * Cierre de compra (punto 19): quiere_comprar + link + Bre-B + aviso dueño + modo humano.
  */
-export async function startPurchaseClose(from, cfg = getWhatsAppConfig()) {
+/** @param {{ pausar?: boolean }} [opts] pausar=false: el asistente sigue respondiendo después. */
+export async function startPurchaseClose(from, cfg = getWhatsAppConfig(), opts = {}) {
   const cart = await getCart(from);
   const sum = summarizeCart(cart);
   const s = await getSession(from);
@@ -740,7 +766,9 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig()) {
 
   let doc = null;
   const lastId = s.data?.lastCotizacionId;
-  if (lastId) {
+  // La última cotización solo sirve si el carrito no cambió desde entonces.
+  const vigente = sum.vacio || !s.data?.lastCotizacionCartKey || s.data.lastCotizacionCartKey === cartKey(cart);
+  if (lastId && vigente) {
     doc = await getCotizacion(lastId);
   }
 
@@ -768,6 +796,7 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig()) {
     });
     s.data.lastCotizacionId = doc.id;
     s.data.lastCotizacionNumero = doc.numero;
+    s.data.lastCotizacionCartKey = cartKey(cart);
     await saveSession(from, s);
   }
 
@@ -794,9 +823,10 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig()) {
     to: from,
     body:
       `¡Genial! Avancemos con la compra de *${numero}* (total ${doc.totalFmt}).\n\n` +
-      `*1) Pago en línea (Wompi / Addi):*\n${buyUrl}\n\n` +
+      `*1) Pago en línea* (Wompi: tarjeta, PSE, Nequi · Addi o SUMAS: a cuotas):\n${buyUrl}\n\n` +
       `*2) Transferencia Bancolombia:* ahorros *36600008477*\n` +
       `*3) Bre-B:* llave *0089262235* (QR abajo)\n\n` +
+      `El envío no está incluido: se cotiza según tu ciudad (o recoges en Guarne).\n` +
       `Cuando pagues, envía el comprobante con el n.º *${numero}* al WhatsApp *${ATTENTION_PHONE_DISPLAY}* 👇`,
     cfg,
   });
@@ -880,11 +910,17 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig()) {
     items: doc.items,
   });
 
-  const { setAiPause } = await import('./whatsapp-ai.js');
-  await setAiPause(from, HUMAN_MS);
-  s.step = 'human';
-  s.humanUntil = Date.now() + HUMAN_MS;
-  await saveSession(from, s);
+  s.data.derivadoAt = Date.now();
+  if (opts.pausar === false) {
+    s.step = 'idle';
+    await saveSession(from, s);
+  } else {
+    const { setAiPause } = await import('./whatsapp-ai.js');
+    await setAiPause(from, HUMAN_MS);
+    s.step = 'human';
+    s.humanUntil = Date.now() + HUMAN_MS;
+    await saveSession(from, s);
+  }
 
   return { ok: true, doc };
 }

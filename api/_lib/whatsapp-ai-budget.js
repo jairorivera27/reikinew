@@ -4,13 +4,22 @@
  */
 import { getRedis, waKey } from './whatsapp-redis.js';
 
-const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT_PER_USER) > 0 ? Number(process.env.AI_DAILY_LIMIT_PER_USER) : 15;
+const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT_PER_USER) > 0 ? Number(process.env.AI_DAILY_LIMIT_PER_USER) : 60;
 const MONTHLY_BUDGET = Number(process.env.AI_MONTHLY_BUDGET_USD) > 0 ? Number(process.env.AI_MONTHLY_BUDGET_USD) : 5;
 
-const PRICE_INPUT = 1 / 1_000_000;
-const PRICE_CACHE_READ = 0.1 / 1_000_000;
-const PRICE_OUTPUT = 5 / 1_000_000;
-const PRICE_CACHE_WRITE = 1.25 / 1_000_000; // creation; no en el brief, se registra igual
+// USD por millón de tokens (entrada, salida). Lectura de caché = 0,1× entrada; escritura = 1,25× entrada.
+const PRECIOS_MODELO = {
+  'claude-haiku-5-5': [0.1, 0.5],
+  'claude-haiku-4-5': [1, 5],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-opus-5-5': [4, 20],
+};
+const MODELO = String(process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5').trim();
+const [IN_M, OUT_M] = PRECIOS_MODELO[MODELO] || PRECIOS_MODELO[MODELO.replace(/-\d{8}$/, '')] || [4, 20];
+const PRICE_INPUT = IN_M / 1_000_000;
+const PRICE_CACHE_READ = (IN_M * 0.1) / 1_000_000;
+const PRICE_OUTPUT = OUT_M / 1_000_000;
+const PRICE_CACHE_WRITE = (IN_M * 1.25) / 1_000_000;
 
 function bogotaYmd(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {

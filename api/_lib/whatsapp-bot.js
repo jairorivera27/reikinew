@@ -30,6 +30,9 @@ import {
   isAiPaused,
   setAiPause,
   shouldSkipResumenAsk,
+  loadAiHistory,
+  noteBotMessage,
+  appendAiHistory,
 } from './whatsapp-ai.js';
 import {
   MEDIA_RECEIVED_MSG,
@@ -225,6 +228,118 @@ function isGreeting(n) {
   return /^(hola|buenas|buen[oa]s?\s*(dias|días|tardes|noches)?|hey|hi|holi|saludos|menu|inicio|bot|hello)\b/.test(
     t
   );
+}
+
+/** Solo saludo (sin pedido): "hola", "buenas tardes", "hola buenos días". */
+function isGreetingOnly(n) {
+  const t = String(n || '')
+    .replace(/[\u200B-\u200D\uFEFF\u2060]/g, '')
+    .replace(/[!¡?¿.,;:☀️😊🙂👋🏻🏼🏽🏾🏿\s]+/gu, ' ')
+    .trim();
+  if (!t) return true;
+  return /^((hola|holi|hey|hi|hello|saludos|buenas|buen[oa]s?|dias|días|tardes|noches|que tal|qué tal|como esta|cómo está|como estas|cómo estás|señores|senores|muy|amigo|amiga)\s*)+$/.test(
+    t
+  );
+}
+
+/** Texto que razonablemente es un lugar (para no atascar al cliente con una lista cerrada de ciudades). */
+function looksLikePlace(text) {
+  const t = String(text || '').trim();
+  if (t.length < 3 || t.length > 60) return false;
+  if (/\d/.test(t)) return false;
+  return t.split(/\s+/).length <= 6;
+}
+
+/** Botones del menú → frase natural para el asesor IA. */
+const AI_MENU_IDS = new Set([
+  'menu_cotizar',
+  'menu_instalar',
+  'menu_proyecto',
+  'menu_asesor',
+  'menu_tienda',
+  'menu_aprender',
+  'menu_mas',
+  'obj_ahorro',
+  'obj_respaldo',
+  'obj_finca',
+  'cart_other',
+]);
+
+/**
+ * Modo asesor IA: la conversación la lleva Claude; las reglas solo atienden botones del carrito.
+ * @returns {Promise<boolean>} true si atendió el mensaje
+ */
+async function handleWithAi(from, msg, ctx, cfg) {
+  const { text, id, n, s, wantsRestart, rawType } = ctx;
+
+  // Capturas a medias del flujo por reglas: se cierran (la IA pregunta lo que falte).
+  if (DISC_STEPS.has(s.step) || s.step === 'human') {
+    s.step = 'idle';
+    delete s.humanUntil;
+    await saveSession(from, s);
+  }
+
+  if (wantsRestart) {
+    await resetSession(from);
+    await clearAiPause(from);
+    await sendMainMenu(from, cfg);
+    await appendAiHistory(from, [
+      { role: 'user', content: text || 'menú' },
+      { role: 'assistant', content: CONSULTANT_INTRO + '\n(Se mostraron los botones: Cotizar un equipo · Instalar solar · Hablar c/ ingeniero)' },
+    ]);
+    return true;
+  }
+
+  // Botones del carrito y capturas del PDF por botón: reglas.
+  if (
+    ['cart_nombre', 'cart_ciudad', 'cart_celular', 'cart_qty_other'].includes(s.step) ||
+    (id &&
+      (id.startsWith('cart_add') ||
+        id.startsWith('cart_pdf') ||
+        id.startsWith('cart_view') ||
+        id === 'cart_pay' ||
+        id === 'cart_buy' ||
+        id.startsWith('qty:') ||
+        id.startsWith('qty_other:') ||
+        id.startsWith('prod:') ||
+        id === 'quiere_comprar' ||
+        id === 'comp_si' ||
+        id === 'comp_no'))
+  ) {
+    if (await handleCartMessage(from, text, id, cfg)) return true;
+  }
+
+  let userText = text;
+  if (id) {
+    if (!AI_MENU_IDS.has(id)) return false; // otros botones (tipo de inversor, tips…): reglas
+    userText = intentFromId(id) || (id === 'cart_other' ? 'Quiero ver otra opción' : text);
+  }
+
+  if (rawType === 'image' || rawType === 'document') {
+    userText = `[El cliente envió ${rawType === 'image' ? 'una imagen' : 'un documento'}${text ? ' con este texto' : ' sin texto'}] ${text}`.trim();
+  }
+  if (!userText) return false;
+
+  // Primer contacto que solo saluda: bienvenida corta con botones (una sola vez).
+  const history = await loadAiHistory(from);
+  if (!id && isGreetingOnly(n) && history.length === 0) {
+    await sendMainMenu(from, cfg);
+    await appendAiHistory(from, [
+      { role: 'user', content: text },
+      { role: 'assistant', content: CONSULTANT_INTRO + '\n(Se mostraron los botones: Cotizar un equipo · Instalar solar · Hablar c/ ingeniero)' },
+    ]);
+    return true;
+  }
+
+  try {
+    const result = await handleAiMessage(from, userText);
+    if (result.skipped) return false; // sin cupo o sin clave: reglas
+    if (result.text) await sendText({ to: from, body: result.text, cfg });
+    return true;
+  } catch (err) {
+    console.error('[whatsapp-bot] IA falló, sigo con reglas:', err?.message || err);
+    return false;
+  }
 }
 
 function formatLeadSummary(from, data = {}, titulo = 'LEAD COMERCIAL') {
@@ -614,7 +729,7 @@ async function handleInstallStep(from, text, id, cfg) {
   }
 
   if (step === 'inst_ciudad') {
-    if (!text || !isLikelyCity(text)) {
+    if (!text || (!isLikelyCity(text) && !looksLikePlace(text))) {
       await sendText({
         to: from,
         body: 'Por favor indícame solo la ciudad o municipio (ej. *Bogotá*).',
@@ -645,7 +760,7 @@ async function handleInstallStep(from, text, id, cfg) {
 
   if (step === 'inst_nombre') {
     const nombre = extractPersonName(text);
-    if (!nombre || !isLikelyPersonName(nombre)) {
+    if (!nombre || nombre.length < 2 || /\d/.test(nombre)) {
       await sendText({
         to: from,
         body: 'Por favor responde solo tu nombre (ej. *Alex*).',
@@ -853,7 +968,7 @@ async function handleDiscoveryStep(from, text, id, cfg) {
   if (s.step === 'asesor_nombre') {
     const raw = String(text || '').trim();
     const nRes = normalizeText(raw);
-    if (isGreeting(nRes) || nRes === 'menu') {
+    if (isGreetingOnly(nRes)) {
       await askAsesorNombre(from, cfg);
       return true;
     }
@@ -880,20 +995,8 @@ async function handleDiscoveryStep(from, text, id, cfg) {
   if (s.step === 'asesor_ciudad') {
     const raw = String(text || '').trim();
     const nRes = normalizeText(raw);
-    if (isGreeting(nRes) || nRes === 'menu') {
+    if (isGreetingOnly(nRes)) {
       await askAsesorCiudad(from, cfg);
-      return true;
-    }
-    if (isLikelyPersonName(raw) && !isLikelyCity(raw) && raw.split(/\s+/).length <= 2) {
-      s.data.nombre = extractPersonName(raw);
-      await saveSession(from, s);
-      await sendText({
-        to: from,
-        body:
-          `Perfecto, tu nombre es *${firstName(s.data.nombre)}*.\n\n` +
-          'Ahora dime la *ciudad* del proyecto (solo la ciudad).',
-        cfg,
-      });
       return true;
     }
     if (raw.length < 3) {
@@ -1090,8 +1193,10 @@ export async function handleIncomingMessage(msg) {
   const s = await getSession(from);
   const wantsRestart =
     id === 'menu_root' || n === 'menu' || n === 'bot' || n === 'inicio' || /^(menu|inicio|bot)\b/.test(n);
+  // Asesor IA disponible (clave + cupo): lleva la conversación.
+  const aiOn = isAiConfigured() && (await canUseAi(from)).ok;
   const humanPaused =
-    (s.step === 'human' && s.humanUntil && Date.now() < s.humanUntil) || (await isAiPaused(from));
+    !aiOn && ((s.step === 'human' && s.humanUntil && Date.now() < s.humanUntil) || (await isAiPaused(from)));
 
   // Contador de mensajes de la conversación (para no pedir resumen si ya hay chat)
   if (!isMedia && !isGreeting(n) && id !== 'menu_root' && !wantsRestart) {
@@ -1100,7 +1205,7 @@ export async function handleIncomingMessage(msg) {
   }
 
   // Si estamos capturando datos del ingeniero, NO reiniciar ni saludar
-  if (ASESOR_CAPTURE_STEPS.has(s.step) && !isMedia) {
+  if (ASESOR_CAPTURE_STEPS.has(s.step) && !isMedia && !wantsRestart && !aiOn) {
     if (await handleDiscoveryStep(from, text, id, cfg)) return;
   }
 
@@ -1121,6 +1226,24 @@ export async function handleIncomingMessage(msg) {
     s.step = 'idle';
     delete s.humanUntil;
     await saveSession(from, s);
+  }
+
+  if (aiOn) {
+    if (isMedia && rawType === 'audio') {
+      await sendText({
+        to: from,
+        body: 'Por ahora no puedo escuchar notas de voz 🙏 ¿Me lo escribes en un mensaje? Así te respondo de una.',
+        cfg,
+      });
+      await noteBotMessage(from, '(El cliente envió una nota de voz; se le pidió escribir.)');
+      return;
+    }
+    const cap = String(msg.caption || text || '').toLowerCase();
+    const esComprobante = isMedia && /comprobante|pago|transfer|bre-?b|wompi|addi|sumas|nequi|recibo|consign/.test(cap);
+    const mediaParaIa = (rawType === 'image' || rawType === 'document') && !esComprobante;
+    if (!isMedia || mediaParaIa) {
+      if (await handleWithAi(from, msg, { text, id, n, s, wantsRestart, rawType }, cfg)) return;
+    }
   }
 
   // Media (foto/audio/doc…): sin IA
@@ -1153,7 +1276,7 @@ export async function handleIncomingMessage(msg) {
     return;
   }
 
-  if (id === 'menu_root' || isGreeting(n) || wantsRestart) {
+  if (id === 'menu_root' || isGreetingOnly(n) || wantsRestart) {
     await resetSession(from);
     await clearAiPause(from);
     await sendMainMenu(from, cfg);

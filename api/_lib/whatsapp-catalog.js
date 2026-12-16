@@ -417,6 +417,40 @@ export function searchProducts(query, opts = {}) {
   return scored.slice(0, limit).map(({ p }) => mapProduct(p));
 }
 
+/**
+ * Búsqueda amplia (para la IA): no exige categoría ni tipo de inversor.
+ * Prioriza coincidencias de marca/modelo/potencia y equipos disponibles.
+ */
+export function searchProductsLoose(query, opts = {}) {
+  const tokens = tokenizeQuery(query);
+  if (!tokens.length) return [];
+  const category = norm(opts.category || detectCategoryFromQuery(query) || '');
+  const powerWanted = extractPowerQuery(query);
+  const limit = Math.min(opts.limit || 6, 10);
+  const scored = [];
+  for (const p of loadIndex()) {
+    const pCat = norm(p.category || '');
+    if (category && pCat !== category && !pCat.includes(category)) continue;
+    const pPower = productPowerInfo(p);
+    if (powerWanted && pPower && !powerCompatible(powerWanted, pPower)) continue;
+    const hay = norm(
+      `${p.title} ${p.brand} ${p.model} ${p.category} ${p.sku} ${p.power} ${(p.specifications || []).join(' ')}`
+    );
+    let score = 0;
+    for (const t of tokens) {
+      if (hay.includes(t)) score += t.length > 3 ? 3 : 1;
+      if (norm(p.sku) === t || norm(p.model) === t) score += 10;
+      if (norm(p.brand) === t) score += 4;
+    }
+    if (powerWanted && pPower && powerCompatible(powerWanted, pPower)) score += 5;
+    if (score < 3) continue;
+    if ((p.stock || 'disponible') === 'disponible') score += 1;
+    scored.push({ score, p });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map(({ p }) => mapProduct(p));
+}
+
 export function getProductById(id) {
   const key = norm(id);
   if (!key) return null;
