@@ -12,7 +12,7 @@ specifications:
 brand: "Suntree"
 sku: "5504181"
 power: "50A AC"
-stock: "disponible"
+stock: "pre-orden"
 order: 6562
 updatedAt: "2026-09-10"
 seoKeywords:

@@ -12,7 +12,7 @@ specifications:
 brand: "Uni-t"
 model: "UT673PV"
 sku: "ING-ACC58"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: true

@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-14 20:59",
+ "ultima_revision": "2026-12-15 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -614,7 +614,7 @@
    "consulta": "ok"
   },
   "breaker-suntree-50a-ac-5504181": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -644,12 +644,12 @@
    "consulta": "ok"
   },
   "cable-de-conexion-hoymiles-hms-2-3-m": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
   "cable-de-conexion-troncal-hoymiles-hmt": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -674,22 +674,22 @@
    "consulta": "no-encontrado"
   },
   "conector-de-extension-hoymiles-hmt": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
   "conector-de-terminal-de-cable-hoymiles-hmt": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
   "conector-hoymiles-hms": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
   "conector-troncal-hoymiles-hmt": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1284,7 +1284,7 @@
    "consulta": "ok"
   },
   "medidor-trifasico-hoymiles-dtsu666-con-ct-3100a": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1429,7 +1429,7 @@
    "consulta": "ok"
   },
   "smart-dongle-huawei-sdonglea-05-wlan-fe-para-monitoreo": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1684,7 +1684,7 @@
    "consulta": "ok"
   },
   "uni-t-tester-solar-mppt-5-800w-0-35ah-display-lcd-ut673pv": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
