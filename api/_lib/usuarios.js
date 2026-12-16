@@ -30,7 +30,7 @@ export function rolDeUsuario(u, reg) {
   if (reg && ROLES.includes(reg.rol)) return reg.rol;
   const n = norm(u);
   if (n === 'admin' || n === 'administrador') return 'admin';
-  if (n === 'compras' || n.startsWith('logistica')) return 'compras';
+  if (n === 'logistica') return 'compras';
   if (n === 'comercial' || n.startsWith('ventas')) return 'comercial';
   // Usuarios creados antes de existir los roles: siguen viendo todo hasta que el admin les asigne uno.
   return 'admin';
