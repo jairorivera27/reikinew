@@ -360,14 +360,38 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
               return sp.textContent === 'Verificado';
             });
             if (resumenPagos && resumenPagos.closest('.seg-metric')) resumenPagos.closest('.seg-metric').parentNode.classList.add('rol-oculto');
-            ['c_documento', 'c_correo', 'f_numero', 'total', 'costosAdicionales'].forEach(function (n) {
+            ['f_numero', 'total', 'costosAdicionales'].forEach(function (n) {
               var inp = b.querySelector('[name="' + n + '"]');
               if (inp && inp.closest('label')) inp.closest('label').classList.add('rol-oculto');
             });
-            ['c_nombre', 'c_celular', 'c_ciudad', 'c_direccion'].forEach(function (n) {
+            ['c_nombre', 'c_documento', 'c_correo', 'c_celular', 'c_ciudad', 'c_direccion'].forEach(function (n) {
               var inp = b.querySelector('[name="' + n + '"]');
               if (inp) inp.readOnly = true;
             });
+            // Contacto del cliente siempre a la vista, en todas las etapas de Compras y logística
+            var cli = (st.items.find(function (x) {
+              return x.id === st.openId;
+            }) || {}).cliente || {};
+            var cel = String(cli.celular || '').replace(/\D/g, '');
+            if (cel.length === 10) cel = '57' + cel;
+            var datos = [
+              cli.nombre ? '<b>' + esc(cli.nombre) + '</b>' : '',
+              cli.documento ? 'Doc. ' + esc(cli.documento) : '',
+              [cli.direccion, cli.ciudad].filter(Boolean).map(esc).join(', '),
+            ].filter(Boolean);
+            var botones = [];
+            if (cel) {
+              botones.push('<a class="btn seg-mini pc-wa" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + cel + '?text=' + encodeURIComponent('Hola' + (cli.nombre ? ' ' + String(cli.nombre).split(/\s+/)[0] : '') + ', le escribimos de Reiki Energía Solar sobre el despacho de su pedido.')) + '"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>');
+              botones.push('<a class="btn btn-ghost seg-mini" href="tel:+' + esc(cel) + '"><i class="fas fa-phone" aria-hidden="true"></i> ' + esc(cli.celular) + '</a>');
+            }
+            if (cli.correo) botones.push('<a class="btn btn-ghost seg-mini" href="mailto:' + esc(cli.correo) + '"><i class="fas fa-envelope" aria-hidden="true"></i> ' + esc(cli.correo) + '</a>');
+            var caja = document.createElement('section');
+            caja.className = 'modal-block seg-contacto';
+            caja.setAttribute('data-pasos', ETAPAS_COMPRAS.join(' '));
+            caja.innerHTML = '<h3>Contacto del cliente</h3><p>' + (datos.join(' · ') || 'Sin datos del cliente.') + '</p>' + (botones.length ? '<p class="pc-contacto">' + botones.join(' ') + '</p>' : '<p class="pc-muted">No hay celular ni correo registrados.</p>');
+            var titulo = b.querySelector('.modal-when') || b.querySelector('#seg-modal-title') || b.firstChild;
+            if (titulo && titulo.nextSibling) b.insertBefore(caja, titulo.nextSibling);
+            else b.appendChild(caja);
             ocultar('[data-estado]');
           }
         }
@@ -1575,7 +1599,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       })();
     </script>
 
-    <script is:inline src="/admin/panel-inicio.js?v=20261126a"></script>
+    <script is:inline src="/admin/panel-inicio.js?v=20261216a"></script>
     <script is:inline src="/admin/panel-envios.js?v=20261126a"></script>
     <script is:inline src="/admin/panel-carrusel.js?v=20261118a"></script>
     <script is:inline src="/admin/panel-cotizaciones.js?v=20261126a"></script>
@@ -4315,6 +4339,12 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         line-height: 1.4;
       }
       /* ===== Por comprar ===== */
+      .pc-contacto {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0 0;
+      }
       .rol-oculto,
       .car-oculto.rol-oculto {
         display: none !important;

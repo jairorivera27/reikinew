@@ -574,6 +574,21 @@
     }
   }
 
+  /** Botones para escribir o llamar al cliente (Compras y logística coordina la entrega). */
+  function contactoCliente(v, esc) {
+    var cel = String(v.celular || '').replace(/\D/g, '');
+    if (cel.length === 10) cel = '57' + cel;
+    var nombre = String(v.cliente || '').trim().split(/\s+/)[0] || '';
+    var txt = 'Hola' + (nombre ? ' ' + nombre : '') + ', le escribimos de Reiki Energía Solar sobre su pedido ' + (v.cotizacion || v.titulo || '') + '.';
+    var b = [];
+    if (cel) {
+      b.push('<a class="btn seg-mini pc-wa" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + cel + '?text=' + encodeURIComponent(txt)) + '"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>');
+      b.push('<a class="btn btn-ghost seg-mini" href="tel:+' + esc(cel) + '"><i class="fas fa-phone" aria-hidden="true"></i> ' + esc(v.celular) + '</a>');
+    }
+    if (v.correo) b.push('<a class="btn btn-ghost seg-mini" href="mailto:' + esc(v.correo) + '"><i class="fas fa-envelope" aria-hidden="true"></i> ' + esc(v.correo) + '</a>');
+    return b.length ? '<p class="pc-contacto">' + b.join(' ') + '</p>' : '<p class="pc-muted">Sin datos de contacto del cliente.</p>';
+  }
+
   function pintarCompras() {
     var esc = S().esc;
     var d = pc.datos;
@@ -785,8 +800,10 @@
           '">' +
           esc(v.titulo) +
           '</button></h3><p class="pc-muted">' +
-          esc([v.cliente !== v.titulo ? v.cliente : '', v.ciudad].filter(Boolean).join(' · ')) +
-          '</p></div><div class="pc-venta-st">' +
+          esc([v.cliente !== v.titulo ? v.cliente : '', v.ciudad, v.direccion].filter(Boolean).join(' · ')) +
+          '</p>' +
+          contactoCliente(v, esc) +
+          '</div><div class="pc-venta-st">' +
           chip(pg[0], pg[1]) +
           (v.diasDesdePago != null && pend.length
             ? '<small class="' +
