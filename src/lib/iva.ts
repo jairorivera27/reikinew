@@ -45,6 +45,8 @@ export function isPrecioFinal(
     if (!pf) continue;
     if (cat === pf || cat.includes(pf) || (cat && pf.includes(cat))) return true;
   }
+  // Accesorios, protecciones, cables, baterías y monitoreo llevan IVA aunque el nombre diga "inversor" o "panel".
+  if (/accesorio|protecci|cable|bater|monitoreo|medidor|conector/.test(cat)) return false;
   if (/\bmicroinversor|microinverter|micro-inversor\b/.test(name)) return true;
   if (/\binversor(es)?\b/.test(name)) return true;
   if (/\bpanel(es)?\b/.test(name) && !/\b(protector|proteccion|estructura|cable|conector|cargador)\b/.test(name)) {

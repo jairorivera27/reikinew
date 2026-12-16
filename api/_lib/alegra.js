@@ -68,6 +68,8 @@ export function ivaDeItem(it, modo = 'tienda') {
   if (it.iva === 0 || it.iva === 19) return it.iva;
   if (modo === 'todo') return 19;
   const n = `${it.nombre || ''} ${it.categoria || ''}`;
+  const cat = String(it.categoria || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  if (/accesorio|protecci|cable|bater|monitoreo|medidor|conector/.test(cat)) return 19;
   if (EXCLUIDOS.test(n) && !/estructura|riel|cable|breaker|dps|supresor/i.test(n)) return 0;
   if (GRAVADOS.test(n)) return 19;
   return 19;
