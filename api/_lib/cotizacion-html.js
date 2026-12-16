@@ -1,6 +1,6 @@
 /**
  * Plantilla HTML de cotización (port de docs/plantilla-cotizacion/plantilla-cotizacion.html).
- * Assets estáticos: /cotizacion/* (logo, fuentes, Wompi/Addi, qr-breb.png).
+ * Assets estáticos: /cotizacion/* (logo, fuentes, Wompi/Addi/SUMAS, qr-breb.png).
  * Fotos de producto: URL absoluta https del catálogo.
  */
 import { calcTotalesIva, formatCopPdf, isPrecioFinal, IVA_NOTA } from './iva.js';
@@ -76,6 +76,7 @@ export function renderCotizacionHtml(datos) {
   const logo = assetUrl(assetBase, 'logo-reiki-blanco.png');
   const wompi = assetUrl(assetBase, 'wompi.png');
   const addi = assetUrl(assetBase, 'addi.png');
+  const sumas = assetUrl(assetBase, 'sumas.png');
   const qrBreb = assetUrl(assetBase, 'qr-breb.png');
   const fontReg = assetUrl(assetBase, 'Montserrat-Regular.ttf');
   const fontBold = assetUrl(assetBase, 'Montserrat-Bold.ttf');
@@ -366,6 +367,7 @@ export function renderCotizacionHtml(datos) {
       <h3>Formas de pago</h3>
       <div class="pago"><img src="${esc(wompi)}" alt="Wompi"><div class="t"><b>Wompi (en línea):</b> tarjeta débito/crédito, PSE, Nequi y botón Bancolombia.</div></div>
       <div class="pago"><img src="${esc(addi)}" alt="Addi"><div class="t"><b>Addi:</b> compra ahora y paga a cuotas.</div></div>
+      <div class="pago"><img src="${esc(sumas)}" alt="SUMAS"><div class="t"><b>SUMAS:</b> financia tu compra y págala a cuotas (sujeto a aprobación).</div></div>
       <div class="pago"><div class="ph">BANCO</div><div class="t"><b>Transferencia:</b> ${esc(e.banco.nombre)} · Cuenta de ${esc(e.banco.tipo)} <b>N.º ${esc(e.banco.numero)}</b> a nombre de ${esc(e.razon_social)}.</div></div>
       <p class="comp">Si pagas por transferencia o Bre-B, envía el comprobante con el n.º <b>${esc(c.numero)}</b> al WhatsApp <a href="${esc(e.atencion.whatsapp_url)}"><b>${esc(e.atencion.telefono)}</b></a>.</p>
     </div>
