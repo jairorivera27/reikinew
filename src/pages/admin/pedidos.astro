@@ -2680,7 +2680,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             .then(function (x) {
               if (x.r.status === 401) {
                 clearSession();
-                showLogin(x.j.error || 'Usuario o contraseña incorrectos.');
+                showLogin('Usuario o contraseña incorrectos. Para entrar como administrador usa el usuario "admin" y la clave general.');
                 return;
               }
               showDash();
