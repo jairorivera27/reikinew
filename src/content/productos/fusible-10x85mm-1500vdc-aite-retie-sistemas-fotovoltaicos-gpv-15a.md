@@ -15,6 +15,7 @@ stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
+stockBajo: true
 ---
 
 Proveedor: Suneo Energy (ATPV-32L-15).
