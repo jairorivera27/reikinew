@@ -106,18 +106,13 @@ export function lineasFactura(exp) {
 }
 
 /* ---------------- contacto ---------------- */
-// Nombres oficiales DIVIPOLA (los que usa Alegra/DIAN) que difieren del nombre común del municipio.
-const NOMBRE_DIVIPOLA = { 'Norte de Santander|Cúcuta': 'San José de Cúcuta' };
+// Departamentos que Alegra nombra distinto a la lista oficial (si no coinciden, la DIAN rechaza la emisión
+// con "error en el departamento").
+const DEPTO_ALEGRA = { 'Norte de Santander': 'N. de Santander' };
 function partirCiudad(c) {
   const u = ubicacionOficial(c);
-  let city = u.city || '';
-  const department = u.department || '';
-  let ok = u.ok;
-  if (/^san jos[eé] de c[uú]cuta$/i.test(city.trim())) {
-    city = 'San José de Cúcuta';
-    ok = true;
-  } else city = NOMBRE_DIVIPOLA[`${department}|${city}`] || city;
-  return { city, department, ok };
+  const department = DEPTO_ALEGRA[u.department] || u.department || '';
+  return { city: u.city || '', department, ok: u.ok };
 }
 
 /** Busca/crea el cliente en Alegra y corrige su ciudad y departamento a los nombres oficiales. */
@@ -147,6 +142,7 @@ async function contactoDe(exp) {
           identificationObject: ct.identificationObject,
           kindOfPerson: ct.kindOfPerson,
           regime: ct.regime,
+          ...(ct.nameObject ? { nameObject: ct.nameObject } : {}),
           address: { address: a.address || cl.direccion || '', city: of.city, department: of.department, country: 'Colombia' },
         });
         ct.address = { ...a, city: of.city, department: of.department };
