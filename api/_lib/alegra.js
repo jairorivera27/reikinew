@@ -106,9 +106,18 @@ export function lineasFactura(exp) {
 }
 
 /* ---------------- contacto ---------------- */
+// Nombres oficiales DIVIPOLA (los que usa Alegra/DIAN) que difieren del nombre común del municipio.
+const NOMBRE_DIVIPOLA = { 'Norte de Santander|Cúcuta': 'San José de Cúcuta' };
 function partirCiudad(c) {
   const u = ubicacionOficial(c);
-  return { city: u.city || '', department: u.department || '', ok: u.ok };
+  let city = u.city || '';
+  const department = u.department || '';
+  let ok = u.ok;
+  if (/^san jos[eé] de c[uú]cuta$/i.test(city.trim())) {
+    city = 'San José de Cúcuta';
+    ok = true;
+  } else city = NOMBRE_DIVIPOLA[`${department}|${city}`] || city;
+  return { city, department, ok };
 }
 
 /** Busca/crea el cliente en Alegra y corrige su ciudad y departamento a los nombres oficiales. */
