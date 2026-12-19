@@ -13,7 +13,7 @@ specifications:
 brand: "Prosurge"
 model: "SP320/3P-S"
 sku: "SNO-SP320/3P-S"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true

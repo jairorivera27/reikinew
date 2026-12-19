@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-17 20:59",
+ "ultima_revision": "2026-12-18 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -719,7 +719,7 @@
    "consulta": "ok"
   },
   "deye-caja-de-control-de-alto-voltaje-para-baterias-bos-g-pdu-na-hv750v-620vdc": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2305,7 +2305,7 @@
   },
   "breaker-ac-siemens-230-400vac-2p-50a": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-63a": {
@@ -2659,7 +2659,7 @@
    "consulta": "ok"
   },
   "cable-solar-fotovoltaico-6mm2-conduluz-por-metros-negro": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2834,7 +2834,7 @@
    "consulta": "ok"
   },
   "dps-t2-ac-3p-150-275-320vac-prosurge": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -3180,16 +3180,16 @@
   },
   "soporte-de-bloque-de-terminales-n-y-pe-abb-12m": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "soporte-de-bloque-de-terminales-n-y-pe-abb-18m": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "tablero-de-sobreponer-abb-12-modulos-ip65-retie": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
