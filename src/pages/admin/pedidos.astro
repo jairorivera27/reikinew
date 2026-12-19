@@ -83,10 +83,11 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           <img src="/images/logo.png" alt="Reiki" class="dash-logo" />
           <div>
             <p class="dash-eyebrow">Reiki Energía Solar · interno</p>
-            <h1>Compras y proyectos</h1>
+            <h1>Panel de ventas y pedidos</h1>
           </div>
         </div>
         <div class="dash-top-actions">
+          <button type="button" id="btn-ayuda" class="btn btn-ghost"><i class="fas fa-question-circle"></i> Ayuda</button>
           <button type="button" id="btn-refresh" class="btn btn-ghost"><i class="fas fa-sync-alt"></i> Actualizar</button>
           <button type="button" id="btn-logout" class="btn btn-ghost">Salir</button>
         </div>
@@ -100,7 +101,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           <i class="fas fa-file-signature" aria-hidden="true"></i> Cotizaciones <span class="cat-count" data-count="cotizaciones"></span>
         </button>
         <button type="button" class="cat-tab" role="tab" data-cat="tienda">
-          <i class="fas fa-store" aria-hidden="true"></i> Compras en tienda <span class="cat-count" data-count="tienda"></span>
+          <i class="fas fa-store" aria-hidden="true"></i> Ventas de equipos <span class="cat-count" data-count="tienda"></span>
         </button>
         <button type="button" class="cat-tab" role="tab" data-cat="proyecto">
           <i class="fas fa-solar-panel" aria-hidden="true"></i> Proyectos <span class="cat-count" data-count="proyecto"></span>
@@ -157,7 +158,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         <section class="toolbar">
           <div class="search-wrap">
             <i class="fas fa-search" aria-hidden="true"></i>
-            <input type="search" id="seg-q" placeholder="Buscar cliente, cotización, equipo o proveedor…" autocomplete="off" />
+            <input type="search" id="seg-q" placeholder="Buscar cliente, cotización, pedido, equipo o proveedor…" autocomplete="off" />
           </div>
           <div class="toolbar-filters">
             <select id="seg-f-estado" aria-label="Estado">
@@ -189,6 +190,10 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       <div id="pane-desempeno" hidden>
         <p id="de-status" class="dash-status" aria-live="polite"></p>
         <div id="de-body"></div>
+      </div>
+
+      <div id="pane-ayuda" hidden>
+        <div id="ay-body"></div>
       </div>
 
       <div id="pane-usuarios" hidden>
@@ -287,15 +292,16 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         };
         function tabPermitida(cat) {
           var l = TABS_ROL[st.rol];
-          return !l || l.indexOf(cat) >= 0;
+          return cat === 'ayuda' || !l || l.indexOf(cat) >= 0;
         }
         function etapaDelRol(key) {
           if (st.rol === 'admin') return true;
           var deCompras = ETAPAS_COMPRAS.indexOf(key) >= 0;
           return st.rol === 'compras' ? deCompras : !deCompras;
         }
-        /** Compras solo ve las ventas con algo pendiente de compra o despacho. */
+        /** Compras solo ve los pedidos que Comercial ya le pasó y que tienen algo pendiente de compra o despacho. */
         function pendienteCompras(e) {
+          if (!e.pedido) return false; // sigue en Comercial: todavía no tiene número de pedido
           return (e.etapas || []).some(function (et) {
             return ETAPAS_COMPRAS.indexOf(et.key) >= 0 && (et.estado === 'pendiente' || et.estado === 'en_curso');
           });
@@ -310,8 +316,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           var tituloTienda = document.querySelector('.cat-tab[data-cat="tienda"]');
           var tituloProy = document.querySelector('.cat-tab[data-cat="proyecto"]');
           [
-            [tituloTienda, ' Despachos tienda '],
-            [tituloProy, ' Despachos proyectos '],
+            [tituloTienda, ' Pedidos de equipos '],
+            [tituloProy, ' Pedidos de proyectos '],
           ].forEach(function (par) {
             var t = par[0] && par[0].childNodes[2];
             if (!t) return;
@@ -329,6 +335,41 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             return etapaDelRol(et.key);
           });
           return Object.assign({}, e, { etapas: etapas });
+        }
+        function ayudaEtapa(tipo, key) {
+          var p = ((st.meta.plantillas || {})[tipo] || []).find(function (x) {
+            return x.key === key;
+          });
+          return p ? p.ayuda : '';
+        }
+        /** Avance y siguiente paso contando solo las etapas de quien está mirando. */
+        function avanceRol(e) {
+          var ets = (e.etapas || []).filter(function (x) {
+            return x.estado !== 'no_aplica' && etapaDelRol(x.key);
+          });
+          var hechas = ets.filter(function (x) {
+            return x.estado === 'hecho';
+          }).length;
+          var sig =
+            ets.find(function (x) {
+              return x.estado === 'en_curso';
+            }) ||
+            ets.find(function (x) {
+              return x.estado === 'pendiente';
+            });
+          return { hechas: hechas, total: ets.length, pct: ets.length ? Math.round((hechas / ets.length) * 100) : 0, siguiente: sig || null };
+        }
+        /** Comercial trabaja con el número de cotización; Compras, con el número de pedido. */
+        function refRol(e) {
+          if (st.rol === 'compras') return (e.pedido && e.pedido.numero) || e.id;
+          return e.cotizacion && e.cotizacion.numero ? e.cotizacion.numero : e.id;
+        }
+        function faltaTxt(e) {
+          return (e.faltaCompras || [])
+            .map(function (x) {
+              return x.label;
+            })
+            .join(', ');
         }
         /** Oculta en el expediente abierto lo que no es del rol. */
         function ajustarModalRol() {
@@ -353,6 +394,10 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             });
             var oc = b.querySelector('[name="costosAdicionales"]');
             if (oc && oc.closest('label')) oc.closest('label').classList.add('rol-oculto');
+            ['e_transportadora', 'e_guia'].forEach(function (n) {
+              var inp = b.querySelector('[name="' + n + '"]');
+              if (inp && inp.closest('label')) inp.closest('label').classList.add('rol-oculto');
+            });
           }
           if (st.rol === 'compras') {
             ocultar('section[data-pasos^="verificacion_pago"], div[data-pasos="factura"]');
@@ -482,7 +527,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           try {
             var j = await api('list');
             st.items = j.expedientes || [];
-            st.meta = { correos: j.correos || {}, conFecha: j.conFecha || {}, correoConfigurado: !!j.correoConfigurado, alegraConfigurado: !!j.alegraConfigurado };
+            st.meta = { plantillas: j.plantillas || {}, correos: j.correos || {}, conFecha: j.conFecha || {}, correoConfigurado: !!j.correoConfigurado, alegraConfigurado: !!j.alegraConfigurado };
             st.loaded = true;
             el.status.textContent = '';
           } catch (e) {
@@ -514,6 +559,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
               e.cliente && e.cliente.documento,
               e.cliente && e.cliente.ciudad,
               e.cotizacion && e.cotizacion.numero,
+              e.pedido && e.pedido.numero,
+              e.envio && e.envio.guia,
             ]
               .concat(
                 (e.items || []).map(function (i) {
@@ -559,11 +606,16 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           if (!list.length) {
             el.grid.innerHTML =
               '<div class="seg-empty"><p>' +
-              (st.cat === 'proyecto' ? 'No hay proyectos en esta vista.' : 'No hay compras en esta vista.') +
-              '</p><p class="seg-hint">Cuando se apruebe una cotización, créala con “Nueva venta aprobada” o pídeselo a Claude. Los pedidos web pagados entran solos.</p></div>';
+              (st.rol === 'compras' ? 'No tienes pedidos pendientes en esta vista.' : st.cat === 'proyecto' ? 'No hay proyectos en esta vista.' : 'No hay ventas en esta vista.') +
+              '</p><p class="seg-hint">' +
+              (st.rol === 'compras'
+                ? 'Los pedidos aparecen solos cuando Comercial termina su parte (en una venta de equipos: datos del cliente, pago y factura).'
+                : 'Las ventas se crean solas al marcar una cotización como Aceptada y cuando alguien paga en la página. Si hace falta, créala a mano con “Nueva venta aprobada”.') +
+              '</p></div>' +
+              htmlEnComercial();
             return;
           }
-          el.grid.innerHTML = list.map(card).join('');
+          el.grid.innerHTML = list.map(card).join('') + htmlEnComercial();
           el.grid.querySelectorAll('[data-exp]').forEach(function (n) {
             n.addEventListener('click', function () {
               openDetail(n.getAttribute('data-exp'));
@@ -578,6 +630,27 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           return '<div class="seg-metric"><span>' + esc(label) + '</span><strong>' + esc(v) + '</strong></div>';
         }
 
+        /** Para Compras: ventas que vienen en camino pero aún están en manos de Comercial. */
+        function htmlEnComercial() {
+          if (st.rol !== 'compras' || st.estado !== 'activo' || st.q) return '';
+          var l = st.items.filter(function (e) {
+            return e.tipo === st.cat && e.estado === 'activo' && !e.pedido;
+          });
+          if (!l.length) return '';
+          return (
+            '<details class="seg-en-comercial"><summary>' +
+            l.length +
+            (l.length === 1 ? ' venta sigue' : ' ventas siguen') +
+            ' en Comercial (aún no hay que hacer nada)</summary><ul>' +
+            l
+              .map(function (e) {
+                return '<li><b>' + esc(e.titulo) + '</b>' + (faltaTxt(e) ? ' — falta: ' + esc(faltaTxt(e)) : '') + '</li>';
+              })
+              .join('') +
+            '</ul></details>'
+          );
+        }
+
         function provChips(e) {
           return Object.keys(e.resumen.proveedores || {})
             .map(function (p) {
@@ -588,6 +661,16 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
 
         function card(e) {
           var r = e.resumen;
+          var av = avanceRol(e);
+          var compras = st.rol === 'compras';
+          var nuevo = compras && e.pedido && e.pedido.at && Date.now() - Date.parse(e.pedido.at) < 86400000;
+          var paso = e.pedido
+            ? compras
+              ? ''
+              : '<p class="seg-paso seg-paso--ok"><i class="fas fa-truck" aria-hidden="true"></i> En Compras y logística · ' + esc(e.pedido.numero) + '</p>'
+            : e.estado === 'activo' && faltaTxt(e)
+              ? '<p class="seg-paso">Para pasar a Compras falta: ' + esc(faltaTxt(e)) + '</p>'
+              : '';
           var pago = PAGO_TXT[r.estadoPago] || ['', ''];
           return (
             '<article class="seg-card" tabindex="0" data-exp="' +
@@ -597,8 +680,12 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             pago[1] +
             '">' +
             esc(pago[0]) +
-            '</span><span class="seg-id">' +
-            esc(e.cotizacion && e.cotizacion.numero ? e.cotizacion.numero : e.id) +
+            '</span>' +
+            (nuevo ? '<span class="oc-badge oc-badge--info">Nuevo</span>' : '') +
+            '<span class="seg-id"><small>' +
+            (compras ? 'Pedido' : 'Cotización') +
+            '</small> ' +
+            esc(refRol(e)) +
             '</span></div>' +
             '<h3>' +
             esc(e.titulo) +
@@ -607,20 +694,21 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             esc([e.cliente && e.cliente.ciudad, e.origen === 'web' ? 'Pedido web' : ''].filter(Boolean).join(' · ')) +
             '</p>' +
             '<div class="seg-bar" aria-label="Avance ' +
-            r.avance +
+            av.pct +
             '%"><span style="width:' +
-            r.avance +
+            av.pct +
             '%"></span></div>' +
             '<p class="seg-progress">' +
-            r.hechas +
+            av.hechas +
             ' de ' +
-            r.totalEtapas +
-            ' etapas · ' +
-            r.avance +
+            av.total +
+            (st.rol === 'admin' ? ' etapas · ' : ' etapas tuyas · ') +
+            av.pct +
             '%</p>' +
-            (r.siguiente
-              ? '<p class="seg-next"><i class="fas fa-arrow-right" aria-hidden="true"></i> ' + esc(r.siguiente.label) + '</p>'
-              : '<p class="seg-next seg-next--done"><i class="fas fa-check" aria-hidden="true"></i> Todas las etapas cerradas</p>') +
+            (av.siguiente
+              ? '<p class="seg-next"><i class="fas fa-arrow-right" aria-hidden="true"></i> Sigue: ' + esc(av.siguiente.label) + '</p>'
+              : '<p class="seg-next seg-next--done"><i class="fas fa-check" aria-hidden="true"></i> ' + (st.rol === 'admin' ? 'Todas las etapas cerradas' : 'Tu parte está lista') + '</p>') +
+            paso +
             '<div class="seg-card-foot"><div class="seg-provs">' +
             provChips(e) +
             '</div><strong>' +
@@ -631,16 +719,22 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         }
 
         function field(name, label, value, type) {
+          var ay = window.reikiAyuda ? window.reikiAyuda.campo(name) : null;
           return (
             '<label class="seg-field"><span>' +
             esc(label) +
+            (ay && ay.obligatorio ? ' <b class="seg-req" title="Obligatorio">*</b>' : '') +
             '</span><input name="' +
             name +
             '" type="' +
             (type || 'text') +
             '" value="' +
             esc(value || '') +
-            '" /></label>'
+            '"' +
+            (ay && ay.ejemplo ? ' placeholder="' + esc(ay.ejemplo) + '"' : '') +
+            ' />' +
+            (ay && ay.corta ? '<small class="seg-ay">' + esc(ay.corta) + '</small>' : '') +
+            '</label>'
           );
         }
 
@@ -793,16 +887,17 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
 
           el.body.innerHTML =
             '<p class="modal-kicker">' +
-            (e.tipo === 'proyecto' ? 'Proyecto' : 'Compra en tienda') +
+            (e.tipo === 'proyecto' ? 'Proyecto' : 'Venta de equipos') +
             ' · ' +
-            esc(e.id) +
+            (st.rol === 'compras' ? 'Pedido ' : '') +
+            esc(refRol(e)) +
             (e.estado !== 'activo' ? ' · ' + esc(e.estado) : '') +
             '</p>' +
             '<h2 id="seg-modal-title">' +
             esc(e.titulo) +
             '</h2>' +
             '<p class="modal-when">' +
-            esc(e.cotizacion && e.cotizacion.numero ? e.cotizacion.numero : '') +
+            esc(st.rol === 'compras' ? (e.cotizacion && e.cotizacion.numero ? 'Cotización ' + e.cotizacion.numero : '') : 'Expediente ' + e.id) +
             (e.condicionesPago ? ' · Pagos ' + esc(e.condicionesPago) : '') +
             '</p>' +
             (r.siguiente
@@ -812,6 +907,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                 esc(r.siguiente.ayuda) +
                 '</p></div>'
               : '<div class="seg-callout seg-callout--ok"><strong>Todas las etapas están cerradas.</strong></div>') +
+            htmlPaso(e) +
+            '<div data-resena-box data-pasos="entrega entrega_final"></div>' +
             '<section class="modal-block" data-pasos="verificacion_pago anticipo pago_instalacion pago_final"><h3>Pagos <span class="oc-badge oc-badge--' +
             pago[1] +
             '">' +
@@ -829,7 +926,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             '<form id="seg-pago-form" class="seg-inline-form">' +
             field('monto', 'Monto', '', 'number') +
             field('fecha', 'Fecha', new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }), 'date') +
-            '<label class="seg-field"><span>Medio</span><select name="medio"><option>Transferencia</option><option>Consignación</option><option>Wompi</option><option>Addi</option><option>Efectivo</option></select></label>' +
+            '<label class="seg-field"><span>Medio</span><select name="medio"><option>Transferencia</option><option>Consignación</option><option>Wompi</option><option>Addi</option><option>SUMAS</option><option>Efectivo</option></select><small class="seg-ay">Por dónde pagó.</small></label>' +
             field('referencia', 'Referencia', '') +
             '<label class="seg-check"><input type="checkbox" name="verificado" /> Ya está en la cuenta</label>' +
             '<button class="btn btn-primary" type="submit">Registrar pago</button></form></section>' +
@@ -869,8 +966,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             field('c_documento', 'Cédula / NIT', c.documento) +
             field('c_correo', 'Correo de facturación', c.correo, 'email') +
             field('c_celular', 'Celular', c.celular) +
-            field('c_ciudad', 'Ciudad', c.ciudad) +
-            field('c_direccion', 'Dirección', c.direccion) +
+            field('c_ciudad', 'Ciudad y departamento', c.ciudad) +
+            field('c_direccion', 'Dirección de entrega', c.direccion) +
             field('e_transportadora', 'Transportadora', e.envio && e.envio.transportadora) +
             field('e_guia', 'Número de guía', e.envio && e.envio.guia) +
             field('f_numero', 'Número de factura', e.factura && e.factura.numero) +
@@ -880,7 +977,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             esc(e.notas || '') +
             '</textarea></label><div class="modal-actions"><button class="btn btn-primary" type="submit">Guardar datos</button>' +
             (e.estado === 'activo'
-              ? '<button type="button" class="btn btn-ghost" data-estado="cerrado">Cerrar expediente</button><button type="button" class="btn btn-ghost" data-estado="cancelado">Cancelar</button>'
+              ? '<button type="button" class="btn btn-ghost" data-estado="cerrado">Cerrar venta</button><button type="button" class="btn btn-ghost" data-estado="cancelado">Cancelar venta</button>'
               : '<button type="button" class="btn btn-ghost" data-estado="activo">Reabrir</button>') +
             '</div></form>' +
             (hist ? '<section class="modal-block"><h3>Historial</h3><ul class="seg-hist">' + hist + '</ul></section>' : '') +
@@ -889,6 +986,56 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           el.modal.hidden = false;
           ajustarModalRol();
           bindDetail(e);
+          montarResena(e);
+        }
+
+        /** Paso de Comercial a Compras: qué falta, o el número de pedido ya generado. */
+        function htmlPaso(e) {
+          if (st.rol === 'compras' || e.estado !== 'activo') return '';
+          if (e.pedido)
+            return '<div class="seg-paso-box seg-paso-box--ok"><i class="fas fa-truck" aria-hidden="true"></i> <b>Pedido ' + esc(e.pedido.numero) + '</b> · ya lo tiene Compras y logística' + (e.pedido.at ? ' desde el ' + esc(fecha(e.pedido.at)) : '') + '.</div>';
+          return (
+            '<div class="seg-paso-box"><p><b>Para pasar a Compras falta:</b> ' +
+            esc(faltaTxt(e)) +
+            '. Al cerrar eso se genera solo el número de pedido.</p><button type="button" class="btn btn-ghost seg-mini" data-pasar-compras>Pasar a Compras ahora</button></div>'
+          );
+        }
+        /** Reseña de Google: solo aparece si ya se entregó y el enlace está configurado. */
+        async function montarResena(e) {
+          var box = el.body.querySelector('[data-resena-box]');
+          if (!box || isDemo()) return;
+          // Se mira la venta completa: Comercial no tiene la etapa de entrega entre las suyas
+          var todo =
+            st.items.find(function (x) {
+              return x.id === e.id;
+            }) || e;
+          var fin = (todo.etapas || []).some(function (x) {
+            return (x.key === 'entrega' || x.key === 'entrega_final') && x.estado === 'hecho';
+          });
+          if (!fin) return;
+          try {
+            var j = await api('resena&id=' + encodeURIComponent(e.id));
+            if (!j.activo) return;
+            var cel = String((e.cliente && e.cliente.celular) || '').replace(/\D/g, '');
+            if (cel.length === 10) cel = '57' + cel;
+            var r = j.resena || {};
+            box.innerHTML =
+              '<section class="modal-block"><h3>Reseña en Google</h3><p class="pc-muted">' +
+              (r.abiertaAt ? 'El cliente ya abrió el enlace el ' + esc(fecha(r.abiertaAt)) + '.' : r.whatsappAt ? 'Pedida por WhatsApp el ' + esc(fecha(r.whatsappAt)) + '.' : 'Pídela a todos los clientes por igual, sin ofrecer nada a cambio ni sugerir la nota.') +
+              '</p>' +
+              (cel
+                ? '<a class="btn seg-mini pc-wa" target="_blank" rel="noopener" data-resena-wa href="' + esc('https://wa.me/' + cel + '?text=' + encodeURIComponent(j.mensaje)) + '"><i class="fab fa-whatsapp" aria-hidden="true"></i> Pedir reseña por WhatsApp</a>'
+                : '<p class="pc-muted">El cliente no tiene celular registrado.</p>') +
+              '</section>';
+            box.classList.remove('car-oculto');
+            var a = box.querySelector('[data-resena-wa]');
+            if (a)
+              a.addEventListener('click', function () {
+                api('resena', { id: e.id }).catch(function () {});
+              });
+          } catch (_e) {
+            /* sin enlace de reseñas: no se muestra nada */
+          }
         }
 
         function htmlAlegra(e) {
@@ -956,9 +1103,40 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         function bindDetail(e) {
           if (window.reikiEnvios) window.reikiEnvios.montar(el.body.querySelector('[data-envia-box]'), e);
           if (window.reikiCarrusel) window.reikiCarrusel.montar(el.body, e);
+          var pasar = el.body.querySelector('[data-pasar-compras]');
+          if (pasar)
+            pasar.addEventListener('click', function () {
+              if (!confirm('Falta: ' + faltaTxt(e) + '.\n\n¿Pasar la venta a Compras de todas formas? Compras empezará a pedir los equipos.')) return;
+              pasar.disabled = true;
+              run('pasar-compras', { id: e.id });
+            });
           el.body.querySelectorAll('[data-etapa]').forEach(function (s) {
             s.addEventListener('change', function () {
               var key = s.getAttribute('data-etapa');
+              var et0 =
+                (e.etapas || []).find(function (x) {
+                  return x.key === key;
+                }) || {};
+              var avisos = [];
+              if (s.value === 'hecho' && (key === 'verificacion_pago' || key === 'pago_final') && e.resumen.saldo > 0)
+                avisos.push('Todavía hay un saldo sin verificar de ' + cop(e.resumen.saldo) + '. Lo normal es registrar el pago y marcarlo como verificado.');
+              if (
+                (st.meta.correos[e.tipo] || []).indexOf(key + ':' + s.value) >= 0 &&
+                key !== 'entrega' && // ese correo solo sale cuando la transportadora reporta la entrega
+                !(key === 'verificacion_pago' && e.origen === 'web') &&
+                e.correosActivos !== false &&
+                e.cliente &&
+                e.cliente.correo &&
+                !(e.correos || []).some(function (c) {
+                  return c.clave === key + ':' + s.value && c.estado === 'enviado';
+                })
+              )
+                avisos.push('Se enviará un correo automático al cliente (' + e.cliente.correo + ').');
+              if (avisos.length && !confirm(avisos.join('\n\n') + '\n\n¿Continuar?')) {
+                s.value = et0.estado || 'pendiente';
+                s.dispatchEvent(new CustomEvent('cancelado'));
+                return;
+              }
               var note = el.body.querySelector('[data-note="' + key + '"]');
               run('etapa', { id: e.id, key: key, estado: s.value, nota: note ? note.value : undefined });
             });
@@ -1142,58 +1320,82 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           });
           el.body.querySelectorAll('[data-estado]').forEach(function (b) {
             b.addEventListener('click', function () {
-              run('save', { id: e.id, estado: b.getAttribute('data-estado') });
+              var nuevo = b.getAttribute('data-estado');
+              if (nuevo === 'cancelado' && !confirm('¿Cancelar esta venta? Sale de la lista y de las cifras. Se puede reabrir desde el filtro "Cancelados".')) return;
+              if (nuevo === 'cerrado' && e.resumen.siguiente && !confirm('Todavía hay etapas abiertas (' + e.resumen.siguiente.label + '). ¿Cerrar la venta de todas formas?')) return;
+              run('save', { id: e.id, estado: nuevo });
             });
           });
-        }
-
-        function parseItems(txt) {
-          return String(txt || '')
-            .split('\n')
-            .map(function (line) {
-              var p = line.split('|').map(function (x) {
-                return x.trim();
-              });
-              if (!p[0]) return null;
-              if (p.length === 1) return { cantidad: 1, nombre: p[0] };
-              return {
-                cantidad: Number(p[0]) || 1,
-                nombre: p[1] || '',
-                precioUnit: Number(String(p[2] || '').replace(/[^\d]/g, '')) || 0,
-                proveedor: p[3] || '',
-              };
-            })
-            .filter(Boolean);
         }
 
         function openNuevo() {
           st.openId = null;
           el.body.innerHTML =
             '<p class="modal-kicker">Nueva venta aprobada</p><h2 id="seg-modal-title">' +
-            (st.cat === 'proyecto' ? 'Nuevo proyecto' : 'Nueva compra en tienda') +
-            '</h2>' +
+            (st.cat === 'proyecto' ? 'Nuevo proyecto' : 'Nueva venta de equipos') +
+            '</h2><p class="pc-muted">Úsala solo si el cliente aprobó por fuera del panel. Si la cotización ya está en la pestaña Cotizaciones, ábrela y márcala como <b>Aceptada</b>: la venta se crea sola con todos los datos.</p>' +
             '<form id="seg-nuevo-form" class="modal-block"><div class="seg-form-grid">' +
             '<label class="seg-field"><span>Tipo</span><select name="tipo"><option value="tienda"' +
             (st.cat !== 'proyecto' ? ' selected' : '') +
-            '>Compra en tienda</option><option value="proyecto"' +
+            '>Venta de equipos (sin instalación)</option><option value="proyecto"' +
             (st.cat === 'proyecto' ? ' selected' : '') +
             '>Proyecto (instalación)</option></select></label>' +
-            field('titulo', 'Nombre del expediente', '') +
+            field('titulo', 'Nombre de la venta', '') +
             field('cot', 'N.º de cotización', '') +
             field('total', 'Valor total', '', 'number') +
-            field('condiciones', 'Condiciones de pago (ej. 60/30/10)', '') +
-            field('c_nombre', 'Cliente', '') +
+            field('condiciones', 'Condiciones de pago', '') +
+            field('c_nombre', 'Nombre / razón social', '') +
             field('c_documento', 'Cédula / NIT', '') +
-            field('c_correo', 'Correo', '', 'email') +
+            field('c_correo', 'Correo de facturación', '', 'email') +
             field('c_celular', 'Celular', '') +
-            field('c_ciudad', 'Ciudad', '') +
-            '</div><label class="seg-field seg-field--full"><span>Equipos — uno por línea: cantidad | equipo | precio unitario | proveedor (opcional)</span><textarea name="items" rows="4" placeholder="2 | Panel JA Solar 625 W | 450355"></textarea></label>' +
-            '<div class="modal-actions"><button class="btn btn-primary" type="submit">Crear expediente</button></div></form><p id="seg-modal-msg" class="dash-status"></p>';
+            field('c_ciudad', 'Ciudad y departamento', '') +
+            field('c_direccion', 'Dirección de entrega', '') +
+            '</div><div class="seg-equipos"><h3>Equipos</h3><div class="table-wrap"><table><thead><tr><th>Cantidad</th><th>Equipo</th><th>Precio unitario</th><th></th></tr></thead><tbody data-eq-filas></tbody></table></div><button type="button" class="btn btn-ghost seg-mini" data-eq-mas>+ Agregar equipo</button> <span class="pc-muted" data-eq-suma></span></div>' +
+            '<div class="modal-actions"><button class="btn btn-primary" type="submit">Crear venta</button></div></form><p id="seg-modal-msg" class="dash-status"></p>';
           el.modal.hidden = false;
           var nf = $('seg-nuevo-form');
+          var filas = nf.querySelector('[data-eq-filas]');
+          var leerEquipos = function () {
+            return Array.prototype.map
+              .call(filas.querySelectorAll('tr'), function (tr) {
+                return {
+                  cantidad: Number(tr.querySelector('[data-eq-cant]').value) || 1,
+                  nombre: tr.querySelector('[data-eq-nombre]').value.trim(),
+                  precioUnit: Number(tr.querySelector('[data-eq-precio]').value.replace(/\D/g, '')) || 0,
+                };
+              })
+              .filter(function (x) {
+                return x.nombre;
+              });
+          };
+          var sumar = function () {
+            var t = leerEquipos().reduce(function (a, x) {
+              return a + x.cantidad * x.precioUnit;
+            }, 0);
+            nf.querySelector('[data-eq-suma]').textContent = t ? 'Suma de los equipos: ' + cop(t) : '';
+          };
+          var agregarFila = function () {
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+              '<td><input class="seg-prov-input" data-eq-cant type="number" min="1" value="1" aria-label="Cantidad" /></td><td><input class="seg-prov-input" data-eq-nombre placeholder="Panel JA Solar 625 W" aria-label="Equipo" /></td><td><input class="seg-prov-input" data-eq-precio inputmode="numeric" placeholder="450355" aria-label="Precio unitario" /></td><td><button type="button" class="seg-pago-x" aria-label="Quitar equipo">×</button></td>';
+            tr.querySelector('button').addEventListener('click', function () {
+              tr.remove();
+              sumar();
+            });
+            filas.appendChild(tr);
+          };
+          agregarFila();
+          nf.querySelector('[data-eq-mas]').addEventListener('click', agregarFila);
+          filas.addEventListener('input', sumar);
+          var bCrear = nf.querySelector('button[type="submit"]');
           nf.addEventListener('submit', async function (ev) {
             ev.preventDefault();
             var f = new FormData(nf);
+            if (!String(f.get('c_nombre') || '').trim() || !leerEquipos().length) {
+              msg('Escribe al menos el nombre del cliente y un equipo.');
+              return;
+            }
+            bCrear.disabled = true;
             msg('Creando…');
             try {
               var j = await api('save', {
@@ -1208,14 +1410,16 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                   correo: f.get('c_correo'),
                   celular: f.get('c_celular'),
                   ciudad: f.get('c_ciudad'),
+                  direccion: f.get('c_direccion'),
                 },
-                items: parseItems(f.get('items')),
+                items: leerEquipos(),
               });
               upsert(j.expediente);
               setCat(j.expediente.tipo);
               openDetail(j.expediente.id);
             } catch (err) {
               msg('No se pudo crear: ' + err.message);
+              bCrear.disabled = false;
             }
           });
         }
@@ -1240,6 +1444,8 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           $('pane-desempeno').hidden = cat !== 'desempeno';
           $('pane-disenofv').hidden = cat !== 'disenofv';
           $('pane-usuarios').hidden = cat !== 'usuarios';
+          $('pane-ayuda').hidden = cat !== 'ayuda';
+          if (cat === 'ayuda' && window.reikiAyuda) window.reikiAyuda.pintar($('ay-body'), st.rol);
           if (cat === 'usuarios') cargarUsuarios();
           if (cat === 'tienda' || cat === 'proyecto') render();
           if (window.reikiPanes && window.reikiPanes[cat]) window.reikiPanes[cat]();
@@ -1271,6 +1477,11 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         document.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape' && !el.modal.hidden) closeModal();
         });
+        var btnAyuda = $('btn-ayuda');
+        if (btnAyuda)
+          btnAyuda.addEventListener('click', function () {
+            setCat('ayuda');
+          });
         var btnRefresh = $('btn-refresh');
         if (btnRefresh)
           btnRefresh.addEventListener('click', function () {
@@ -1359,7 +1570,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
               metric('Cobrado este mes', cop(k.cobradoMes)) +
               metric('Saldo por cobrar (panel)', cop(k.saldoPorCobrar)) +
               metric('Pagos por verificar', cop(k.pagosPorVerificar)) +
-              metric('Compras en curso', k.activosTienda) +
+              metric('Ventas de equipos en curso', k.activosTienda) +
               metric('Proyectos en curso', k.activosProyectos) +
               metric('Margen promedio', k.margenPct == null ? 'Falta costo' : k.margenPct + ' %') +
               '</section>';
@@ -1370,7 +1581,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                   return { label: mesTxt(m.mes), t: m.tienda, p: m.proyecto, w: m.web, c: m.cobrado };
                 }),
                 [
-                  { k: 't', t: 'Compras en tienda', c: 'a' },
+                  { k: 't', t: 'Ventas de equipos', c: 'a' },
                   { k: 'p', t: 'Proyectos', c: 'b' },
                   { k: 'w', t: 'Tienda web (Wompi/Addi)', c: 'c' },
                   { k: 'c', t: 'Cobrado', c: 'd' },
@@ -1567,6 +1778,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             else {
               try {
                 var yo = await api('yo');
+                st.yo = yo.usuario;
                 aplicarRol(yo.rol);
               } catch (err) {
                 aplicarRol('comercial');
@@ -1578,6 +1790,13 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
           rol: function () {
             return st.rol;
           },
+          /** Quién firma los mensajes al cliente: el nombre de la persona; vacío si la cuenta es genérica. */
+          firma: function () {
+            if (st.rol === 'admin') return 'Alexander Rivera';
+            var n = String(st.yo || '').trim();
+            return !n || /^(comercial|ventas|logistica|logística|compras|compras y log[ií]stica|admin)$/i.test(n) ? '' : n;
+          },
+          ayudaEtapa: ayudaEtapa,
           api: api,
           esc: esc,
           cop: cop,
@@ -1599,10 +1818,11 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       })();
     </script>
 
-    <script is:inline src="/admin/panel-inicio.js?v=20261216a"></script>
+    <script is:inline src="/admin/panel-ayuda.js?v=20261219a"></script>
+    <script is:inline src="/admin/panel-inicio.js?v=20261219a"></script>
     <script is:inline src="/admin/panel-envios.js?v=20261126a"></script>
-    <script is:inline src="/admin/panel-carrusel.js?v=20261118a"></script>
-    <script is:inline src="/admin/panel-cotizaciones.js?v=20261126a"></script>
+    <script is:inline src="/admin/panel-carrusel.js?v=20261219a"></script>
+    <script is:inline src="/admin/panel-cotizaciones.js?v=20261219a"></script>
     <script is:inline src="/admin/fv-motor.js?v=20261208a"></script>
     <script is:inline src="/admin/panel-fv.js?v=20261208a"></script>
 
@@ -3647,8 +3867,94 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
         gap: 0.5rem;
       }
       .seg-id {
-        font-size: 0.75rem;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--brand-dark);
+        text-align: right;
+        white-space: nowrap;
+        margin-left: auto;
+      }
+      .seg-id small {
+        display: block;
+        font-size: 0.7rem;
+        line-height: 1.1;
+        font-weight: 600;
         color: var(--muted);
+      }
+      .seg-paso {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .seg-paso--ok {
+        color: var(--ok);
+        font-weight: 700;
+      }
+      .seg-paso-box {
+        margin: 0.6rem 0;
+        padding: 0.7rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--mint);
+        font-size: 0.88rem;
+      }
+      .seg-paso-box p {
+        margin: 0 0 0.5rem;
+      }
+      .seg-req {
+        color: #b42318;
+      }
+      .seg-ay {
+        font-weight: 500;
+        font-size: 0.74rem;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .seg-en-comercial {
+        grid-column: 1 / -1;
+        font-size: 0.88rem;
+        color: var(--ink);
+        background: var(--card);
+        border-radius: 12px;
+        padding: 0.7rem 0.9rem;
+        margin: 0.6rem 0;
+      }
+      .seg-en-comercial summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .ay-roles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0.6rem 0 1rem;
+      }
+      .ay-pasos {
+        margin: 0;
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 0.55rem;
+      }
+      .ay-pasos b {
+        color: var(--brand-dark);
+      }
+      .ay-tabla td,
+      .ay-tabla th {
+        text-align: left;
+        vertical-align: top;
+        white-space: normal;
+        font-size: 0.86rem;
+      }
+      .ay-tabla td:first-child {
+        font-weight: 700;
+        min-width: 8.5rem;
+      }
+      .ay-lista {
+        margin: 0;
+        padding-left: 1.1rem;
+        display: grid;
+        gap: 0.45rem;
+        font-size: 0.9rem;
       }
       .seg-sub,
       .seg-progress {
@@ -3787,6 +4093,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       }
       .seg-field {
         display: grid;
+        align-content: start;
         gap: 0.2rem;
         font-size: 0.78rem;
         font-weight: 600;

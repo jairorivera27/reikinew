@@ -6,6 +6,7 @@
 import { firmaValida, ASPECTOS } from '../encuestas.js';
 import { getExpediente, guardarEncuesta } from '../seguimiento.js';
 import { readJsonBody } from '../admin-auth.js';
+import { urlResena } from '../resenas.js';
 
 function send(res, code, obj) {
   res.statusCode = code;
@@ -32,6 +33,8 @@ export default async function encuesta(req, res) {
       tipo: exp.tipo,
       aspectos: ASPECTOS[exp.tipo === 'proyecto' ? 'proyecto' : 'tienda'],
       respondida: !!exp.encuesta?.respuesta,
+      // Igual para todos, sin mirar la calificación (Google prohíbe pedir reseñas solo a clientes contentos)
+      resena: urlResena(exp.id, 'encuesta'),
     });
   }
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Método no permitido.' });

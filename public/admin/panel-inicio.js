@@ -104,10 +104,15 @@
     var cop = S().cop;
     var P = j.periodos;
     var E = j.equipos;
+    // Comercial no compra: lo de pedir equipos al proveedor no le aparece como tarea
+    var comercial = S().rol() === 'comercial';
+    var tareas = j.acciones.filter(function (a) {
+      return !(comercial && a.ir && a.ir.cat === 'compras');
+    });
 
-    var acciones = j.acciones.length
+    var acciones = tareas.length
       ? '<ul class="in-acciones">' +
-        j.acciones
+        tareas
           .map(function (a, i) {
             var det = (a.detalle || [])
               .map(function (d) {
@@ -194,7 +199,7 @@
       (c.revision ? ' <span class="pc-muted">· proveedores revisados ' + esc(c.revision) + '</span>' : '') +
       '</p></div>' +
       semaforos(c.categorias || []) +
-      '<button type="button" class="btn btn-primary in-ir" data-ir="compras"><i class="fas fa-shopping-cart" aria-hidden="true"></i> Ver qué hay que comprar</button>';
+      (comercial ? '' : '<button type="button" class="btn btn-primary in-ir" data-ir="compras"><i class="fas fa-shopping-cart" aria-hidden="true"></i> Ver qué hay que comprar</button>');
 
     var ESTADO = { ok: 'Cumple', alerta: 'Mejorar', sin_datos: 'Sin datos aún', info: 'Referencia' };
     var kpis =
@@ -239,7 +244,7 @@
       esc(hoyLargo(j.hoy)) +
       '</p><h2>Resumen de Reiki</h2><p class="in-sub">' +
       j.activos.tienda +
-      ' compras y ' +
+      ' ventas de equipos y ' +
       j.activos.proyectos +
       ' proyectos en curso' +
       (j.cotizaciones ? ' · ' + j.cotizaciones.abiertas + ' cotizaciones abiertas por ' + corto(j.cotizaciones.valorAbierto) : '') +
@@ -579,7 +584,7 @@
     var cel = String(v.celular || '').replace(/\D/g, '');
     if (cel.length === 10) cel = '57' + cel;
     var nombre = String(v.cliente || '').trim().split(/\s+/)[0] || '';
-    var txt = 'Hola' + (nombre ? ' ' + nombre : '') + ', le escribimos de Reiki Energía Solar sobre su pedido ' + (v.cotizacion || v.titulo || '') + '.';
+    var txt = 'Hola' + (nombre ? ' ' + nombre : '') + ', le escribimos de Reiki Energía Solar sobre su pedido ' + (v.pedido || v.cotizacion || '') + '.';
     var b = [];
     if (cel) {
       b.push('<a class="btn seg-mini pc-wa" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + cel + '?text=' + encodeURIComponent(txt)) + '"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>');
@@ -639,8 +644,13 @@
     var contenido = pc.vista === 'venta' ? htmlPorVenta(d) : htmlPorProveedor(d);
     if (!d.ventas.length)
       contenido =
-        '<div class="seg-empty"><p>No hay equipos por comprar.</p><p class="seg-hint">Cuando se apruebe una compra o un proyecto, sus equipos aparecen aquí hasta que lleguen del proveedor.</p></div>';
-    body.innerHTML = toolbar + (d.ventas.length ? resumen : '') + contenido + htmlContactos();
+        '<div class="seg-empty"><p>No hay equipos por comprar.</p><p class="seg-hint">Los equipos aparecen aquí cuando Comercial termina su parte y se genera el número de pedido.</p></div>';
+    var enCom = S().rol() === 'compras' ? d.enComercial || [] : [];
+    var espera = enCom.length
+      ? '<details class="seg-en-comercial"><summary>' + enCom.length + (enCom.length === 1 ? ' venta sigue' : ' ventas siguen') + ' en Comercial (aún no hay que comprar nada)</summary><ul>' +
+        enCom.map(function (x) { return '<li><b>' + esc(x.titulo) + '</b>' + (x.falta && x.falta.length ? ' — falta: ' + esc(x.falta.join(', ')) : '') + '</li>'; }).join('') + '</ul></details>'
+      : '';
+    body.innerHTML = toolbar + (d.ventas.length ? resumen : '') + contenido + espera + htmlContactos();
     enlazarCompras(body);
   }
 
@@ -793,8 +803,9 @@
         });
         return (
           '<article class="pc-venta"><header class="pc-venta-h"><div><p class="modal-kicker">' +
-          (v.tipo === 'proyecto' ? 'Proyecto' : 'Compra en tienda') +
-          (v.cotizacion ? ' · ' + esc(v.cotizacion) : '') +
+          (v.tipo === 'proyecto' ? 'Proyecto' : 'Venta de equipos') +
+          (v.pedido ? ' · <b>Pedido ' + esc(v.pedido) + '</b>' : ' · Aún en Comercial') +
+          (S().rol() === 'admin' && v.cotizacion ? ' · ' + esc(v.cotizacion) : '') +
           '</p><h3><button type="button" class="in-link" data-abrir="' +
           esc(v.id) +
           '">' +
@@ -1018,7 +1029,7 @@
         if (!lineas.length) return;
         var c = contactoProv(nombre);
         if (!c || !c.celular) {
-          alert('No hay WhatsApp de ' + nombre + '. Agrégalo en "Contactos de proveedores" (arriba en esta página).');
+          alert('No hay WhatsApp de ' + nombre + '. Agrégalo en "Contactos de proveedores" (al final de esta página).');
           return;
         }
         if (!window.confirm('Se enviará a ' + nombre + ' una orden de compra con ' + lineas.length + ' línea(s) y quedarán marcadas como pedidas. ¿Continuar?')) return;

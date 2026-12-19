@@ -86,7 +86,7 @@
             .join('\n') +
           '\n\nGracias. Reiki Energía Solar.';
         var url = (c && c.celular ? 'https://wa.me/' + c.celular : 'https://wa.me/') + '?text=' + encodeURIComponent(txt);
-        if (p === 'Por confirmar') return '<p class="pc-muted">' + items.length + ' equipo(s) sin proveedor: asígnalo en "Ver todo el expediente" → Equipos y proveedores.</p>';
+        if (p === 'Por confirmar') return '<p class="pc-muted">' + items.length + ' equipo(s) sin proveedor: asígnalo en "Ver toda la venta" → Equipos y proveedores.</p>';
         return (
           '<a class="btn seg-mini pc-wa' + (c && c.celular ? '' : ' pc-wa--sin') + '" target="_blank" rel="noopener" href="' + esc(url) + '"><i class="fab fa-whatsapp" aria-hidden="true"></i> Preguntar a ' + esc(p) + (c && c.nombre ? ' (' + esc(c.nombre.split(' ')[0]) + ')' : '') + ' · ' + items.length + ' equipo' + (items.length > 1 ? 's' : '') + '</a>' +
           (c && c.celular ? '' : ' <small class="pc-muted">sin número: agrégalo en Por comprar → Contactos de proveedores</small>')
@@ -249,7 +249,7 @@
             : '<small class="pc-muted">Sin WhatsApp de ' + esc(p) + ': agrégalo en Por comprar → Contactos de proveedores.</small>') +
           ' <button type="button" class="btn btn-primary seg-mini" data-disp-todo="' + esc(p) + '"' + (sug.length ? '' : ' disabled title="Este proveedor no tiene bodega registrada"') + '>✓ Tiene todo</button>';
       }
-      if (p === 'Por confirmar') acciones = '<small class="pc-muted">Asigna el proveedor en "Ver todo el expediente" → Equipos y proveedores.</small>';
+      if (p === 'Por confirmar') acciones = '<small class="pc-muted">Asigna el proveedor en "Ver toda la venta" → Equipos y proveedores.</small>';
       var lineas = filas.map(function (f) {
         var it = f.it;
         var idx = f.idx;
@@ -324,13 +324,13 @@
       '</nav>';
     var estadoTxt = { pendiente: 'Pendiente', en_curso: 'En curso', hecho: 'Hecha', no_aplica: 'No aplica' }[et.estado] || et.estado;
     var card =
-      '<div class="car-card"><p class="modal-kicker">Etapa ' + (idx + 1) + ' de ' + etapas.length + ' · <span class="car-estado">' + esc(estadoTxt) + '</span></p><h3>' + esc(et.label) + '</h3><p class="pc-muted">' + esc(et.ayuda || '') + '</p><div data-car-extra></div></div>';
+      '<div class="car-card"><p class="modal-kicker">Etapa ' + (idx + 1) + ' de ' + etapas.length + ' · <span class="car-estado">' + esc(estadoTxt) + '</span></p><h3>' + esc(et.label) + '</h3><p class="pc-muted">' + esc(et.ayuda || (S().ayudaEtapa ? S().ayudaEtapa(e.tipo, et.key) : '')) + '</p><div data-car-extra></div></div>';
     var botones =
       '<div class="car-botones"><button type="button" class="btn btn-ghost seg-mini" data-car-ant' + (idx === 0 ? ' disabled' : '') + '>← Anterior</button>' +
       '<span>' +
       (abierta(et) ? '<button type="button" class="btn btn-primary seg-mini" data-car-hecha>Marcar hecha y seguir →</button> ' : '') +
       '<button type="button" class="btn btn-secondary seg-mini" data-car-sig' + (idx === etapas.length - 1 ? ' disabled' : '') + '>Siguiente →</button></span></div>' +
-      '<p><button type="button" class="btn btn-ghost seg-mini" data-car-todo>' + (v.todo ? 'Ver por etapas' : 'Ver todo el expediente') + '</button></p>';
+      '<p><button type="button" class="btn btn-ghost seg-mini" data-car-todo>' + (v.todo ? 'Ver por etapas' : 'Ver toda la venta') + '</button></p>';
 
     var callout = body.querySelector('.seg-callout');
     var wrap = document.createElement('div');
@@ -338,11 +338,15 @@
     wrap.innerHTML = nav + card + botones;
     if (callout) callout.replaceWith(wrap);
     else body.insertBefore(wrap, body.firstChild.nextSibling);
+    // Con muchas etapas la barra se desplaza: dejar siempre a la vista la actual
+    var barra = wrap.querySelector('.car-nav');
+    var actual = wrap.querySelector('.car-chip--actual');
+    if (barra && actual) barra.scrollLeft = actual.offsetLeft - barra.offsetLeft - (barra.clientWidth - actual.offsetWidth) / 2;
 
     // Mostrar solo lo que la etapa necesita
     if (!v.todo) {
       Array.prototype.forEach.call(body.children, function (n) {
-        if (n === wrap || n.classList.contains('modal-kicker') || n.id === 'seg-modal-title' || n.classList.contains('modal-when')) return;
+        if (n === wrap || n.classList.contains('seg-paso-box') || n.classList.contains('modal-kicker') || n.id === 'seg-modal-title' || n.classList.contains('modal-when')) return;
         if (n.hasAttribute('data-pasos-etapas')) {
           // Solo el renglón de la etapa actual (estado, nota, fecha para el cliente)
           n.querySelector('h3').textContent = 'Estado y nota de la etapa';
@@ -464,6 +468,7 @@
         if (!sel) return;
         vista[e.id] = { key: et.key, estado: et.estado, todo: v.todo };
         bh.disabled = true;
+        sel.addEventListener('cancelado', function () { bh.disabled = false; }, { once: true });
         sel.value = 'hecho';
         sel.dispatchEvent(new Event('change'));
       });

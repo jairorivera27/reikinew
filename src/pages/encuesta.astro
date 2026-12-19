@@ -83,6 +83,7 @@
         var t = q.get('t') || '';
         var api = '/api/encuesta?id=' + encodeURIComponent(id) + '&t=' + encodeURIComponent(t);
         var estado = { nps: null, calif: {} };
+        var resena = '';
         var $ = function (x) { return document.getElementById(x); };
         function mostrar(htmlTxt) {
           $('cargando').hidden = true;
@@ -93,12 +94,16 @@
           window.scrollTo(0, 0);
         }
         function gracias() {
-          mostrar('<div class="gracias"><div class="icono">☀️</div><h1>¡Gracias por tu opinión!</h1><p>La leemos personalmente para seguir mejorando. Si necesitas algo, escríbenos por <a href="https://wa.me/573004052638" style="color:#6b2181">WhatsApp</a>.</p></div>');
+          var google = /^https:\/\//.test(resena)
+            ? '<p>¿Nos dejas también una reseña en Google? Le ayuda a otras personas a decidir.</p><p><a class="enviar" style="display:block;text-align:center;text-decoration:none" href="' + resena.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">Dejar una reseña en Google</a></p>'
+            : '';
+          mostrar('<div class="gracias"><div class="icono">☀️</div><h1>¡Gracias por tu opinión!</h1>' + google + '<p>La leemos personalmente para seguir mejorando. Si necesitas algo, escríbenos por <a href="https://wa.me/573004052638" style="color:#6b2181">WhatsApp</a>.</p></div>');
         }
         fetch(api)
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (!j.ok) return mostrar('<p>' + (j.error || 'No pudimos abrir la encuesta.') + '</p>');
+            resena = j.resena || '';
             if (j.respondida) return gracias();
             $('saludo').textContent = j.nombre ? 'Hola ' + j.nombre + ', ¿cómo fue tu experiencia?' : '¿Cómo fue su experiencia con nosotros?';
             $('ref').textContent = j.referencia;

@@ -6,6 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
+import { urlResena } from './resenas.js';
+import { refPedido } from './pedido.js';
 
 const MORADO = '#5b1f73';
 const GRIS = '#555555';
@@ -32,6 +34,19 @@ const fechaCorta = (iso) => {
   return d.replace(/-/g, '/');
 };
 
+/** QR para la reseña en Google (null si no hay enlace configurado o si algo falla: la guía sale igual). */
+async function qrResena(exp) {
+  const url = urlResena(exp.id, 'guia');
+  if (!url) return null;
+  try {
+    const QRCode = (await import('qrcode')).default;
+    return await QRCode.toBuffer(url, { margin: 1, width: 300, errorCorrectionLevel: 'M' });
+  } catch (err) {
+    console.warn('[guia-reiki] qr', err?.message || err);
+    return null;
+  }
+}
+
 /** Número GD-ddmmaa-nnn tomado de la cotización (CT-271026-006 → GD-271026-006); si no, de la venta. */
 export function numeroGuiaReiki(exp, idx = 0) {
   const cot = String(exp.cotizacion?.numero || '');
@@ -45,7 +60,8 @@ export function numeroGuiaReiki(exp, idx = 0) {
  * @param despacho { guia, transportadora, bodegaPublica, ciudadOrigen, items:[idx], fecha, paquetes:[{peso,cantidad}] }
  * @returns Promise<Buffer>
  */
-export function pdfGuiaReiki(exp, despacho = {}, idx = 0) {
+export async function pdfGuiaReiki(exp, despacho = {}, idx = 0) {
+  const qr = await qrResena(exp);
   const em = leerEmpresa();
   const cl = exp.cliente || {};
   const items = (exp.items || []).filter((it, i) => (despacho.items && despacho.items.length ? despacho.items.includes(i) : true) && it.compra?.estado !== 'no_aplica' && !/env[ií]o/i.test(it.nombre) && it.sku !== 'ENVIO');
@@ -77,7 +93,7 @@ export function pdfGuiaReiki(exp, despacho = {}, idx = 0) {
     doc.fontSize(13).text(numero, x0 + W - 200, y + 14, { width: 200, align: 'right' });
     doc.font('Helvetica').fontSize(8.5).fillColor(GRIS)
       .text('Despacho de equipos', x0 + W - 200, y + 32, { width: 200, align: 'right' })
-      .text(`Pedido ${exp.cotizacion?.numero || exp.id}${exp.factura?.numero ? ' · Factura ' + exp.factura.numero : ''}`, x0 + W - 200, y + 43, { width: 200, align: 'right' });
+      .text(`Pedido ${refPedido(exp)}${exp.factura?.numero ? ' · Factura ' + exp.factura.numero : ''}`, x0 + W - 200, y + 43, { width: 200, align: 'right' });
     y += 70;
 
     const caja = (x, yy, w, h) => doc.roundedRect(x, yy, w, h, 6).lineWidth(0.8).strokeColor('#bbbbbb').stroke();
@@ -109,9 +125,16 @@ export function pdfGuiaReiki(exp, despacho = {}, idx = 0) {
     campo(xa + c1 / 2 + 4, y, c1 / 2 - 4, 'KG / PESO', despacho.peso ? `${despacho.peso} kg` : '—', 48);
     y += 60;
 
-    doc.font('Helvetica-Bold').fontSize(9).fillColor('#222').text(`OBSERVACIONES: Pedido empacado y con guía${origen ? ', sale desde ' + origen : ''} hacia ${String(cl.ciudad || '').split(',')[0] || 'el destino'}.`, x0, y, { width: W });
+    // Reseña en Google (solo si el enlace está configurado): QR a la derecha de las observaciones
+    const wo = qr ? W - 190 : W;
+    if (qr) {
+      doc.image(qr, x0 + W - 48, y - 6, { width: 48 });
+      doc.font('Helvetica-Bold').fontSize(8).fillColor(MORADO).text('¿Cómo le fue con su pedido?', x0 + W - 180, y + 4, { width: 126, align: 'right' });
+      doc.font('Helvetica').fontSize(7.5).fillColor(GRIS).text('Escanee y déjenos su reseña en Google', x0 + W - 180, y + 15, { width: 126, align: 'right' });
+    }
+    doc.font('Helvetica-Bold').fontSize(9).fillColor('#222').text(`OBSERVACIONES: Pedido empacado y con guía${origen ? ', sale desde ' + origen : ''} hacia ${String(cl.ciudad || '').split(',')[0] || 'el destino'}.`, x0, y, { width: wo });
     y += 16;
-    doc.font('Helvetica').fontSize(9).fillColor('#333').text('La transportadora se comunicará con usted cuando el pedido esté enrutado para entregárselo.', x0, y, { width: W });
+    doc.font('Helvetica').fontSize(9).fillColor('#333').text('La transportadora se comunicará con usted cuando el pedido esté enrutado para entregárselo.', x0, Math.max(y, doc.y + 1), { width: wo });
     y += 34;
     const fw = (W - 32) / 3;
     ['FIRMA Y SELLO DEL REMITENTE', 'FIRMA, NOMBRE Y CÉDULA DE QUIEN RECIBE', `FACTURA REMITENTE: ${exp.factura?.numero || '—'}`].forEach((t, i) => {

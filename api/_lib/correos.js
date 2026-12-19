@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
 import { urlEncuesta } from './encuestas.js';
+import { urlResena, enlaceGoogle } from './resenas.js';
 
 let empresaCache = null;
 function empresa() {
@@ -37,6 +38,13 @@ function empresa() {
   }
   return empresaCache;
 }
+
+/** Reseña en Google: se invita a todos los clientes, sin premios ni sugerir la nota. Vacío si no hay enlace configurado. */
+const parrafoResena = () => (enlaceGoogle() ? ['Y si quieres, cuéntalo también en Google: le ayuda a otras personas a decidir.'] : []);
+const botonResena = (e, via = 'correo') => {
+  const url = urlResena(e.id, via);
+  return url ? { texto: 'Dejar una reseña en Google', url, claro: true } : null;
+};
 
 const cop = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO');
 
@@ -118,8 +126,10 @@ export const CORREOS = {
         'Confirmamos la entrega de tu pedido. ¡Gracias por confiar en Reiki Energía Solar!',
         'Si necesitas apoyo con la instalación, configuración o garantía de tus equipos, responde este correo o escríbenos por WhatsApp.',
         'Queremos mejorar cada día: ¿nos regalas 2 minutos para contarnos cómo fue tu experiencia con nosotros?',
+        ...parrafoResena(),
       ],
       boton: (e) => ({ texto: 'Responder la encuesta (2 minutos)', url: urlEncuesta(e.id) }),
+      boton2: (e) => botonResena(e),
       encuesta: true,
     },
     'factura:hecho': {
@@ -199,8 +209,10 @@ export const CORREOS = {
         'Hicimos la entrega final de tu sistema: manuales, garantías y acta de entrega.',
         'Recuerda limpiar los paneles con agua (sin químicos) cuando notes polvo acumulado y revisar la app de monitoreo. Ante cualquier novedad, escríbenos.',
         'Queremos mejorar cada día: ¿nos regalas 2 minutos para contarnos cómo fue tu experiencia con nosotros?',
+        ...parrafoResena(),
       ],
       boton: (e) => ({ texto: 'Responder la encuesta (2 minutos)', url: urlEncuesta(e.id) }),
+      boton2: (e) => botonResena(e),
       encuesta: true,
     },
   },
@@ -228,10 +240,11 @@ function esEmpresa(cl = {}) {
 }
 
 function botonHtml(b) {
+  if (Array.isArray(b)) return b.map(botonHtml).join('');
   if (!b || !b.url) return '';
   const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 6px"><tr><td style="background:#6b2181;border-radius:10px">
-<a href="${esc(b.url)}" style="display:inline-block;padding:13px 22px;color:#fff;font-weight:bold;text-decoration:none;font-size:15px">${esc(b.texto)}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:${b.claro ? '10px 0 6px' : '18px 0 6px'}"><tr><td style="background:${b.claro ? '#ffffff;border:1px solid #6b2181' : '#6b2181'};border-radius:10px">
+<a href="${esc(b.url)}" style="display:inline-block;padding:13px 22px;color:${b.claro ? '#6b2181' : '#fff'};font-weight:bold;text-decoration:none;font-size:15px">${esc(b.texto)}</a></td></tr></table>`;
 }
 
 function html(e, parrafos, boton) {
@@ -258,7 +271,7 @@ Puedes responder este correo para hablar con nosotros.
 function texto(e, parrafos, boton) {
   const em = empresa();
   const nombre = esEmpresa(e.cliente) ? '' : String(e.cliente?.nombre || '').split(' ')[0] || '';
-  const b = boton && boton.url ? ['', `${boton.texto}: ${boton.url}`] : [];
+  const b = [boton].flat().filter((x) => x && x.url).flatMap((x) => ['', `${x.texto}: ${x.url}`]);
   return [`Hola${nombre ? ' ' + nombre : ''},`, '', ...parrafos, ...b, '', `Referencia: ${ref(e)}`, '', `${em.razon_social} · WhatsApp ${em.telefono} · ${em.web}`].join('\n');
 }
 
@@ -426,7 +439,10 @@ export async function correoPorEtapa(exp, etapa, resumenExp) {
       }
     }
     const boton = regla.boton ? regla.boton(exp) : null;
-    res = await enviar({ to: exp.cliente.correo, subject: asunto, htmlBody: html(exp, parrafos, boton), textBody: texto(exp, parrafos, boton), attachments });
+    const boton2 = regla.boton2 ? regla.boton2(exp) : null;
+    const botones = [boton, boton2].filter(Boolean);
+    res = await enviar({ to: exp.cliente.correo, subject: asunto, htmlBody: html(exp, parrafos, botones), textBody: texto(exp, parrafos, botones), attachments });
+    if (res.ok && boton2) exp.resena = { ...(exp.resena || {}), pedidaAt: exp.resena?.pedidaAt || new Date().toISOString() };
     if (res.ok && regla.encuesta && boton?.url) exp.encuesta = { ...(exp.encuesta || {}), enviadaAt: new Date().toISOString(), via: clave };
   }
   exp.correos.unshift({
@@ -458,12 +474,31 @@ export async function enviarEncuesta(exp, { forzar = false } = {}) {
   const parrafos = [
     exp.tipo === 'proyecto' ? '¡Gracias por confiar en Reiki Energía Solar para tu proyecto!' : '¡Gracias por tu compra en Reiki Energía Solar!',
     'Queremos mejorar cada día y tu opinión es clave: ¿nos regalas 2 minutos para contarnos cómo fue tu experiencia?',
+    ...parrafoResena(),
   ];
-  const boton = { texto: 'Responder la encuesta (2 minutos)', url };
+  const boton2 = botonResena(exp);
+  const boton = [{ texto: 'Responder la encuesta (2 minutos)', url }, boton2].filter(Boolean);
   const res = await enviar({ to: exp.cliente.correo, subject: asunto, htmlBody: html(exp, parrafos, boton), textBody: texto(exp, parrafos, boton) });
   exp.correos = [{ clave: 'encuesta', etapa: 'Encuesta de satisfacción', para: exp.cliente.correo, asunto, estado: res.ok ? 'enviado' : 'no_enviado', motivo: res.ok ? '' : res.motivo, at: new Date().toISOString() }, ...(exp.correos || [])].slice(0, 50);
   if (res.ok) exp.encuesta = { ...(exp.encuesta || {}), enviadaAt: new Date().toISOString(), via: 'encuesta' };
+  if (res.ok && boton2) exp.resena = { ...(exp.resena || {}), pedidaAt: exp.resena?.pedidaAt || new Date().toISOString() };
   return { enviado: !!res.ok, motivo: res.ok ? '' : res.motivo };
+}
+
+/** Recordatorio único de la reseña en Google (5 días después de la entrega, si no abrió el enlace). No muta el expediente. */
+export async function enviarRecordatorioResena(exp) {
+  if (!exp.cliente?.correo || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(exp.cliente.correo)) return { enviado: false, motivo: 'el cliente no tiene correo' };
+  const boton = botonResena(exp, 'recordatorio');
+  if (!boton) return { enviado: false, motivo: 'falta el enlace de reseñas de Google' };
+  boton.claro = false;
+  const asunto = `¿Nos cuentas cómo te fue? — ${ref(exp)}`;
+  const parrafos = [
+    exp.tipo === 'proyecto' ? 'Hace unos días te entregamos tu sistema solar y esperamos que todo esté funcionando bien.' : 'Hace unos días recibiste tu pedido y esperamos que todo haya llegado bien.',
+    'Si tienes un minuto, cuéntanos en Google cómo fue tu experiencia: le ayuda a otras personas a decidir y a nosotros a mejorar.',
+    'Si algo no salió bien o necesitas ayuda, responde este correo y lo revisamos. No te enviaremos más recordatorios.',
+  ];
+  const res = await enviar({ to: exp.cliente.correo, subject: asunto, htmlBody: html(exp, parrafos, boton), textBody: texto(exp, parrafos, boton) });
+  return { enviado: !!res.ok, motivo: res.ok ? '' : res.motivo, asunto, para: exp.cliente.correo };
 }
 
 /** Cuerpo libre (texto plano) → HTML con la misma plantilla de Reiki. Respeta párrafos, viñetas y saltos de línea. */

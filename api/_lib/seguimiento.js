@@ -6,6 +6,7 @@
 import { getRedis, waKey } from './whatsapp-redis.js';
 import { proveedorDeItem } from './proveedores.js';
 import { correoLibre, correoPorEtapa } from './correos.js';
+import { numeroDePedido, pedidoDe, refPedido } from './pedido.js';
 import { listRecentCheckoutOrders } from './checkout-order-store.js';
 import { ajustarPlantillaFactura, asegurarContacto, crearBorrador, leerFactura, registrarPago, repararUnidadesFactura, urlFactura } from './alegra.js';
 
@@ -226,6 +227,14 @@ function pushHist(exp, by, texto) {
 
 async function persist(exp) {
   exp.updatedAt = nowIso();
+  // Comercial terminó su parte: la venta pasa a Compras con su número de pedido (una sola vez)
+  if (!exp.pedido?.numero) {
+    const p = pedidoDe(exp);
+    if (p) {
+      exp.pedido = { numero: p.numero, at: nowIso() };
+      pushHist(exp, 'sistema', `Pedido ${p.numero} generado: la venta pasa a Compras y logística.`);
+    }
+  }
   memExp.set(exp.id, exp);
   const redis = getRedis();
   if (redis) {
@@ -375,6 +384,18 @@ export async function updateEtapa(id, key, { estado, nota, fechaCliente } = {}, 
   // Si solo se agregó la fecha a una etapa ya marcada, reintenta su correo
   if (fechaCliente && !estado) antes[e.key] = '';
   await notificarCambios(exp, antes, by);
+  return persist(exp);
+}
+
+/** Comercial pasa la venta a Compras antes de cerrar todas sus etapas (p. ej. la factura se emite después). */
+export async function pasarACompras(id, by = 'panel') {
+  const exp = await getExpediente(id);
+  if (!exp) return null;
+  if (exp.estado !== 'activo') throw new Error('La venta no está activa.');
+  if (!exp.pedido?.numero) {
+    exp.pedido = { numero: numeroDePedido(exp), at: nowIso(), por: str(by, 40) };
+    pushHist(exp, by, `Pedido ${exp.pedido.numero} generado: se pasó a Compras y logística antes de cerrar todas las etapas de Comercial.`);
+  }
   return persist(exp);
 }
 
@@ -864,6 +885,43 @@ export async function guardarEncuesta(id, body = {}) {
   return persist(exp);
 }
 
+/** El cliente abrió el enlace de la reseña de Google (solo se anota la primera vez). */
+export async function marcarResenaAbierta(id, via = '') {
+  const exp = await getExpediente(id);
+  if (!exp || exp.resena?.abiertaAt) return null;
+  exp.resena = { ...(exp.resena || {}), abiertaAt: nowIso(), via: str(via, 20) };
+  pushHist(exp, 'cliente', 'Abrió el enlace para dejar la reseña en Google.');
+  return persist(exp);
+}
+
+/** La asesora pidió la reseña por WhatsApp desde el panel. */
+export async function marcarResenaWhatsapp(id, by = 'panel') {
+  const exp = await getExpediente(id);
+  if (!exp) return null;
+  exp.resena = { ...(exp.resena || {}), whatsappAt: nowIso(), whatsappPor: str(by, 40) };
+  pushHist(exp, by, 'Reseña de Google pedida por WhatsApp.');
+  return persist(exp);
+}
+
+/** Recordatorio único de la reseña (lo corre la revisión programada de guías). */
+export async function recordatoriosResena() {
+  const { recordarResenas } = await import('./resenas.js');
+  const { enviarRecordatorioResena } = await import('./correos.js');
+  return recordarResenas({
+    listar: listExpedientes,
+    enviar: enviarRecordatorioResena,
+    guardar: async (id, r) => {
+      const exp = await getExpediente(id);
+      if (!exp) return;
+      // Se marca aunque falle: es un solo intento, para no insistirle a nadie.
+      exp.resena = { ...(exp.resena || {}), recordatorioAt: nowIso(), recordatorioOk: !!r.enviado };
+      exp.correos = [{ clave: 'resena:recordatorio', etapa: 'Recordatorio de reseña en Google', para: r.para || '', asunto: r.asunto || '', estado: r.enviado ? 'enviado' : 'no_enviado', motivo: r.motivo || '', at: nowIso() }, ...(exp.correos || [])].slice(0, 50);
+      pushHist(exp, 'sistema', r.enviado ? 'Recordatorio de reseña en Google enviado al cliente.' : `Recordatorio de reseña no enviado: ${r.motivo}`);
+      await persist(exp);
+    },
+  });
+}
+
 /** Encuesta desde el panel: reenviar al cliente o marcar que ya se contactó a un cliente insatisfecho. */
 export async function accionEncuesta(id, accion, by = 'panel', nota = '') {
   const exp = await getExpediente(id);
@@ -1284,7 +1342,7 @@ export async function despacharVentaEnvia(id, { bodegaId, paquetes, carrier, ser
   if (entorno === 'produccion' && exp.cliente?.celular && exp.correosActivos !== false) {
     try {
       const { avisoEnvioWhatsApp } = await import('./whatsapp.js');
-      const out = await avisoEnvioWhatsApp({ celular: exp.cliente.celular, nombre: String(exp.cliente.nombre || '').split(' ')[0], pedido: exp.cotizacion?.numero || exp.id, novedad: `tu pedido está empacado y ya tiene guía de ${transportadora}. Te avisaremos por aquí cuando la transportadora lo recoja y en cada movimiento.`, guia: g.guia });
+      const out = await avisoEnvioWhatsApp({ celular: exp.cliente.celular, nombre: String(exp.cliente.nombre || '').split(' ')[0], pedido: refPedido(exp), novedad: `tu pedido está empacado y ya tiene guía de ${transportadora}. Te avisaremos por aquí cuando la transportadora lo recoja y en cada movimiento.`, guia: g.guia });
       const e3 = await getExpediente(id);
       pushHist(e3, by, out.ok ? `WhatsApp al cliente (${out.metodo}): guía ${g.guia} generada.` : `WhatsApp al cliente no enviado (guía ${g.guia}): ${out.motivo}`);
       await persist(e3);
@@ -1486,7 +1544,7 @@ export async function revisarGuias(by = 'claude', { avisarClientes = true } = {}
       for (const w of wa) {
         try {
           const { avisoEnvioWhatsApp } = await import('./whatsapp.js');
-          const out = await avisoEnvioWhatsApp({ celular: exp.cliente.celular, nombre: String(exp.cliente.nombre || '').split(' ')[0], pedido: exp.cotizacion?.numero || exp.id, novedad: w.novedad, guia: w.guia });
+          const out = await avisoEnvioWhatsApp({ celular: exp.cliente.celular, nombre: String(exp.cliente.nombre || '').split(' ')[0], pedido: refPedido(exp), novedad: w.novedad, guia: w.guia });
           pushHist(exp, by, out.ok ? `WhatsApp al cliente (${out.metodo}) · guía ${w.guia}: ${w.novedad}` : `WhatsApp al cliente no enviado (guía ${w.guia}): ${out.motivo}`);
         } catch (err) {
           console.warn('[seguimiento] whatsapp envío', err?.message || err);

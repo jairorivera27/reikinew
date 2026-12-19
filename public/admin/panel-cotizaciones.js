@@ -453,12 +453,17 @@
     });
   }
 
+  /** Firma de los correos: la persona que está en el panel, o el equipo comercial si la cuenta es genérica. */
+  function firmaCorreo() {
+    var n = S().firma ? S().firma() : '';
+    return (n ? n + '\nAsesor comercial' : 'Equipo comercial') + ' · Reiki Energía Solar S.A.S.\n+57 300 405 2638 · info@reikisolar.com.co\nwww.reikisolar.com.co';
+  }
   function plantilla(c, tipo) {
     var n = primerNombre(c);
     var saludo = 'Buen día' + (n ? ', ' + n : '') + ':';
     var desc = c.descripcion && c.descripcion.length < 140 && !/generada por el cliente/i.test(c.descripcion) ? ' (' + c.descripcion + ')' : '';
     var firma =
-      '\n\nCordialmente,\n\nAlexander Rivera\nAsesor comercial · Reiki Energía Solar S.A.S.\n+57 300 405 2638 · info@reikisolar.com.co\nwww.reikisolar.com.co';
+      '\n\nCordialmente,\n\n' + firmaCorreo();
     if (tipo === 'seguimiento') {
       var env = c.resumen.ultimoEnvio ? ' el ' + fLarga(c.resumen.ultimoEnvio) : '';
       return {
@@ -533,10 +538,10 @@
         ? ' Para registrar su proyecto, programar la visita técnica y emitir la factura electrónica, por favor ' + (wa ? 'compártanos' : 'envíenos') + ':'
         : ' Para registrar su pedido, despacharlo y emitir la factura electrónica, por favor ' + (wa ? 'compártanos' : 'envíenos') + ':');
     var cierre = wa
-      ? 'Apenas los tengamos le confirmamos ' + (c.tipo === 'proyecto' ? 'la fecha de la visita técnica' : 'el despacho') + '. ¡Gracias! ☀️\n\nAlexander Rivera – Reiki Energía Solar'
+      ? 'Apenas los tengamos le confirmamos ' + (c.tipo === 'proyecto' ? 'la fecha de la visita técnica' : 'el despacho') + '. ¡Gracias! ☀️\n\n' + (S().firma && S().firma() ? S().firma() + ' – ' : '') + 'Reiki Energía Solar'
       : 'Puede responder este correo con la información y los adjuntos. Apenas la recibamos le confirmamos ' +
         (c.tipo === 'proyecto' ? 'la fecha de la visita técnica' : 'el despacho') +
-        '.\n\nCordialmente,\n\nAlexander Rivera\nAsesor comercial · Reiki Energía Solar S.A.S.\n+57 300 405 2638 · info@reikisolar.com.co\nwww.reikisolar.com.co';
+        '.\n\nCordialmente,\n\n' + firmaCorreo();
     if (!lineas.length) return '';
     return intro + '\n\n' + lineas.join('\n') + '\n\n' + cierre;
   }
@@ -549,7 +554,7 @@
     var txt =
       'Hola' +
       (n ? ' ' + n : '') +
-      ', le saluda Alexander de Reiki Energía Solar. ' +
+      (S().firma && S().firma() ? ', le saluda ' + S().firma().split(' ')[0] + ' de Reiki Energía Solar. ' : ', le escribimos de Reiki Energía Solar. ') +
       (c.estado === 'por_enviar'
         ? 'Le comparto la cotización ' + (c.numero || c.id) + ' por ' + cop(c.total) + '.' + (c.pdfUrl ? ' Puede verla aquí: ' + c.pdfUrl : '')
         : '¿Pudo revisar la cotización ' + (c.numero || c.id) + ' por ' + cop(c.total) + '? Quedo atento a sus comentarios o a cualquier ajuste.');
@@ -751,8 +756,8 @@
     if (p === 'aceptar') {
       return (
         '<div class="modal-block ct-panel"><h3>Marcar como aceptada</h3><p>Se crea la venta en <b>' +
-        (c.tipo === 'proyecto' ? 'Proyectos' : 'Compras en tienda') +
-        '</b> con el cliente, los ítems y el total de la cotización, y sus equipos pasan a <b>Por comprar</b>.' +
+        (c.tipo === 'proyecto' ? 'Proyectos' : 'Ventas de equipos') +
+        '</b> con el cliente, los ítems y el total de la cotización, y cuando cierres datos, pago y factura se genera el número de pedido para Compras.' +
         (c.cliente && c.cliente.correo ? '' : ' <b>Ojo:</b> el cliente no tiene correo registrado; no recibirá los avisos de la venta hasta que lo agregues.') +
         '</p>' +
         (c.cliente && c.cliente.correo

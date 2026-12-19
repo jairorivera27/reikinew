@@ -17,7 +17,7 @@ export const ETAPAS_COMPRAS = new Set([
   'logistica',
 ]);
 
-const AMBOS = ['list', 'get', 'yo', 'save', 'etapa', 'correo', 'envia-estado', 'envia-tarifa', 'envia-cajas'];
+const AMBOS = ['list', 'get', 'yo', 'save', 'etapa', 'correo', 'envia-estado', 'envia-tarifa', 'envia-cajas', 'resena'];
 
 const COMERCIAL = [
   ...AMBOS,
@@ -41,6 +41,7 @@ const COMERCIAL = [
   'alegra-sync',
   'alegra-pendientes',
   'factura-auto',
+  'pasar-compras',
   'encuestas',
   'encuesta-accion',
   'fv-list',

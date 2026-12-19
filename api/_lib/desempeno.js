@@ -13,6 +13,7 @@ import { bodegaDeItem, fechaAprobacion, listExpedientes, resumen, sincronizarPed
 import { listCotizaciones, resumenCot } from './cotizaciones.js';
 import { leerContactos } from './proveedores-contactos.js';
 import { leerBodegas } from './envia.js';
+import { pedidoDe, faltaParaCompras } from './pedido.js';
 
 const ALEGRA_KEY = waKey('metricas', 'alegra');
 let alegraMem = globalThis.__reikiAlegraSnap || null;
@@ -224,14 +225,21 @@ function pagoListo(e, r) {
 const valido = (e) => e.estado !== 'cancelado' && !/^PRUEBA/i.test(e.titulo || '');
 
 /* ---------- Por comprar ---------- */
-export async function comprasPendientes({ todos = false } = {}) {
+export async function comprasPendientes({ todos = false, soloPedidos = false } = {}) {
   await sincronizarPedidosWeb();
   const cat = await catalogo();
   const bodegasDespacho = await leerBodegas();
   const exps = (await listExpedientes()).filter((e) => e.estado === 'activo' && valido(e));
   const ventas = [];
+  const enComercial = [];
   const porProveedor = {};
   for (const e of exps) {
+    // Compras trabaja solo lo que Comercial ya le pasó (tiene número de pedido); lo demás se lista aparte
+    const pedido = pedidoDe(e);
+    if (!pedido) {
+      enComercial.push({ id: e.id, titulo: e.titulo, falta: faltaParaCompras(e).map((x) => x.label) });
+      if (soloPedidos) continue;
+    }
     const r = resumen(e);
     const pago = pagoListo(e, r);
     const primerPago = (e.pagos || [])
@@ -280,6 +288,8 @@ export async function comprasPendientes({ todos = false } = {}) {
       correo: e.cliente?.correo || '',
       direccion: e.cliente?.direccion || '',
       cotizacion: e.cotizacion?.numero || '',
+      pedido: pedido?.numero || '',
+      pedidoAt: pedido?.at || null,
       aprobada: fechaAprobacion(e),
       pago,
       pagado: r.pagado,
@@ -293,6 +303,7 @@ export async function comprasPendientes({ todos = false } = {}) {
   ventas.sort((a, b) => orden[a.pago] - orden[b.pago] || String(a.aprobada).localeCompare(String(b.aprobada)));
   return {
     ventas,
+    enComercial,
     porProveedor: Object.values(porProveedor).sort((a, b) => b.porPedir - a.porPedir),
     estados: ESTADOS_EQUIPO,
     contactos: await leerContactos(),

@@ -46,6 +46,7 @@
 import { adminAuthOk, adminActor, readJsonBody, rolDe } from '../admin-auth.js';
 import { guardarUsuarios, iniciarSesion, leerUsuarios, listarUsuarios } from '../usuarios.js';
 import { puede, puedeEtapa, filtrarGuardado, vistaExpediente } from '../permisos.js';
+import { pedidoDe, faltaParaCompras } from '../pedido.js';
 
 /** Comercial: las respuestas salen sin costos de proveedor, margen ni tareas de Compras. */
 function filtrarParaComercial(res) {
@@ -137,7 +138,7 @@ function query(req) {
 }
 
 function conResumen(e) {
-  return { ...e, resumen: resumen(e) };
+  return { ...e, resumen: resumen(e), pedido: pedidoDe(e), faltaCompras: faltaParaCompras(e) };
 }
 
 
@@ -234,6 +235,14 @@ export default async function handler(req, res) {
         const e = await getExpediente(q.id);
         return e ? send(res, 200, { ok: true, expediente: conResumen(e) }) : send(res, 404, { ok: false, error: 'No existe.' });
       }
+      if (op === 'resena') {
+        // Pedir la reseña de Google por WhatsApp: enlace y mensaje listos (null si aún no se entregó o no hay enlace)
+        const e = await getExpediente(q.id);
+        if (!e) return send(res, 404, { ok: false, error: 'No existe.' });
+        const { enlaceGoogle, entregado, mensajeWhatsapp } = await import('../resenas.js');
+        const activo = Boolean(enlaceGoogle()) && entregado(e);
+        return send(res, 200, { ok: true, activo, mensaje: activo ? mensajeWhatsapp(e) : '', resena: e.resena || {} });
+      }
       if (op === 'revision') {
         const a = await leerAlegra();
         return send(res, 200, { ok: true, ...(await revision(q.marcar === '1')), alegraActualizado: a ? a.guardado : null });
@@ -263,8 +272,13 @@ export default async function handler(req, res) {
       }
       if (op === 'inicio') return send(res, 200, { ok: true, ...(await calcularInicio()) });
       if (op === 'metas') return send(res, 200, { ok: true, ...(await calcularMetas()) });
-      if (op === 'compras') return send(res, 200, { ok: true, ...(await comprasPendientes({ todos: q.todos === '1' })) });
+      if (op === 'compras') return send(res, 200, { ok: true, ...(await comprasPendientes({ todos: q.todos === '1', soloPedidos: rol === 'compras' })) });
       if (op === 'desempeno') return send(res, 200, { ok: true, ...(await calcularDesempeno()) });
+      if (op === 'encuestas') {
+        if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
+        const { resumenEncuestas } = await import('../encuestas.js');
+        return send(res, 200, { ok: true, ...resumenEncuestas(await listExpedientes()) });
+      }
       if (op === 'equipos') return send(res, 200, { ok: true, ...(await equiposComprometidos()) });
       if (op === 'fv-list') {
         if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
@@ -362,7 +376,7 @@ export default async function handler(req, res) {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       const exp = await proveedorItem(body.id, body.idx, { agotado: !!body.agotado, proveedor: body.proveedor }, by);
       if (!exp) return send(res, 404, { ok: false, error: 'No existe.' });
-      return send(res, 200, { ok: true, expediente: { ...exp, resumen: resumen(exp) } });
+      return send(res, 200, { ok: true, expediente: conResumen(exp) });
     }
     if (op === 'disp-info') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
@@ -377,7 +391,7 @@ export default async function handler(req, res) {
         const m = await import('../seguimiento.js');
         const exp = op === 'prov-consultado' ? await m.marcarConsultaProveedor(body.id, body.proveedor, by) : await m.confirmarProveedorTodo(body.id, body.proveedor, body.bodegaId, by);
         if (!exp) return send(res, 404, { ok: false, error: 'No existe.' });
-        return send(res, 200, { ok: true, expediente: { ...exp, resumen: resumen(exp) } });
+        return send(res, 200, { ok: true, expediente: conResumen(exp) });
       } catch (err) {
         return send(res, 400, { ok: false, error: String(err?.message || err) });
       }
@@ -386,7 +400,7 @@ export default async function handler(req, res) {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       const exp = await asignarBodegaItem(body.id, body.idx, body.bodegaId, by);
       if (!exp) return send(res, 404, { ok: false, error: 'No existe.' });
-      return send(res, 200, { ok: true, expediente: { ...exp, resumen: resumen(exp) } });
+      return send(res, 200, { ok: true, expediente: conResumen(exp) });
     }
     if (op === 'envia-cotizar') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
@@ -401,7 +415,7 @@ export default async function handler(req, res) {
       if (!body.carrier) return send(res, 400, { ok: false, error: 'Escoge una transportadora.' });
       try {
         const r = await despacharVentaEnvia(body.id, { bodegaId: body.bodegaId, paquetes: body.paquetes, carrier: body.carrier, service: body.service, recogida: body.recogida, items: body.items, forzar: !!body.forzar, sucursal: body.sucursal || '', sucursalOrigen: body.sucursalOrigen || '' }, by);
-        return send(res, 200, { ok: true, guia: r.guia, recogida: r.recogida, bodegasPendientes: r.bodegasPendientes, expediente: { ...r.exp, resumen: resumen(r.exp) } });
+        return send(res, 200, { ok: true, guia: r.guia, recogida: r.recogida, bodegasPendientes: r.bodegasPendientes, expediente: conResumen(r.exp) });
       } catch (err) {
         return send(res, 400, { ok: false, error: err.message });
       }
@@ -467,7 +481,7 @@ export default async function handler(req, res) {
         for (const e of await listExpedientes()) {
           if (e.estado !== 'activo' && !q) continue;
           const ds = e.envio?.despachos || [];
-          const txt = [e.id, e.cliente?.nombre, e.cotizacion?.numero, ...ds.flatMap((d) => [d.guia, ...(d.guiasCajas || [])])].join(' ').toLowerCase();
+          const txt = [e.id, e.cliente?.nombre, e.cotizacion?.numero, pedidoDe(e)?.numero, ...ds.flatMap((d) => [d.guia, ...(d.guiasCajas || [])])].join(' ').toLowerCase();
           if (q && !txt.includes(q)) continue;
           const pendiente = (e.etapas || []).find((x) => x.estado !== 'hecho' && x.estado !== 'no_aplica');
           out.push({
@@ -481,6 +495,7 @@ export default async function handler(req, res) {
             contacto: e.cliente?.contacto,
             correo: e.cliente?.correo,
             cotizacion: e.cotizacion?.numero,
+            pedido: pedidoDe(e)?.numero || null,
             creada: e.createdAt,
             siguienteEtapa: pendiente ? pendiente.label : 'completa',
             equipos: (e.items || []).filter((it) => (it.compra || {}).estado !== 'no_aplica').map((it) => ({ nombre: it.nombre, sku: it.sku, cantidad: it.cantidad, proveedor: it.proveedor, bodega: it.bodega, compra: (it.compra || {}).estado, agotadoEn: it.agotadoEn })),
@@ -529,7 +544,7 @@ export default async function handler(req, res) {
         if (body.id) {
           const r = await anularGuiaVenta(body.id, body.guia, { cancelarEnEnvia: body.cancelar !== false }, by);
           if (!r) return send(res, 404, { ok: false, error: 'No existe.' });
-          return send(res, 200, { ok: true, cancel: r.cancel, expediente: { ...r.exp, resumen: resumen(r.exp) } });
+          return send(res, 200, { ok: true, cancel: r.cancel, expediente: conResumen(r.exp) });
         }
         const { cancelarGuia } = await import('../envia.js');
         return send(res, 200, { ok: true, cancel: await cancelarGuia(body.carrier, body.guia) });
@@ -540,7 +555,7 @@ export default async function handler(req, res) {
     if (op === 'envia-rastrear') {
       if (body.id) {
         const r = await rastrearVentaEnvia(body.id, by);
-        return send(res, 200, { ok: true, rastreo: r?.rastreo || null, expediente: r?.exp ? { ...r.exp, resumen: resumen(r.exp) } : null });
+        return send(res, 200, { ok: true, rastreo: r?.rastreo || null, expediente: r?.exp ? conResumen(r.exp) : null });
       }
       // Revisión completa (cada 3 h desde la tarea programada): estados y reclamos.
       // Sin avisos automáticos de "Estado de tu envío" al cliente (Alexander los detuvo el 20/11/2026);
@@ -549,7 +564,10 @@ export default async function handler(req, res) {
       const rs = await revisarGuias(by, { avisarClientes: body.avisarClientes === true });
       // De paso: prefacturas en Alegra de las ventas que ya tienen datos y pago (reintenta las que fallaron)
       const facturas = await facturasPendientesAuto(by).catch((err) => [{ error: String(err?.message || err) }]);
-      return send(res, 200, { ok: true, facturas, resultados: rs.map((r) => ({ ...r, entregado: /deliver|entreg/i.test(r.estado || '') && !/out for/i.test(r.estado || '') })) });
+      // Y el recordatorio único de la reseña en Google (5 días después de la entrega)
+      const { recordatoriosResena } = await import('../seguimiento.js');
+      const resenas = await recordatoriosResena().catch((err) => ({ error: String(err?.message || err) }));
+      return send(res, 200, { ok: true, facturas, resenas, resultados: rs.map((r) => ({ ...r, entregado: /deliver|entreg/i.test(r.estado || '') && !/out for/i.test(r.estado || '') })) });
     }
     if (op === 'prov-catalogo') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
@@ -645,7 +663,7 @@ export default async function handler(req, res) {
         }
       }
       const exp = c.expedienteId ? await getExpediente(c.expedienteId) : null;
-      return send(res, 200, { ok: true, cotizacion: conResumenCot(c), expediente: exp ? { ...exp, resumen: resumen(exp) } : null, correo });
+      return send(res, 200, { ok: true, cotizacion: conResumenCot(c), expediente: exp ? conResumen(exp) : null, correo });
     }
     if (op === 'cot-seguimiento') {
       const c = await registrarSeguimiento(body.id, { canal: body.canal, nota: body.nota, proximo: body.proximo, resultado: body.resultado }, by);
@@ -659,7 +677,7 @@ export default async function handler(req, res) {
     if (op === 'alegra-borrador') {
       const r = await prepararFacturaAlegra(body.id, by);
       if (!r) return send(res, 404, { ok: false, error: 'No existe.' });
-      return send(res, 200, { ok: true, url: r.url, reutilizada: Boolean(r.reutilizada), yaEmitida: Boolean(r.yaEmitida), borrador: r.borrador || null, unidades: r.unidades || null, plantilla: r.plantilla || null, expediente: { ...r.exp, resumen: resumen(r.exp) } });
+      return send(res, 200, { ok: true, url: r.url, reutilizada: Boolean(r.reutilizada), yaEmitida: Boolean(r.yaEmitida), borrador: r.borrador || null, unidades: r.unidades || null, plantilla: r.plantilla || null, expediente: conResumen(r.exp) });
     }
     if (op === 'alegra-emitir') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
@@ -667,7 +685,7 @@ export default async function handler(req, res) {
         const { emitirFacturaAlegra } = await import('../seguimiento.js');
         const r = await emitirFacturaAlegra(body.id, by);
         if (!r) return send(res, 404, { ok: false, error: 'No existe.' });
-        return send(res, 200, { ok: true, factura: r.factura, pago: r.pago, expediente: { ...r.exp, resumen: resumen(r.exp) } });
+        return send(res, 200, { ok: true, factura: r.factura, pago: r.pago, expediente: conResumen(r.exp) });
       } catch (err) {
         return send(res, 400, { ok: false, error: String(err?.message || err) });
       }
@@ -714,6 +732,17 @@ export default async function handler(req, res) {
       if (!r) return send(res, 404, { ok: false, error: 'No existe.' });
       return send(res, 200, { ok: true, enviado: r.enviado, motivo: r.motivo });
     }
+    if (op === 'resena') {
+      if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
+      const { marcarResenaWhatsapp } = await import('../seguimiento.js');
+      return (await marcarResenaWhatsapp(body.id, by)) ? send(res, 200, { ok: true }) : send(res, 404, { ok: false, error: 'No existe.' });
+    }
+    if (op === 'pasar-compras') {
+      if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
+      const { pasarACompras } = await import('../seguimiento.js');
+      const e = await pasarACompras(body.id, by);
+      return e ? send(res, 200, { ok: true, expediente: conResumen(e) }) : send(res, 404, { ok: false, error: 'No existe.' });
+    }
     if (op === 'factura-auto') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       const { facturasPendientesAuto } = await import('../seguimiento.js');
@@ -723,7 +752,7 @@ export default async function handler(req, res) {
     if (op === 'alegra-sync') {
       const r = await sincronizarFacturaAlegra(body.id, by);
       if (!r) return send(res, 404, { ok: false, error: 'No existe.' });
-      return send(res, 200, { ok: true, factura: r.factura, pago: r.pago, expediente: { ...r.exp, resumen: resumen(r.exp) } });
+      return send(res, 200, { ok: true, factura: r.factura, pago: r.pago, expediente: conResumen(r.exp) });
     }
     if (op === 'correo-libre') {
       const adjuntos = (Array.isArray(body.adjuntos) ? body.adjuntos : []).slice(0, 6).map((x) => ({
