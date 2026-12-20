@@ -12,7 +12,7 @@ specifications:
 brand: "Deye"
 model: "SDM630-CT250"
 sku: "ING-ACC36"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: false

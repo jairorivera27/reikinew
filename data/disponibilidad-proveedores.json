@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-18 20:59",
+ "ultima_revision": "2026-12-19 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -641,62 +641,62 @@
   "cable-ac-trunk-hoymiles-12-10-awg-version-anterior": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "cable-de-conexion-hoymiles-hms-2-3-m": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "cable-de-conexion-troncal-hoymiles-hmt": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "cat-mayorista-155584ad7685": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "no-encontrado"
+   "consulta": "sin-revisar"
   },
   "cat-mayorista-5d8e08561d07": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "no-encontrado"
+   "consulta": "sin-revisar"
   },
   "cat-mayorista-eb335fe74372": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "no-encontrado"
+   "consulta": "sin-revisar"
   },
   "cat-mayorista-f2e0b9820012": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "no-encontrado"
+   "consulta": "sin-revisar"
   },
   "conector-de-extension-hoymiles-hmt": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "conector-de-terminal-de-cable-hoymiles-hmt": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "conector-hoymiles-hms": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "conector-troncal-hoymiles-hmt": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "conectores-mc4-te-connectivity-par": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "datalogger-deye-ls4g-3": {
    "stock": "disponible",
@@ -785,7 +785,7 @@
   },
   "deye-inversor-on-off-grid-15kw-sg01hp3-us-am2-trifasico-160-500v-550voc-con-modulo-de": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "deye-inversor-on-off-grid-30kw-trifasico-sun-30k-sg01hp3-us-bm4-208vac-500vdc-hv-500v": {
@@ -799,7 +799,7 @@
    "consulta": "ok"
   },
   "deye-medidor-con-ct-sdm630-mct-indirecta-series-eastron": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -841,7 +841,7 @@
   "dtu-hoymiles-dtu-pro-s-wifi-para-monitoreo-de-microinversores": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "dyness-bess-bf100-c100-358-4v-280ah-100kwh-6000-ciclos-80-w-1230kg": {
    "stock": "disponible",
@@ -1121,7 +1121,7 @@
   "gestor-de-energia-growatt-smart-energy-manager-sem-d": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "gospower-wifi-inversor-solar-plug-rwb1": {
    "stock": "disponible",
@@ -1141,17 +1141,17 @@
   "herramienta-de-desbloqueo-ac-trunk-hoymiles-version-anterior": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "inversor-on-grid-solis-50k-lv-5g-50-kw-trifasico-220-v": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "inversor-on-grid-solis-s6-gc3p30k04k-lv-nd-30-kw-trifasico": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "inversor-solar-hibrido-felicity-28kw-3004249": {
    "stock": "disponible",
@@ -1236,7 +1236,7 @@
   "jinko-tiger-neo-585w": {
    "stock": "agotado",
    "stockBajo": false,
-   "consulta": "no-encontrado"
+   "consulta": "sin-revisar"
   },
   "leader-cable-negro-pv-35mm2-cu-flex-1x6-0mm2-retie": {
    "stock": "disponible",
@@ -1271,32 +1271,32 @@
   "medidor-inteligente-growatt-tpm-e-100a": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "medidor-monofasico-solis-agf-ae-d-200": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "medidor-solis-epm3-5g-plus-split-phase-control-de-exportacion": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "medidor-trifasico-hoymiles-dtsu666-con-ct-3100a": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "microinversor-hoymiles-hms-1000-2t-1000-w": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "microinversor-hoymiles-hms-800-2t-lv-800-w": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "monitor-de-baterias-victron-bmv-712-smart-con-bluetooth": {
    "stock": "disponible",
@@ -1421,7 +1421,7 @@
   "panel-solar-trina-vertex-n-tsm-neg19rc-20-600w-bifacial": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "protector-de-bateria-victron-12-24v-100a-smart-batteryprotect-12-24v": {
    "stock": "disponible",
@@ -1431,7 +1431,7 @@
   "smart-dongle-huawei-sdonglea-05-wlan-fe-para-monitoreo": {
    "stock": "disponible",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "sunera-panel-flexible-maleta-21w": {
    "stock": "disponible",
@@ -1671,17 +1671,17 @@
   "tapa-de-puerto-ac-trunk-hoymiles-version-anterior": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "tapa-de-sellado-hoymiles-hms": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "tapa-final-ac-trunk-hoymiles-version-anterior": {
    "stock": "pre-orden",
    "stockBajo": false,
-   "consulta": "ok"
+   "consulta": "sin-revisar"
   },
   "uni-t-tester-solar-mppt-5-800w-0-35ah-display-lcd-ut673pv": {
    "stock": "pre-orden",
