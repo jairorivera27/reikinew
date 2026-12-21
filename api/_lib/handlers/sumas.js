@@ -9,7 +9,7 @@
  * `approved` y el monto coincide con el pedido. Ni el regreso del cliente ni el webhook bastan solos.
  */
 import { readJsonBody } from '../addi.js';
-import { adminAuthOk } from '../admin-auth.js';
+import { autorizado } from '../admin-auth.js';
 import { saveCheckoutOrder, getCheckoutOrder, patchCheckoutOrder } from '../checkout-order-store.js';
 import { markCheckoutPaidFromSumas } from '../checkout-notify.js';
 import { datosVerificacion } from '../precio-servidor.js';
@@ -78,7 +78,7 @@ async function reconcile({ nut, orderId }) {
 export async function sumasCheckout(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Solo POST.' });
   // Mientras SUMAS no esté activado para clientes, solo el panel (sesión de administrador) puede iniciar un crédito de prueba.
-  if (String(process.env.SUMAS_ENABLED || '').trim() !== '1' && !adminAuthOk(req)) {
+  if (String(process.env.SUMAS_ENABLED || '').trim() !== '1' && !(await autorizado(req))) {
     return send(res, 404, { ok: false, code: 'SUMAS_DISABLED', error: 'SUMAS no está disponible en este momento.' });
   }
   if (!isSumasConfigured()) {

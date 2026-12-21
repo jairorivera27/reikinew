@@ -199,7 +199,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
       <div id="pane-usuarios" hidden>
         <header class="pc-head">
           <h2>Usuarios del panel</h2>
-          <p><b>Comercial</b> ve cotizaciones, ventas, clientes, pagos y facturación. <b>Compras y logística</b> (usuario <code>logistica</code>) ve lo que hay que comprar a cada proveedor, la disponibilidad, los envíos y las guías. <b>Admin</b> ve todo. Cada persona entra con su usuario y su contraseña.</p>
+          <p><b>Comercial</b> ve cotizaciones, ventas, clientes, pagos y facturación. <b>Compras y logística</b> (usuario <code>logistica</code>) ve lo que hay que comprar a cada proveedor, la disponibilidad, los envíos y las guías. <b>Admin</b> ve todo. Cada persona entra con su usuario y su contraseña. Aquí también cambias la contraseña de administrador.</p>
         </header>
         <p id="us-status" class="dash-status" aria-live="polite"></p>
         <div id="us-body"></div>
@@ -1695,7 +1695,19 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                 })
                 .join('')
             : '<tr><td colspan="4" class="notes-empty">Aún no hay usuarios.</td></tr>';
+          var yo = st.login || 'admin';
+          var pass = function (n, l, ac) {
+            return '<label class="seg-field"><span>' + l + '</span><input name="' + n + '" type="password" required autocomplete="' + ac + '"' + (n === 'actual' ? '' : ' minlength="8"') + ' /></label>';
+          };
           return (
+            '<form id="us-mi-clave" class="modal-block" style="margin-bottom:1rem"><h3>Cambiar mi contraseña de administrador</h3><div class="seg-form-grid">' +
+            '<label class="seg-field"><span>Usuario con el que entras</span><input name="username" value="' + esc(yo) + '" readonly autocomplete="username" /></label>' +
+            pass('actual', 'Contraseña actual', 'current-password') +
+            pass('nueva', 'Contraseña nueva (mín. 8)', 'new-password') +
+            pass('repetir', 'Repite la contraseña nueva', 'new-password') +
+            '</div><label class="seg-check"><input type="checkbox" data-us-ver /> Mostrar las contraseñas</label>' +
+            '<p class="pc-muted">La anterior deja de servir de inmediato y se cierran las demás sesiones abiertas con este usuario. Guárdala en tu gestor de contraseñas.</p>' +
+            '<div class="modal-actions"><button class="btn btn-primary" type="submit">Cambiar contraseña</button></div><p id="us-mi-clave-msg" role="status" style="margin:0.6rem 0 0;font-weight:700;color:#4a1a5c"></p></form>' +
             '<div class="modal-block"><h3>Usuarios activos</h3><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Rol</th><th></th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div></div>' +
             '<form id="us-form" class="modal-block"><h3>Crear usuario</h3><div class="seg-form-grid">' +
             '<label class="seg-field"><span>Usuario (para entrar)</span><input name="usuario" required placeholder="logistica" autocapitalize="none" /></label>' +
@@ -1739,12 +1751,19 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             body.querySelectorAll('[data-us-clave]').forEach(function (btn) {
               btn.addEventListener('click', function () {
                 var u = btn.getAttribute('data-us-clave');
+                if (u === st.login) {
+                  // La propia se cambia arriba: pide la actual y mantiene la sesión abierta
+                  $('us-mi-clave').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  $('us-mi-clave').elements.actual.focus({ preventScroll: true });
+                  return;
+                }
                 var clave = prompt('Nueva contraseña para ' + u + ' (mínimo 8 caracteres):');
+                clave = String(clave || '').trim();
                 if (!clave) return;
                 if (clave.length < 8) return alert('La contraseña debe tener al menos 8 caracteres.');
                 var c = {};
                 c[u] = { clave: clave };
-                guardarUsuario(c, 'Contraseña de ' + u + ' cambiada.');
+                guardarUsuario(c, 'Contraseña de ' + u + ' cambiada. Si tenía el panel abierto, debe volver a entrar.');
               });
             });
             body.querySelectorAll('[data-us-borrar]').forEach(function (btn) {
@@ -1756,13 +1775,50 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                 guardarUsuario(c, 'Se quitó el acceso de ' + u + '.');
               });
             });
+            var mc = $('us-mi-clave');
+            mc.querySelector('[data-us-ver]').addEventListener('change', function (ev) {
+              ['actual', 'nueva', 'repetir'].forEach(function (n) {
+                mc.elements[n].type = ev.target.checked ? 'text' : 'password';
+              });
+            });
+            mc.addEventListener('submit', async function (ev) {
+              ev.preventDefault();
+              var m = $('us-mi-clave-msg');
+              var nueva = mc.elements.nueva.value.trim();
+              if (nueva.length < 8) {
+                m.textContent = 'La contraseña nueva debe tener al menos 8 caracteres.';
+                return;
+              }
+              if (nueva !== mc.elements.repetir.value.trim()) {
+                m.textContent = 'Las dos contraseñas nuevas no son iguales.';
+                return;
+              }
+              var b = mc.querySelector('button[type=submit]');
+              b.disabled = true;
+              m.textContent = 'Cambiando…';
+              try {
+                var r = await api('mi-clave', { actual: mc.elements.actual.value.trim(), nueva: nueva });
+                sessionStorage.setItem(LS_SECRET, r.token);
+                sessionStorage.setItem(LS_USER, r.usuario);
+                st.login = r.usuario;
+                await cargarUsuarios(true);
+                $('us-mi-clave-msg').textContent = 'Listo. Desde ahora entras con el usuario "' + r.usuario + '" y la contraseña nueva. La anterior ya no sirve.';
+              } catch (err) {
+                m.textContent = 'No se cambió: ' + err.message;
+                b.disabled = false;
+              }
+            });
             var f = $('us-form');
             f.addEventListener('submit', function (ev) {
               ev.preventDefault();
               var d = new FormData(f);
               var u = String(d.get('usuario') || '').trim().toLowerCase();
-              var clave = String(d.get('clave') || '');
-              if (!u || clave.length < 8) return;
+              var clave = String(d.get('clave') || '').trim();
+              if (!u) return;
+              if (clave.length < 8) {
+                s.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+                return;
+              }
               var c = {};
               c[u] = { nombre: String(d.get('nombre') || u).trim(), rol: String(d.get('rol') || 'comercial'), clave: clave };
               guardarUsuario(c, 'Usuario ' + u + ' creado. Ya puede entrar con su contraseña.');
@@ -1779,6 +1835,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
               try {
                 var yo = await api('yo');
                 st.yo = yo.usuario;
+                st.login = yo.login;
                 aplicarRol(yo.rol);
               } catch (err) {
                 aplicarRol('comercial');
@@ -2880,7 +2937,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
 
         el.loginForm.addEventListener('submit', function (e) {
           e.preventDefault();
-          var user = String(document.getElementById('login-user').value || '').trim() || 'admin';
+          var user = String(document.getElementById('login-user').value || '').trim().toLowerCase() || 'admin';
           var pass = String(document.getElementById('login-pass').value || '').trim();
           if (!pass) return;
           var submitBtn = el.loginForm.querySelector('button[type="submit"]');
@@ -2924,7 +2981,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             .then(function (x) {
               if (x.r.status === 401) {
                 clearSession();
-                showLogin('Usuario o contraseña incorrectos. Para entrar como administrador usa el usuario "admin" y la clave general.');
+                showLogin('Usuario o contraseña incorrectos. Para entrar como administrador usa el usuario "admin" con tu contraseña de administrador.');
                 return;
               }
               showDash();

@@ -12,7 +12,7 @@
  * Si algo falla, responde ok igual: el visitante ya vio su estimado y tiene el botón de WhatsApp.
  */
 import crypto from 'node:crypto';
-import { adminAuthOk, readJsonBody } from '../admin-auth.js';
+import { autorizado, readJsonBody } from '../admin-auth.js';
 import { getRedis } from '../whatsapp-redis.js';
 import { notifyOwner, postLeadWebhook, getWhatsAppConfig } from '../whatsapp.js';
 import { formatPhoneCO } from '../phone.js';
@@ -106,7 +106,7 @@ async function excedeLimite(redis, req) {
 export default async function leadCalculadora(req, res) {
   // GET (solo administrador, mismo token del panel): últimos leads guardados.
   if (req.method === 'GET') {
-    if (!adminAuthOk(req)) return send(res, 401, { ok: false, error: 'No autorizado.' });
+    if (!(await autorizado(req))) return send(res, 401, { ok: false, error: 'No autorizado.' });
     const redis = getRedis();
     if (!redis) return send(res, 200, { ok: true, leads: [], aviso: 'Redis no configurado.' });
     const limite = Math.min(500, Math.max(1, Number(new URL(req.url || '/', 'http://x').searchParams.get('limite')) || 100));

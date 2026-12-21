@@ -43,8 +43,8 @@
  * POST op=correo  { id, key } → reintenta el correo al cliente de esa etapa
  * POST op=pago    { id, pago: { id?, fecha, monto, medio, referencia, estado: verificado|por_verificar, nota } }
  */
-import { adminAuthOk, adminActor, readJsonBody, rolDe } from '../admin-auth.js';
-import { guardarUsuarios, iniciarSesion, leerUsuarios, listarUsuarios } from '../usuarios.js';
+import { adminActor, readJsonBody, rolDe, usuarioDeSesion } from '../admin-auth.js';
+import { guardarUsuarios, cambiarClaveAdmin, iniciarSesion, leerUsuarios, listarUsuarios } from '../usuarios.js';
 import { puede, puedeEtapa, filtrarGuardado, vistaExpediente } from '../permisos.js';
 import { pedidoDe, faltaParaCompras } from '../pedido.js';
 
@@ -209,19 +209,19 @@ export default async function handler(req, res) {
     const r = await iniciarSesion(b.usuario, b.clave, ip);
     return send(res, r.ok ? 200 : r.status, r.ok ? { ok: true, token: r.token, usuario: r.usuario, nombre: r.nombre, rol: r.rol } : { ok: false, error: r.error });
   }
-  const chat = !adminAuthOk(req) && OPS_CHAT.has(op) && req.method === 'POST' && tokenChatOk(req);
-  if (!chat && !adminAuthOk(req)) return send(res, 401, { ok: false, error: 'No autorizado.' });
+  const rolPanel = await rolDe(req);
+  const chat = !rolPanel && OPS_CHAT.has(op) && req.method === 'POST' && tokenChatOk(req);
+  if (!chat && !rolPanel) return send(res, 401, { ok: false, error: String(req.headers.authorization || '').includes('ses_') ? 'Tu sesión terminó. Sal y vuelve a entrar.' : 'No autorizado.' });
   const by = chat ? 'Claude (chat)' : adminActor(req);
-  const rol = chat ? 'chat' : await rolDe(req);
+  const rol = chat ? 'chat' : rolPanel;
   if (!chat) {
-    if (!rol) return send(res, 401, { ok: false, error: 'Tu usuario ya no está activo. Vuelve a entrar.' });
     if (!puede(rol, op)) return send(res, 403, { ok: false, error: 'Tu usuario no tiene acceso a esta sección.' });
     if (rol === 'comercial') filtrarParaComercial(res);
   }
 
   try {
     if (req.method === 'GET') {
-      if (op === 'yo') return send(res, 200, { ok: true, usuario: by, rol });
+      if (op === 'yo') return send(res, 200, { ok: true, usuario: by, login: usuarioDeSesion(req) || 'admin', rol });
       if (op === 'usuarios') {
         if (rol !== 'admin') return send(res, 403, { ok: false, error: 'Solo el administrador.' });
         return send(res, 200, { ok: true, usuarios: await listarUsuarios() });
@@ -346,6 +346,13 @@ export default async function handler(req, res) {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       await guardarMetas(body.metas || {}, by);
       return send(res, 200, { ok: true, ...(await calcularMetas()) });
+    }
+    if (op === 'mi-clave') {
+      // El administrador cambia su propia contraseña; la clave general anterior deja de servir
+      if (rol !== 'admin' || by === 'claude') return send(res, 403, { ok: false, error: 'Solo el administrador.' });
+      const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || '';
+      const r = await cambiarClaveAdmin({ usuario: usuarioDeSesion(req), actual: body.actual, nueva: body.nueva, ip });
+      return send(res, r.ok ? 200 : r.status, r.ok ? { ok: true, token: r.token, usuario: r.usuario } : { ok: false, error: r.error });
     }
     if (op === 'usuarios') {
       // El administrador (o el asistente) crea usuarios, asigna su rol o cambia contraseñas

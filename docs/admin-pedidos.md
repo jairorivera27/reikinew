@@ -24,7 +24,8 @@ api/_lib/checkout-order-store.js
 
 1. URL: https://reikisolar.com.co/admin/pedidos
 2. Usuario: `admin` (o `ADMIN_ORDERS_USER`)
-3. Contraseña: valor de `ADMIN_ORDERS_SECRET` en Vercel
+3. Contraseña: la que el administrador puso en **Usuarios → Cambiar mi contraseña de administrador**. Antes de ponerla, vale `ADMIN_ORDERS_SECRET` de Vercel; después, esa clave queda anulada.
+   Si se olvida: cambiar `ADMIN_ORDERS_SECRET` en Vercel por un valor nuevo y volver a desplegar; con ese valor se entra otra vez como `admin`.
 4. Botón **Ver demo** carga mocks sin API
 
 ## Estados de gestión (`workflowStatus`)

@@ -145,7 +145,8 @@ Sección **Cotizaciones** del panel (`api/_lib/cotizaciones.js`, `public/admin/p
   `POST op=login { usuario, clave }` devuelve un token de sesión firmado (7 días) que el panel usa como Bearer; el
   historial de cada expediente y cotización queda firmado con el nombre del usuario (Comercial, Logística…).
   Máximo 10 intentos fallidos por IP cada 15 minutos. Solo el token de Claude crea usuarios (`POST op=usuarios`).
-- La clave de administrador antigua (`ADMIN_ORDERS_SECRET`) sigue funcionando (queda como "admin").
+- `POST op=mi-clave { actual, nueva }`: el administrador cambia su contraseña. La clave general (`ADMIN_ORDERS_SECRET`) sirve como "admin"
+  solo hasta ese momento; un valor nuevo de la variable en Vercel vuelve a funcionar (recuperación).
 
 ## Etapas en carrusel y cierre automático
 

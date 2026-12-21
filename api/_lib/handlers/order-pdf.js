@@ -1,4 +1,4 @@
-import { adminAuthOk, rolDe } from '../admin-auth.js';
+import { autorizado, rolDe } from '../admin-auth.js';
 import { getCheckoutOrder, patchCheckoutOrder } from '../checkout-order-store.js';
 import { createCotizacion, getCotizacion } from '../cotizacion-store.js';
 
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     res.statusCode = 405;
     return res.end(JSON.stringify({ ok: false, error: 'Solo GET.' }));
   }
-  if (!adminAuthOk(req)) {
+  if (!(await autorizado(req))) {
     res.statusCode = 401;
     return res.end(JSON.stringify({ ok: false, error: 'No autorizado.' }));
   }

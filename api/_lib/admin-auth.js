@@ -1,10 +1,11 @@
 /**
  * Auth simple para endpoints admin de pedidos.
- * Bearer = ADMIN_ORDERS_SECRET
+ * Bearer = ADMIN_ORDERS_SECRET (solo hasta que el administrador ponga su propia contraseña en el panel)
  * Opcional: header X-Admin-User debe coincidir con ADMIN_ORDERS_USER (default admin).
  * También acepta sesiones de usuarios del panel (Comercial, Logística…: ver usuarios.js).
  */
-import { sesionDe, rolDeSesion } from './usuarios.js';
+import { sesionDe, rolDeSesion, claveGeneralAnulada } from './usuarios.js';
+
 export function getAdminSecret() {
   return String(process.env.ADMIN_ORDERS_SECRET || '').trim();
 }
@@ -43,13 +44,20 @@ export async function rolDe(req) {
   if (agent && b === agent) return 'admin';
   const ses = sesionDe(b);
   if (ses) return rolDeSesion(ses);
-  return adminAuthOk(req) ? 'admin' : null;
+  return claveGeneralOk(req) && !(await claveGeneralAnulada()) ? 'admin' : null;
 }
 
-export function adminAuthOk(req) {
-  const agent = getAgentToken();
-  if (agent && bearerOf(req) === agent) return true;
-  if (sesionDe(bearerOf(req))) return true;
+/** ¿Puede usar el panel? Es asíncrona (relee el usuario): siempre con await. */
+export async function autorizado(req) {
+  return Boolean(await rolDe(req));
+}
+
+/** Usuario de la sesión; null si entró con la clave general o el token del asistente. */
+export function usuarioDeSesion(req) {
+  return sesionDe(bearerOf(req))?.u || null;
+}
+
+function claveGeneralOk(req) {
   const secret = getAdminSecret();
   if (!secret) return false;
   if (bearerOf(req) !== secret) return false;
