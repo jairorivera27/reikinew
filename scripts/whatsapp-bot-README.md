@@ -24,6 +24,7 @@ Documentación operativa del bot híbrido (reglas + Claude Haiku), cotizaciones 
 | `ASESOR_2_WHATSAPP` … `ASESOR_5_WHATSAPP` | Celulares de los demás asesores: los clientes se reparten por turnos (ver `api/_lib/asesores.js`) |
 | `ASESOR_2_CALLMEBOT_KEY` … | Clave de CallMeBot de ESE celular. Sin ella el asesor no entra al turno |
 | `ASESOR_2_NOMBRE` … | Opcional: nombre con que se presenta al cliente |
+| `ASESOR_2_DESDE` … | Opcional: `AAAA-MM-DD`, día en que entra al turno (hora de Colombia) |
 | `LEADS_WEBHOOK_URL` | POST JSON de leads (Apps Script / Sheets) |
 | `HUMAN_MODE_HOURS` | Pausa bot tras handoff/compra (default 12) |
 

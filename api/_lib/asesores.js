@@ -6,6 +6,7 @@
  *   ASESOR_2_WHATSAPP       celular, p. ej. 3001234567
  *   ASESOR_2_CALLMEBOT_KEY  clave que CallMeBot le dio a ESE celular (cada número tiene la suya)
  *   ASESOR_2_NOMBRE         opcional, para presentarlo al cliente
+ *   ASESOR_2_DESDE          opcional, AAAA-MM-DD: entra al turno desde ese día (hora de Colombia)
  * Sin número o sin clave ese asesor no entra al turno: no habría cómo avisarle.
  *
  * Cada cliente nuevo toma el siguiente turno y queda con el mismo asesor mientras siga escribiendo.
@@ -20,6 +21,12 @@ globalThis.__reikiAsesores = mem;
 
 const env = (k) => String(process.env[k] || '').trim();
 
+/** False solo si hay una fecha de inicio válida que aún no llega (medianoche en Colombia, UTC-5). */
+function yaEmpezo(desde) {
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(desde) ? Date.parse(`${desde}T00:00:00-05:00`) : NaN;
+  return Number.isNaN(t) || Date.now() >= t;
+}
+
 /** Asesores activos, en orden de turno. El primero siempre existe. */
 export function asesores() {
   const tel1 = env('ATTENTION_WHATSAPP').replace(/\D/g, '') || '573245737413';
@@ -27,7 +34,7 @@ export function asesores() {
   for (let n = 2; n <= 5; n++) {
     const tel = parsePhoneCo(env(`ASESOR_${n}_WHATSAPP`));
     const callmebotKey = env(`ASESOR_${n}_CALLMEBOT_KEY`);
-    if (!tel || !callmebotKey || lista.some((a) => a.tel === tel)) continue;
+    if (!tel || !callmebotKey || !yaEmpezo(env(`ASESOR_${n}_DESDE`)) || lista.some((a) => a.tel === tel)) continue;
     lista.push({ n, principal: false, tel, display: formatPhoneCO(tel), nombre: env(`ASESOR_${n}_NOMBRE`).slice(0, 40), callmebotKey });
   }
   return lista;
@@ -50,11 +57,26 @@ export async function asesorAsignado(from) {
   return lista.find((a) => a.tel === tel) || null;
 }
 
+/** Mientras atiende uno solo: sus clientes siguen con él cuando entre otro asesor. No cambia una asignación previa. */
+async function fijarPrincipal(id, a) {
+  if (waCapture.getStore()) return;
+  if (!mem.fijos.has(id)) mem.fijos.set(id, a.tel);
+  try {
+    await getRedis()?.set(waKey('asesor', id), a.tel, { ex: FIJO_SEG, nx: true });
+  } catch (err) {
+    console.warn('[asesores] fijar', err?.message || err);
+  }
+}
+
 /** Asesor del cliente: el que ya tenía o el siguiente en turno. Ante cualquier falla, el principal. */
 export async function asesorDe(from) {
   const id = String(from || '').trim();
   const lista = asesores();
-  if (!id || lista.length < 2) return lista[0];
+  if (!id) return lista[0];
+  if (lista.length < 2) {
+    await fijarPrincipal(id, lista[0]);
+    return lista[0];
+  }
   const ya = await asesorAsignado(id);
   if (ya) return ya;
   if (waCapture.getStore()) return lista[0]; // una simulación no gasta turnos reales
