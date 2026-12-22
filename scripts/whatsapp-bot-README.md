@@ -21,6 +21,9 @@ Documentación operativa del bot híbrido (reglas + Claude Haiku), cotizaciones 
 | `PERSONAL_PHONE_NUMBER` / `WHATSAPP_OWNER_PHONE` | Celular dueño para CallMeBot / avisos (ej. `573245737413`) |
 | `ATTENTION_WHATSAPP` | Opcional; default atención `573245737413` |
 | `CALLMEBOT_API_KEY` | Avisos al dueño |
+| `ASESOR_2_WHATSAPP` … `ASESOR_5_WHATSAPP` | Celulares de los demás asesores: los clientes se reparten por turnos (ver `api/_lib/asesores.js`) |
+| `ASESOR_2_CALLMEBOT_KEY` … | Clave de CallMeBot de ESE celular. Sin ella el asesor no entra al turno |
+| `ASESOR_2_NOMBRE` … | Opcional: nombre con que se presenta al cliente |
 | `LEADS_WEBHOOK_URL` | POST JSON de leads (Apps Script / Sheets) |
 | `HUMAN_MODE_HOURS` | Pausa bot tras handoff/compra (default 12) |
 

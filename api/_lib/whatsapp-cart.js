@@ -30,6 +30,7 @@ import {
   attentionWhatsAppUrl,
   ensureHabeasDataSent,
 } from './whatsapp-atencion.js';
+import { asesorDe } from './asesores.js';
 import { getSession, saveSession } from './whatsapp-session.js';
 import { createCotizacion, getCotizacion, updateCotizacionEstado } from './cotizacion-store.js';
 import { renderCotizacionPdfBuffer } from './cotizacion-pdf.js';
@@ -306,7 +307,8 @@ export async function finalizePdfStub(from, cfg = getWhatsAppConfig(), opts = {}
         `Total: ${doc.totalFmt}\n` +
         `PDF: ${doc.pdfUrl}\n` +
         `${formatClientContact(from, { telefono })}`,
-      cfg
+      cfg,
+      { asesor: await asesorDe(from) }
     );
 
     await postLeadWebhook({
@@ -330,16 +332,18 @@ export async function finalizePdfStub(from, cfg = getWhatsAppConfig(), opts = {}
     return { ok: true, numero: doc.numero, total: doc.totalFmt };
   } catch (err) {
     console.error('[whatsapp-cart] PDF falló', err?.message || err);
+    const asesor = await asesorDe(from);
     await sendText({
       to: from,
       body:
-        `No pude generar el PDF en este momento. Un asesor te escribe al *${ATTENTION_PHONE_DISPLAY}* para enviártela.\n` +
+        `No pude generar el PDF en este momento. Un asesor te escribe desde el *${asesor.display}* para enviártela.\n` +
         `(Total orientativo: ${sum.total})`,
       cfg,
     });
     await notifyOwner(
       `⚠️ Falló PDF cotización\n${formatClientContact(from, { telefono })}\nNombre: ${nombre}\nCiudad: ${ciudad}\nTotal: ${sum.total}\nError: ${String(err?.message || err).slice(0, 200)}`,
-      cfg
+      cfg,
+      { asesor }
     );
     return { ok: false };
   }
@@ -864,6 +868,7 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig(), opts =
   const ciudad = String(doc.cliente?.ciudad || s.data.ciudad || '').trim();
   const celular = formatPhoneCO(doc.cliente?.celular || s.data.telefono || from) || doc.cliente?.celular;
 
+  const asesor = await asesorDe(from);
   await notifyOwner(
     `🛒 Cliente quiere comprar\n` +
       `Nombre: ${nombre}\n` +
@@ -876,7 +881,8 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig(), opts =
       `${itemsTxt}\n` +
       `PDF: ${pdfUrl}\n` +
       `${formatClientContact(from, { telefono: s.data.telefono })}`,
-    cfg
+    cfg,
+    { asesor }
   );
 
   // Intentar PDF al dueño si hay ventana 24h
@@ -884,7 +890,7 @@ export async function startPurchaseClose(from, cfg = getWhatsAppConfig(), opts =
     const pdfBuf = await renderCotizacionPdfBuffer(doc, { assetBase: cfg.siteUrl });
     const filename = `Cotizacion-Reiki-${numero}.pdf`;
     const mediaId = await uploadWhatsAppMedia(pdfBuf, filename, cfg);
-    const owner = cfg.personalPhone || cfg.ownerPhone;
+    const owner = asesor.principal ? cfg.personalPhone || cfg.ownerPhone : asesor.tel;
     if (owner) {
       await sendDocument({
         to: owner,

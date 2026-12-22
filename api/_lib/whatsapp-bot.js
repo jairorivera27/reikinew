@@ -34,8 +34,10 @@ import {
   noteBotMessage,
   appendAiHistory,
 } from './whatsapp-ai.js';
+import { asesorDe } from './asesores.js';
 import {
   MEDIA_RECEIVED_MSG,
+  ctaLabel,
   ensureHabeasDataSent,
   sendEngineerHandoff,
   sendPauseNoticeOnce,
@@ -164,11 +166,12 @@ async function replyWithAi(from, cfg, userText, { withQuickMenu = false } = {}) 
       });
       await sendMainMenu(from, cfg);
       try {
+        const asesor = await asesorDe(from);
         await sendCtaUrl({
           to: from,
-          body: 'O escribe directo al ingeniero:',
-          displayText: 'Escribir al ingeniero',
-          url: attentionWhatsAppUrl(),
+          body: asesor.principal ? 'O escribe directo al ingeniero:' : 'O escribe directo a nuestro equipo comercial:',
+          displayText: ctaLabel(asesor),
+          url: attentionWhatsAppUrl('', asesor),
           cfg,
         });
       } catch {
@@ -205,11 +208,12 @@ async function replyWithAi(from, cfg, userText, { withQuickMenu = false } = {}) 
 async function sendAiBlockedFallback(from, cfg) {
   await sendMainMenu(from, cfg);
   try {
+    const asesor = await asesorDe(from);
     await sendCtaUrl({
       to: from,
-      body: `Atención personalizada: ${ATTENTION_PHONE_DISPLAY}`,
-      displayText: 'Escribir al ingeniero',
-      url: attentionWhatsAppUrl(),
+      body: `Atención personalizada: ${asesor.display}`,
+      displayText: ctaLabel(asesor),
+      url: attentionWhatsAppUrl('', asesor),
       cfg,
     });
   } catch {
@@ -364,7 +368,8 @@ async function markHuman(from, s) {
 }
 
 async function handoffToHuman(from, cfg, s, titulo) {
-  const notify = await notifyOwner(formatLeadSummary(from, s.data, titulo || 'LEAD asesor'), cfg);
+  const asesor = await asesorDe(from);
+  const notify = await notifyOwner(formatLeadSummary(from, s.data, titulo || 'LEAD asesor'), cfg, { asesor });
   await markHuman(from, s);
   await setAiPause(from, HUMAN_MS);
   await postLeadWebhook({
@@ -376,13 +381,15 @@ async function handoffToHuman(from, cfg, s, titulo) {
     resumen: s.data.necesidad || s.data.objetivo || '',
     intencion: titulo || 'asesor',
     aviso_ok: Boolean(notify?.ok),
+    asesor: asesor.display,
   });
-  await sendEngineerHandoff({ to: from, nombre: s.data.nombre, cfg });
+  await sendEngineerHandoff({ to: from, nombre: s.data.nombre, cfg, asesor });
 }
 
 async function finishDiscovery(from, cfg) {
   const s = await getSession(from);
-  const notify = await notifyOwner(formatLeadSummary(from, s.data, 'LEAD COTIZACION'), cfg);
+  const asesor = await asesorDe(from);
+  const notify = await notifyOwner(formatLeadSummary(from, s.data, 'LEAD COTIZACION'), cfg, { asesor });
   await markHuman(from, s);
   await setAiPause(from, HUMAN_MS);
   await postLeadWebhook({
@@ -394,8 +401,9 @@ async function finishDiscovery(from, cfg) {
     resumen: [s.data.tipo, s.data.consumo, s.data.objetivo].filter(Boolean).join(' · '),
     intencion: 'cotizacion',
     aviso_ok: Boolean(notify?.ok),
+    asesor: asesor.display,
   });
-  await sendEngineerHandoff({ to: from, nombre: s.data.nombre, cfg });
+  await sendEngineerHandoff({ to: from, nombre: s.data.nombre, cfg, asesor });
 }
 
 async function sendMainMenu(from, cfg) {

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { clearPauseNotice } from './whatsapp-atencion.js';
+import { asesorAsignado } from './asesores.js';
 import { getRedis, waKey } from './whatsapp-redis.js';
 import { isBsuid, waCapture } from './whatsapp.js';
 import { canUseAi, recordAiUsage, isAiCreditOrLimitError } from './whatsapp-ai-budget.js';
@@ -241,6 +242,7 @@ async function estadoCliente(from, { simulacion } = {}) {
   const s = await getSession(from);
   const sum = summarizeCart(await getCart(from));
   const p = bogotaParts(new Date());
+  const asesor = await asesorAsignado(from);
   const lineas = [
     `Fecha y hora en Colombia: ${String(p.day).padStart(2, '0')}/${String(p.month).padStart(2, '0')}/${p.year} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')} (${isWithinBusinessHours() ? 'en horario de atención' : 'fuera de horario: el ingeniero responde desde el siguiente día hábil a las 8:00'})`,
     `Nombre: ${s.data.nombre || 'no lo ha dado'}`,
@@ -250,6 +252,9 @@ async function estadoCliente(from, { simulacion } = {}) {
     s.data.lastCotizacionNumero ? `Último PDF enviado: ${s.data.lastCotizacionNumero}` : null,
     s.data.derivadoAt && Date.now() - Number(s.data.derivadoAt) < 12 * 3600 * 1000
       ? 'Ya se pasó al ingeniero/equipo en las últimas horas: no lo vuelvas a pasar salvo que haya un tema nuevo.'
+      : null,
+    asesor && !asesor.principal
+      ? `A este cliente lo atiende ${asesor.nombre || 'un asesor'} del equipo comercial en el ${asesor.display}: da ese número para atención, compras y posventa, no el 324. Solo los comprobantes de pago van al +57 324 573 7413.`
       : null,
     simulacion ? '(Conversación de prueba interna.)' : null,
   ].filter(Boolean);

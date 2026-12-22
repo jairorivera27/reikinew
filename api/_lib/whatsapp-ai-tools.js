@@ -30,7 +30,8 @@ import {
   formatClientContact,
   getWhatsAppConfig,
 } from './whatsapp.js';
-import { ATTENTION_PHONE_DISPLAY, sendEngineerHandoff } from './whatsapp-atencion.js';
+import { sendEngineerHandoff } from './whatsapp-atencion.js';
+import { asesorDe } from './asesores.js';
 import { waCapture } from './whatsapp.js';
 
 const IVA = 0.19;
@@ -181,7 +182,7 @@ export const AI_TOOLS = [
   {
     name: 'pasar_a_asesor',
     description:
-      'Pasa el cliente a nuestro ingeniero experto en diseño fotovoltaico / atención (+57 324 573 7413) con un resumen listo, avisa al equipo y le envía al cliente el botón para escribirle. Úsala con proyectos de instalación calificados, posventa (pagos, envíos, garantías, reclamos), cuando el cliente pide una persona o cuando no puedes resolver un tema técnico.',
+      'Pasa el cliente a la persona de Reiki que lo va a atender (ingeniero o equipo comercial) con un resumen listo, avisa al equipo y le envía al cliente el botón para escribirle. Úsala con proyectos de instalación calificados, posventa (pagos, envíos, garantías, reclamos), cuando el cliente pide una persona o cuando no puedes resolver un tema técnico.',
     input_schema: {
       type: 'object',
       properties: {
@@ -406,6 +407,7 @@ async function pasarAAsesor(from, args, cfg, ctx) {
     tecnico: 'Consulta técnica',
   }[args.motivo] || args.motivo;
 
+  const asesor = await asesorDe(from);
   const aviso =
     `LEAD WhatsApp (asistente IA) · Prioridad ${etiqueta}\n` +
     `Motivo: ${motivo}\n` +
@@ -416,7 +418,7 @@ async function pasarAAsesor(from, args, cfg, ctx) {
   if (ctx.simulacion) {
     ctx.avisos?.push(aviso);
   } else if (!yaDerivado) {
-    const notify = await notifyOwner(aviso, cfg);
+    const notify = await notifyOwner(aviso, cfg, { asesor });
     await postLeadWebhook({
       tipo: 'derivacion_ia',
       nombre,
@@ -427,20 +429,21 @@ async function pasarAAsesor(from, args, cfg, ctx) {
       motivo: args.motivo,
       prioridad: args.prioridad,
       aviso_ok: Boolean(notify?.ok),
+      asesor: asesor.display,
     });
   } else {
     // Ya se avisó hace poco: solo un complemento corto para no duplicar el lead.
-    await notifyOwner(`Complemento lead ${nombre} (${ciudad}): ${resumen}`, cfg);
+    await notifyOwner(`Complemento lead ${nombre} (${ciudad}): ${resumen}`, cfg, { asesor });
   }
 
   s.data.derivadoAt = Date.now();
   s.data.necesidad = resumen.slice(0, 400);
   await saveSession(from, s);
 
-  await sendEngineerHandoff({ to: from, nombre, cotizacionNumero: s.data.lastCotizacionNumero, cfg });
+  await sendEngineerHandoff({ to: from, nombre, cotizacionNumero: s.data.lastCotizacionNumero, cfg, asesor });
   return {
     ok: true,
-    enviado: `Se avisó al equipo y el cliente recibió el botón para escribir al ${ATTENTION_PHONE_DISPLAY}.`,
+    enviado: `Se avisó al equipo y el cliente recibió el botón para escribir al ${asesor.display}.`,
     nota: 'No repitas el mensaje de cierre. Si el cliente sigue preguntando, sigue ayudándolo aquí.',
   };
 }

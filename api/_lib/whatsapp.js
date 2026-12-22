@@ -292,9 +292,23 @@ export async function sendDocument({ to, mediaId, link, filename, caption, cfg =
  *   Botón URL opcional: Ver cotización → {{1}} = link
  *
  * Variables al llamar notifyOwner(msg, cfg, { templateVars, documentLink, documentFilename })
+ *
+ * opts.asesor (ver asesores.js): el aviso va a ese asesor, con su propia clave de CallMeBot. Si no se confirma la
+ * entrega, el aviso llega también al número principal para no perder el cliente.
  */
 export async function notifyOwner(message, cfg = getWhatsAppConfig(), opts = {}) {
-  if (capturar('aviso_dueno', { body: String(message || '') })) return { ok: true, method: 'simulado' };
+  const { asesor, ...resto } = opts;
+  if (!asesor || asesor.principal) return avisar(message, cfg, resto);
+  const r = await avisar(message, { ...cfg, personalPhone: asesor.tel, ownerPhone: asesor.tel, callmebotKey: asesor.callmebotKey }, resto);
+  // El texto de la API de Meta se acepta aunque luego no llegue (ventana de 24 h): solo cuentan plantilla y CallMeBot
+  if (['template', 'callmebot', 'simulado'].includes(r.method)) return r;
+  console.error('[whatsapp] El aviso al asesor', asesor.n, 'no se confirmó; va al principal');
+  const p = await avisar(`⚠️ Este cliente le tocó a ${asesor.nombre || `el asesor ${asesor.n}`} (${asesor.display}), pero su aviso de CallMeBot falló. Pásaselo o atiéndelo tú.\n\n${message}`, cfg, resto);
+  return { ...p, respaldo: true };
+}
+
+async function avisar(message, cfg, opts = {}) {
+  if (capturar('aviso_dueno', { body: String(message || ''), para: cfg.personalPhone })) return { ok: true, method: 'simulado' };
   const plain = String(message || '')
     .replace(/\*/g, '')
     .replace(/_/g, '')

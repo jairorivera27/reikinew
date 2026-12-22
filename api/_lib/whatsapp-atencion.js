@@ -5,6 +5,7 @@
 import { getRedis, waKey } from './whatsapp-redis.js';
 import { handoffTimingPhrase } from './whatsapp-horario.js';
 import { sendCtaUrl, sendText } from './whatsapp.js';
+import { asesorDe, presentar } from './asesores.js';
 
 const fromEnv = String(process.env.ATTENTION_WHATSAPP || '')
   .replace(/\D/g, '')
@@ -14,10 +15,12 @@ export const ATTENTION_PHONE_E164 = fromEnv || '573245737413';
 export const ATTENTION_PHONE_DISPLAY = '+57 324 573 7413';
 export const ATTENTION_WHATSAPP_URL = `https://wa.me/${ATTENTION_PHONE_E164}`;
 
-export function attentionWhatsAppUrl(prefillText = '') {
+/** Enlace al asesor del cliente; sin asesor, al número principal (comprobantes de pago). */
+export function attentionWhatsAppUrl(prefillText = '', asesor = null) {
+  const base = asesor?.tel ? `https://wa.me/${asesor.tel}` : ATTENTION_WHATSAPP_URL;
   const t = String(prefillText || '').trim();
-  if (!t) return ATTENTION_WHATSAPP_URL;
-  return `${ATTENTION_WHATSAPP_URL}?text=${encodeURIComponent(t)}`;
+  if (!t) return base;
+  return `${base}?text=${encodeURIComponent(t)}`;
 }
 
 export const HABEAS_DATA_MSG =
@@ -26,11 +29,15 @@ export const HABEAS_DATA_MSG =
 export const MEDIA_RECEIVED_MSG =
   '¡Recibido! 📎 Si es un comprobante de pago, envíalo al +57 324 573 7413. Si es tu factura de energía, cuéntame el valor o los kWh y te oriento.';
 
-export const PAUSE_NOTICE_BODY =
-  'Tu caso ya lo tiene nuestro ingeniero experto en diseño fotovoltaico. Te escribirá desde el +57 324 573 7413. Si prefieres, escríbele tú directamente 👇\n\n' +
-  '(Para volver al asistente: *menú*)';
+export function pauseNoticeBody(asesor) {
+  return (
+    `Tu caso ya lo tiene ${presentar(asesor)}. Te escribirá desde el ${asesor?.display || ATTENTION_PHONE_DISPLAY}. Si prefieres, escríbele tú directamente 👇\n\n` +
+    '(Para volver al asistente: *menú*)'
+  );
+}
 
-const CTA_LABEL = 'Escribir al ingeniero';
+/** Texto del botón (máx. 20 caracteres). */
+export const ctaLabel = (asesor) => (!asesor || asesor.principal ? 'Hablar con ingeniero' : 'Escribir al asesor');
 
 /** @type {Map<string, true>} */
 const pauseNoticeMem = globalThis.__reikiWaPauseNotice || new Map();
@@ -42,7 +49,7 @@ globalThis.__reikiWaHabeas = habeasMem;
 
 /**
  * Cuerpo de cierre unificado (IA + reglas). Sin "por este chat" ni "escribe hola".
- * @param {{ nombre?: string, cotizacionNumero?: string }} opts
+ * @param {{ nombre?: string, cotizacionNumero?: string, asesor?: object }} opts
  */
 export function buildHandoffBody(opts = {}) {
   const nombre = String(opts.nombre || '').trim();
@@ -50,8 +57,8 @@ export function buildHandoffBody(opts = {}) {
   const timing = handoffTimingPhrase();
   const hello = first ? `¡Listo, *${first}*! 🙌 ` : '¡Listo! 🙌 ';
   return (
-    `${hello}Ya le pasé tu información a nuestro *ingeniero experto en diseño fotovoltaico*. ` +
-    `Te escribirá ${timing} desde el *${ATTENTION_PHONE_DISPLAY}* para darte una asesoría personalizada y sin costo. ` +
+    `${hello}Ya le pasé tu información a ${presentar(opts.asesor)}. ` +
+    `Te escribirá ${timing} desde el *${opts.asesor?.display || ATTENTION_PHONE_DISPLAY}* para darte una asesoría personalizada y sin costo. ` +
     `Si prefieres, puedes escribirle tú directamente aquí 👇`
   );
 }
@@ -70,10 +77,11 @@ function engineerPrefill(nombre, cotizacionNumero) {
  */
 export async function sendEngineerHandoff(opts) {
   const { to, nombre, cotizacionNumero, cfg } = opts;
-  const body = buildHandoffBody({ nombre, cotizacionNumero });
-  const url = attentionWhatsAppUrl(engineerPrefill(nombre, cotizacionNumero));
+  const asesor = opts.asesor || (await asesorDe(to));
+  const body = buildHandoffBody({ nombre, cotizacionNumero, asesor });
+  const url = attentionWhatsAppUrl(engineerPrefill(nombre, cotizacionNumero), asesor);
   try {
-    await sendCtaUrl({ to, body, displayText: CTA_LABEL, url, cfg });
+    await sendCtaUrl({ to, body, displayText: ctaLabel(asesor), url, cfg });
   } catch (err) {
     console.warn('[whatsapp-atencion] cta_url falló, texto+link', err?.message || err);
     await sendText({ to, body: `${body}\n${url}`, cfg });
@@ -107,12 +115,15 @@ export async function sendPauseNoticeOnce(from, cfg) {
   }
 
   pauseNoticeMem.set(id, true);
+  const asesor = await asesorDe(id);
+  const cuerpo = pauseNoticeBody(asesor);
+  const enlace = attentionWhatsAppUrl('', asesor);
   try {
     await sendCtaUrl({
       to: id,
-      body: PAUSE_NOTICE_BODY,
-      displayText: CTA_LABEL,
-      url: ATTENTION_WHATSAPP_URL,
+      body: cuerpo,
+      displayText: ctaLabel(asesor),
+      url: enlace,
       cfg,
     });
   } catch (err) {
@@ -120,7 +131,7 @@ export async function sendPauseNoticeOnce(from, cfg) {
     try {
       await sendText({
         to: id,
-        body: `${PAUSE_NOTICE_BODY}\n${ATTENTION_WHATSAPP_URL}`,
+        body: `${cuerpo}\n${enlace}`,
         cfg,
       });
     } catch (err2) {
