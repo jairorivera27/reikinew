@@ -45,7 +45,7 @@
  */
 import { adminActor, readJsonBody, rolDe, usuarioDeSesion } from '../admin-auth.js';
 import { guardarUsuarios, cambiarClaveAdmin, iniciarSesion, leerUsuarios, listarUsuarios } from '../usuarios.js';
-import { puede, puedeEtapa, filtrarGuardado, vistaExpediente, cotDeRol } from '../permisos.js';
+import { puede, puedeEtapa, filtrarGuardado, vistaExpediente, cotDeRol, cotANombreDe } from '../permisos.js';
 import { pedidoDe, faltaParaCompras } from '../pedido.js';
 
 /** Comercial: las respuestas salen sin costos de proveedor, margen ni tareas de Compras. */
@@ -218,7 +218,7 @@ export default async function handler(req, res) {
     if (!puede(rol, op)) return send(res, 403, { ok: false, error: 'Tu usuario no tiene acceso a esta sección.' });
     if (rol === 'comercial') filtrarParaComercial(res);
   }
-  // Comercial solo trabaja las cotizaciones que le corresponden (ver COT_COMERCIAL_DESDE); las demás son del admin
+  // Comercial solo trabaja las cotizaciones a su nombre (ver cotANombreDe); las demás son del admin
   if (rol === 'comercial' && op.startsWith('cot-') && op !== 'cot-list' && op !== 'cot-numero') {
     const b0 = req.method === 'POST' ? await readJsonBody(req).catch(() => ({})) : {};
     req.__body = b0;
@@ -268,12 +268,16 @@ export default async function handler(req, res) {
       }
       if (op === 'envia-estado') return send(res, 200, { ok: true, configurado: enviaConfigurado(), entorno: enviaEntorno(), bodegas: await leerBodegas() });
       if (op === 'cot-list') {
-        const items = (await listCotizaciones()).filter((c) => cotDeRol(rol, c)).map(conResumenCot);
-        return send(res, 200, { ok: true, count: items.length, cotizaciones: items });
+        const items = (await listCotizaciones()).filter((c) => cotDeRol(rol, c)).map((c) => ({ ...conResumenCot(c), aNombreDe: cotANombreDe(c) }));
+        // Nombres para mostrar "a nombre de": los de los usuarios del panel con ese rol
+        const us = await listarUsuarios().catch(() => []);
+        const nombreDe = (r, def) => us.find((u) => u.rol === r && u.usuario === r)?.nombre || us.find((u) => u.rol === r)?.nombre || def;
+        const nombres = { comercial: nombreDe('comercial', 'Comercial'), admin: nombreDe('admin', 'Admin'), web: 'Web', whatsapp: 'Bot WhatsApp' };
+        return send(res, 200, { ok: true, count: items.length, cotizaciones: items, nombres });
       }
       if (op === 'cot-get') {
         const c = await getCotizacion(q.id);
-        return c ? send(res, 200, { ok: true, cotizacion: conResumenCot(c) }) : send(res, 404, { ok: false, error: 'No existe.' });
+        return c ? send(res, 200, { ok: true, cotizacion: { ...conResumenCot(c), aNombreDe: cotANombreDe(c) } }) : send(res, 404, { ok: false, error: 'No existe.' });
       }
       if (op === 'cot-pdf') {
         const p = await leerPdf(q.id);
@@ -638,6 +642,8 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, numero });
     }
     if (op === 'cot-save') {
+      if (rol === 'comercial') body = { ...(body || {}), responsable: 'comercial' };
+      else if (body && body.responsable !== undefined && body.responsable !== 'comercial' && body.responsable !== 'admin') delete body.responsable;
       let c = await guardarCotizacion(body || {}, by);
       // Marcada aceptada al registrarla (p. ej. desde un chat): crear la venta igual que el botón "Aceptada" del panel
       let correo = null;

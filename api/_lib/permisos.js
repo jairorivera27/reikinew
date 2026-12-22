@@ -82,14 +82,18 @@ const COMPRAS = [
 ];
 
 /**
- * Cotizaciones que le llegan a Comercial: solo las creadas desde el 23/12/2026 (medianoche de Bogotá).
- * Las anteriores se quedan con el admin.
+ * A nombre de quién está una cotización: 'comercial' (la registró Comercial, en un chat de Claude a su nombre o en el
+ * panel), 'web' (página web), 'whatsapp' (bot) o 'admin' (todo lo demás).
  */
-export const COT_COMERCIAL_DESDE = '2026-12-23T05:00:00.000Z';
+export function cotANombreDe(c) {
+  if (c?.responsable === 'comercial') return 'comercial';
+  if (c?.origen === 'web') return 'web';
+  if (c?.origen === 'whatsapp') return 'whatsapp';
+  return 'admin';
+}
+/** Comercial solo ve y trabaja las cotizaciones a su nombre. */
 export function cotDeRol(rol, c) {
-  if (rol !== 'comercial') return true;
-  const t = Date.parse(c?.creada || '');
-  return Number.isFinite(t) && t >= Date.parse(COT_COMERCIAL_DESDE);
+  return rol !== 'comercial' || cotANombreDe(c) === 'comercial';
 }
 
 const PERMITIDAS = { comercial: new Set(COMERCIAL), compras: new Set(COMPRAS) };

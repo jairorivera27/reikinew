@@ -20,6 +20,12 @@
     rechazada: ['Rechazada', 'bad'],
   };
   var ORIGEN = { chat: 'Claude', web: 'Página web', whatsapp: 'WhatsApp', panel: 'Panel' };
+  // A nombre de quién está cada cotización (los nombres llegan del servidor con la lista)
+  var NOMBRES = { comercial: 'Comercial', admin: 'Admin', web: 'Web', whatsapp: 'Bot WhatsApp' };
+  function aNombre(c) {
+    var k = c.aNombreDe || (c.responsable === 'comercial' ? 'comercial' : c.origen === 'web' ? 'web' : c.origen === 'whatsapp' ? 'whatsapp' : 'admin');
+    return NOMBRES[k] || NOMBRES.admin;
+  }
   var FILTROS = [
     ['hoy', 'Seguimiento hoy'],
     ['abiertas', 'Abiertas'],
@@ -86,6 +92,7 @@
       }
       var j = await S().api('cot-list');
       st.items = j.cotizaciones || [];
+      if (j.nombres) NOMBRES = j.nombres;
       try {
         st.metas = await S().api('metas');
       } catch (e) {
@@ -119,7 +126,7 @@
     if (f === 'hoy' && !c.resumen.seguimientoVencido) return false;
     if (f === 'abiertas' && !c.resumen.abierta) return false;
     if (['por_enviar', 'enviada', 'seguimiento', 'aceptada', 'rechazada'].indexOf(f) >= 0 && c.estado !== f) return false;
-    if (st.origen && (c.origen || 'chat') !== st.origen) return false;
+    if (st.origen && aNombre(c) !== NOMBRES[st.origen]) return false;
     if (!st.q) return true;
     var q = st.q.toLowerCase();
     return [c.numero, c.id, c.titulo, c.descripcion, c.cliente && c.cliente.nombre, c.cliente && c.cliente.ciudad, c.cliente && c.cliente.celular, c.cliente && c.cliente.correo]
@@ -358,7 +365,7 @@
           '</span>' +
           chip(c.estado) +
           '<span class="ct-sub-desc">' +
-          esc(c.descripcion && !/generada por el cliente/i.test(c.descripcion) ? c.descripcion : fCorta(c.creada) + ' · ' + (ORIGEN[c.origen] || 'Claude')) +
+          esc(c.descripcion && !/generada por el cliente/i.test(c.descripcion) ? c.descripcion : fCorta(c.creada) + ' · ' + aNombre(c)) +
           '</span><strong>' +
           cop(c.total) +
           '</strong></button></li>'
@@ -415,7 +422,7 @@
       (r.seguimientoVencido ? '<i class="fas fa-phone" aria-hidden="true"></i> Hacer seguimiento hoy · ' : '') +
       esc(linea) +
       '</p><div class="seg-card-foot"><span class="ct-origen">' +
-      esc((c.tipo === 'proyecto' ? 'Proyecto' : 'Equipos') + ' · ' + (ORIGEN[c.origen] || 'Claude')) +
+      esc((c.tipo === 'proyecto' ? 'Proyecto' : 'Equipos') + ' · ' + aNombre(c)) +
       (r.tienePdf ? ' · PDF' : '') +
       '</span><strong>' +
       cop(c.total) +
@@ -636,7 +643,7 @@
       ' · ' +
       esc(c.numero || c.id) +
       ' · ' +
-      esc(ORIGEN[c.origen] || 'Claude') +
+      esc('A nombre de ' + aNombre(c) + (c.origen === 'chat' ? ' · hecha en Claude' : '')) +
       '</p><h2 id="ct-title">' +
       esc(cl.nombre || c.titulo) +
       '</h2><p class="modal-when">' +

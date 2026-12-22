@@ -207,6 +207,11 @@ export async function guardarCotizacion(input = {}, by = 'panel') {
   if (input.proximoSeguimiento !== undefined) c.proximoSeguimiento = str(input.proximoSeguimiento, 10);
   if (input.expedienteId) c.expedienteId = str(input.expedienteId, 60);
   if (input.creada && !prev) c.creada = str(input.creada, 30);
+  // A nombre de quién queda (ver cotANombreDe en permisos.js): 'comercial' o 'admin'
+  if (input.responsable === 'comercial' || input.responsable === 'admin') {
+    if (c.responsable !== input.responsable && (prev || input.responsable === 'comercial')) pushHist(c, by, `A nombre de: ${input.responsable === 'comercial' ? 'Comercial' : 'Admin'}`);
+    c.responsable = input.responsable;
+  }
   pushHist(c, by, prev ? `Cotización actualizada${numero ? ` (${numero})` : ''}.` : `Cotización registrada${c.origen === 'chat' ? ' desde un chat de Claude' : ''}.`);
   return persist(c);
 }
