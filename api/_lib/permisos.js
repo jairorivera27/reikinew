@@ -81,6 +81,17 @@ const COMPRAS = [
   'correo-despacho',
 ];
 
+/**
+ * Cotizaciones que le llegan a Comercial: solo las creadas desde el 23/12/2026 (medianoche de Bogotá).
+ * Las anteriores se quedan con el admin.
+ */
+export const COT_COMERCIAL_DESDE = '2026-12-23T05:00:00.000Z';
+export function cotDeRol(rol, c) {
+  if (rol !== 'comercial') return true;
+  const t = Date.parse(c?.creada || '');
+  return Number.isFinite(t) && t >= Date.parse(COT_COMERCIAL_DESDE);
+}
+
 const PERMITIDAS = { comercial: new Set(COMERCIAL), compras: new Set(COMPRAS) };
 
 /** ¿Puede este rol usar la operación? */

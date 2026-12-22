@@ -45,7 +45,7 @@
  */
 import { adminActor, readJsonBody, rolDe, usuarioDeSesion } from '../admin-auth.js';
 import { guardarUsuarios, cambiarClaveAdmin, iniciarSesion, leerUsuarios, listarUsuarios } from '../usuarios.js';
-import { puede, puedeEtapa, filtrarGuardado, vistaExpediente } from '../permisos.js';
+import { puede, puedeEtapa, filtrarGuardado, vistaExpediente, cotDeRol } from '../permisos.js';
 import { pedidoDe, faltaParaCompras } from '../pedido.js';
 
 /** Comercial: las respuestas salen sin costos de proveedor, margen ni tareas de Compras. */
@@ -218,6 +218,20 @@ export default async function handler(req, res) {
     if (!puede(rol, op)) return send(res, 403, { ok: false, error: 'Tu usuario no tiene acceso a esta sección.' });
     if (rol === 'comercial') filtrarParaComercial(res);
   }
+  // Comercial solo trabaja las cotizaciones que le corresponden (ver COT_COMERCIAL_DESDE); las demás son del admin
+  if (rol === 'comercial' && op.startsWith('cot-') && op !== 'cot-list' && op !== 'cot-numero') {
+    const b0 = req.method === 'POST' ? await readJsonBody(req).catch(() => ({})) : {};
+    req.__body = b0;
+    const id0 = String(q.id || b0.id || '');
+    if (id0) {
+      const c0 = await getCotizacion(id0);
+      if (c0 && !cotDeRol(rol, c0)) return send(res, 403, { ok: false, error: 'Esta cotización la maneja el administrador.' });
+    } else if (op === 'cot-save' && b0.numero) {
+      const { idDeNumero } = await import('../cotizaciones.js');
+      const c0 = await getCotizacion(idDeNumero(b0.numero));
+      if (c0 && !cotDeRol(rol, c0)) return send(res, 403, { ok: false, error: 'Esta cotización la maneja el administrador.' });
+    }
+  }
 
   try {
     if (req.method === 'GET') {
@@ -254,7 +268,7 @@ export default async function handler(req, res) {
       }
       if (op === 'envia-estado') return send(res, 200, { ok: true, configurado: enviaConfigurado(), entorno: enviaEntorno(), bodegas: await leerBodegas() });
       if (op === 'cot-list') {
-        const items = (await listCotizaciones()).map(conResumenCot);
+        const items = (await listCotizaciones()).filter((c) => cotDeRol(rol, c)).map(conResumenCot);
         return send(res, 200, { ok: true, count: items.length, cotizaciones: items });
       }
       if (op === 'cot-get') {
@@ -289,7 +303,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Método no permitido.' });
-    let body = await readJsonBody(req);
+    let body = req.__body || (await readJsonBody(req));
 
     if (op === 'save') {
       const prevExp = body.id ? await getExpediente(body.id) : null;

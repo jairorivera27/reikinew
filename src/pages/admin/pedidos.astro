@@ -1690,7 +1690,7 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                       })
                       .join('') +
                     '</select></td><td><small>' + esc(u.claveCambiada ? 'Clave cambiada ' + fecha(u.claveCambiada) : 'Creado ' + fecha(u.creado)) + '</small></td>' +
-                    '<td><button type="button" class="btn btn-ghost seg-mini" data-us-clave="' + esc(u.usuario) + '">Cambiar clave</button> <button type="button" class="btn btn-ghost seg-mini" data-us-borrar="' + esc(u.usuario) + '">Quitar</button></td></tr>'
+                    '<td><button type="button" class="btn btn-ghost seg-mini" data-us-nombre="' + esc(u.usuario) + '" data-us-nombre-actual="' + esc(u.nombre || '') + '">Cambiar nombre</button> <button type="button" class="btn btn-ghost seg-mini" data-us-clave="' + esc(u.usuario) + '">Cambiar clave</button> <button type="button" class="btn btn-ghost seg-mini" data-us-borrar="' + esc(u.usuario) + '">Quitar</button></td></tr>'
                   );
                 })
                 .join('')
@@ -1811,6 +1811,17 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
                 var c = {};
                 c[u] = { rol: sel.value };
                 guardarUsuario(c, 'Rol de ' + u + ' cambiado a ' + ROL_TXT[sel.value] + '. Aplica en su próxima acción.');
+              });
+            });
+            body.querySelectorAll('[data-us-nombre]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var u = btn.getAttribute('data-us-nombre');
+                var nombre = prompt('Nombre que verá el equipo para ' + u + ' (máx. 40 caracteres):', btn.getAttribute('data-us-nombre-actual') || '');
+                nombre = String(nombre || '').trim();
+                if (!nombre) return;
+                var c = {};
+                c[u] = { nombre: nombre.slice(0, 40) };
+                guardarUsuario(c, 'Nombre de ' + u + ' cambiado a "' + nombre.slice(0, 40) + '". En el historial aparece así desde su próximo ingreso.');
               });
             });
             body.querySelectorAll('[data-us-clave]').forEach(function (btn) {
