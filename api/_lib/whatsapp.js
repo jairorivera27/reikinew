@@ -293,17 +293,21 @@ export async function sendDocument({ to, mediaId, link, filename, caption, cfg =
  *
  * Variables al llamar notifyOwner(msg, cfg, { templateVars, documentLink, documentFilename })
  *
- * opts.asesor (ver asesores.js): el aviso va a ese asesor, con su propia clave de CallMeBot. Si no se confirma la
- * entrega, el aviso llega también al número principal para no perder el cliente.
+ * opts.asesor (ver asesores.js): el aviso va a ese asesor, con su propia clave de CallMeBot o, si no tiene, desde el
+ * WhatsApp oficial (avisos-asesor.js). Si no sale, el aviso llega al número principal para no perder el cliente.
  */
 export async function notifyOwner(message, cfg = getWhatsAppConfig(), opts = {}) {
   const { asesor, ...resto } = opts;
   if (!asesor || asesor.principal) return avisar(message, cfg, resto);
-  const r = await avisar(message, { ...cfg, personalPhone: asesor.tel, ownerPhone: asesor.tel, callmebotKey: asesor.callmebotKey }, resto);
+  const oficial = await import('./avisos-asesor.js');
+  const r =
+    asesor.callmebotKey || waCapture.getStore()
+      ? await avisar(message, { ...cfg, personalPhone: asesor.tel, ownerPhone: asesor.tel, callmebotKey: asesor.callmebotKey }, resto)
+      : await oficial.avisarOficial(asesor, message, cfg);
   // El texto de la API de Meta se acepta aunque luego no llegue (ventana de 24 h): solo cuentan plantilla y CallMeBot
-  if (['template', 'callmebot', 'simulado'].includes(r.method)) return r;
+  if (r.ok && ['template', 'callmebot', 'simulado'].includes(r.method)) return r;
   console.error('[whatsapp] El aviso al asesor', asesor.n, 'no se confirmó; va al principal');
-  const p = await avisar(`⚠️ Este cliente le tocó a ${asesor.nombre || `el asesor ${asesor.n}`} (${asesor.display}), pero su aviso de CallMeBot falló. Pásaselo o atiéndelo tú.\n\n${message}`, cfg, resto);
+  const p = await avisar(oficial.textoRespaldo(asesor, message), cfg, resto);
   return { ...p, respaldo: true };
 }
 
@@ -592,6 +596,18 @@ export async function crearPlantillaEnvio(wabaId, { nombre = 'estado_envio', idi
         },
       ],
     }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.error_user_msg || data?.error?.message || `Graph ${res.status}`);
+  return data;
+}
+
+/** Crea una plantilla de utilidad de solo texto. */
+export async function crearPlantillaUtilidad(wabaId, { nombre, texto, ejemplo, idioma = 'es' }, cfg = getWhatsAppConfig()) {
+  const res = await fetch(`${GRAPH}/${wabaId}/message_templates`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: nombre, language: idioma, category: 'UTILITY', components: [{ type: 'BODY', text: texto, example: { body_text: [ejemplo] } }] }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error?.error_user_msg || data?.error?.message || `Graph ${res.status}`);

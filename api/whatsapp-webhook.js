@@ -83,6 +83,7 @@ function summarizeWebhook(body) {
           errors: m.errors || null,
         })),
         statuses: statuses.map((s) => ({
+          id: s.id,
           status: s.status,
           recipient: s.recipient_id,
           recipient_user_id: s.recipient_user_id || null,
@@ -194,6 +195,13 @@ export default async function handler(req, res) {
       for (const st of block.statuses || []) {
         if (st.status === 'failed' || st.errors?.length) {
           console.error('[whatsapp-webhook] entrega fallida a', st.recipient, st.errors || st.status);
+        }
+        try {
+          // Si un aviso a un asesor no se entrega, el cliente pasa al número principal
+          const { estadoEntrega } = await import('./_lib/avisos-asesor.js');
+          await estadoEntrega(st);
+        } catch (err) {
+          console.error('[whatsapp-webhook] estado de aviso', err?.message || err);
         }
       }
     }
