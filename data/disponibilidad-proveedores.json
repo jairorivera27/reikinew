@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-20 20:59",
+ "ultima_revision": "2026-12-21 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -275,7 +275,7 @@
   },
   "allyce-controlador-mppt-12-24-36-48v-60a-245voc": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "allyce-controlador-mppt-20a-12v-24v-48v-azul-150voc": {
@@ -1359,7 +1359,7 @@
    "consulta": "ok"
   },
   "motoma-inversor-cargador-1-000-w-monofasico-110v-mppt-90ah-12v-350voc": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1485,7 +1485,7 @@
   },
   "suntree-fusible-srf30-20a-1000vdc": {
    "stock": "disponible",
-   "stockBajo": false,
+   "stockBajo": true,
    "consulta": "ok"
   },
   "suntree-proteccion-breaker-ac-bifasico-scb8-63-2p-32a-400vac": {
@@ -2119,7 +2119,7 @@
    "consulta": "ok"
   },
   "base-portafusible-10x38-mm-1000vdc-aite-retie": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2274,7 +2274,7 @@
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-32a": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },

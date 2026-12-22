@@ -16,7 +16,7 @@ specifications:
 brand: "Motoma"
 model: "AXPERT-VM-II-LV-2K"
 sku: "ING-INVC25"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-10-14"
 imagen_provisional: false
@@ -28,7 +28,6 @@ faqs:
     respuesta: "Es monofásico. Debe coincidir con la conexión eléctrica de tu predio (lo ves en tu factura o en el tablero)."
   - pregunta: "¿Quién lo instala?"
     respuesta: "Debe instalarlo un técnico electricista con cumplimiento RETIE. Reiki ofrece instalación llave en mano o acompañamiento técnico si ya tienes instalador."
-
 ---
 
 Proveedor: Ingesolar (INVC25).
