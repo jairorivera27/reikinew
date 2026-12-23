@@ -12,7 +12,7 @@ specifications:
 brand: "Suntree"
 model: "SHLX-3/3-800V"
 sku: "ING-CAJA02"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: false
