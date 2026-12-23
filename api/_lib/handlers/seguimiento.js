@@ -381,29 +381,6 @@ export default async function handler(req, res) {
         return send(res, err.status || 500, { ok: false, error: err.message });
       }
     }
-    if (op === 'asesores-avisos') {
-      // Avisos a los asesores desde el WhatsApp oficial del bot: estado, activar y prueba (Meta cobra por aviso)
-      if (rol !== 'admin' || by === 'claude') return send(res, 403, { ok: false, error: 'Solo el administrador.' });
-      const { asesoresConfigurados } = await import('../asesores.js');
-      const av = await import('../avisos-asesor.js');
-      const otros = asesoresConfigurados().filter((a) => !a.principal);
-      try {
-        if (body.accion === 'activar') await av.activarAvisos(by);
-        if (body.accion === 'probar') {
-          const a = otros.find((x) => x.n === Number(body.n));
-          if (!a) return send(res, 404, { ok: false, error: 'Ese asesor no está configurado.' });
-          const r = await av.avisarOficial(a, 'Nombre: Cliente de prueba\nCiudad: Bogotá\nPRUEBA del panel: no hay que escribirle a nadie', undefined, { prueba: true });
-          if (!r.ok) return send(res, 400, { ok: false, error: r.error });
-        }
-        return send(res, 200, {
-          ok: true,
-          ...(await av.estadoAvisos({ actualizar: body.accion === 'actualizar' })),
-          asesores: otros.map((a) => ({ n: a.n, display: a.display, nombre: a.nombre, desde: a.desde, empezo: a.empezo, callmebot: Boolean(a.callmebotKey) })),
-        });
-      } catch (err) {
-        return send(res, 400, { ok: false, error: String(err?.message || err) });
-      }
-    }
     if (op === 'bodegas') {
       if (chat) return send(res, 403, { ok: false, error: 'No autorizado.' });
       return send(res, 200, { ok: true, bodegas: await guardarBodegas(body.bodegas || {}) });

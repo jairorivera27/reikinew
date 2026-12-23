@@ -1708,7 +1708,6 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             '</div><label class="seg-check"><input type="checkbox" data-us-ver /> Mostrar las contraseñas</label>' +
             '<p class="pc-muted">La anterior deja de servir de inmediato y se cierran las demás sesiones abiertas con este usuario. Guárdala en tu gestor de contraseñas.</p>' +
             '<div class="modal-actions"><button class="btn btn-primary" type="submit">Cambiar contraseña</button></div><p id="us-mi-clave-msg" role="status" style="margin:0.6rem 0 0;font-weight:700;color:#4a1a5c"></p></form>' +
-            '<div class="modal-block" id="us-asesores" hidden style="margin-bottom:1rem"></div>' +
             '<div class="modal-block"><h3>Usuarios activos</h3><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Rol</th><th></th><th></th></tr></thead><tbody>' + filas + '</tbody></table></div></div>' +
             '<form id="us-form" class="modal-block"><h3>Crear usuario</h3><div class="seg-form-grid">' +
             '<label class="seg-field"><span>Usuario (para entrar)</span><input name="usuario" required placeholder="logistica" autocapitalize="none" /></label>' +
@@ -1717,69 +1716,6 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             '<label class="seg-field"><span>Contraseña (mín. 8 caracteres)</span><input name="clave" type="password" minlength="8" required autocomplete="new-password" /></label>' +
             '</div><div class="modal-actions"><button class="btn btn-primary" type="submit">Crear usuario</button></div></form>'
           );
-        }
-        // Avisos a los demás asesores desde el WhatsApp oficial del bot
-        function htmlAsesores(j) {
-          var sinClave = j.asesores.filter(function (a) { return !a.callmebot; });
-          var boton = function (accion, txt, n, primario) {
-            return '<button type="button" class="btn ' + (primario ? 'btn-primary' : 'btn-ghost') + '" data-as="' + accion + '"' + (n ? ' data-as-n="' + n + '"' : '') + '>' + txt + '</button> ';
-          };
-          var filas = j.asesores
-            .map(function (a) {
-              var como = a.callmebot ? 'Recibe avisos por CallMeBot' : j.estado === 'APPROVED' ? 'Recibe avisos desde el WhatsApp del bot' : 'Aún no recibe avisos: sus turnos los atiende el número principal';
-              var cuando = !a.empezo && a.desde ? ' · Empieza el ' + a.desde.split('-').reverse().join('/') : '';
-              return '<li><b>' + esc((a.nombre ? a.nombre + ' · ' : '') + a.display) + '</b><br><small>' + como + cuando + '</small></li>';
-            })
-            .join('');
-          var h = '<h3>Asesores que reciben clientes del bot</h3><ul style="margin:0 0 0.8rem;padding-left:1.1rem">' + filas + '</ul>';
-          if (!sinClave.length) return h;
-          if (!j.estado || j.estado === 'NO_EXISTE') {
-            h += '<p>Activa los avisos desde el WhatsApp del bot. Meta revisa primero el texto del mensaje y <b>cobra por cada aviso entregado</b>, en la cuenta de WhatsApp Business. Cuando lo apruebe, el reparto empieza solo.</p><div class="modal-actions">' + boton('activar', 'Activar avisos', 0, true) + '</div>';
-          } else if (j.estado === 'APPROVED') {
-            h += '<p><b>Avisos activos.</b> Meta cobra por cada aviso entregado' + (j.categoria && j.categoria !== 'UTILITY' ? ' (Meta lo clasificó como ' + esc(j.categoria) + ', que puede costar más)' : '') + '.</p>';
-            if (j.pausa) h += '<p style="color:#b42318"><b>Reparto en pausa por una hora:</b> ' + esc(j.pausa) + ' Mientras tanto, los clientes llegan al número principal. Si ya lo arreglaste, envía una prueba y se reanuda cuando llegue.</p>';
-            h += '<div class="modal-actions">' + sinClave.map(function (a) { return boton('probar', 'Enviar prueba al ' + esc(a.display), a.n, true); }).join('') + boton('actualizar', 'Actualizar') + '</div>';
-          } else {
-            var mal = j.estado !== 'PENDING' && j.estado !== 'IN_APPEAL';
-            h += '<p>' + (mal ? '<b>Meta no aprobó el mensaje</b> (' + esc(j.estado + (j.motivo ? ': ' + j.motivo : '')) + ').' : '<b>Meta está revisando el mensaje.</b> Cuando lo apruebe, el reparto empieza solo.') + ' Mientras tanto, todos los clientes llegan al número principal.</p><div class="modal-actions">' + boton('actualizar', 'Actualizar') + '</div>';
-          }
-          if (j.ultimo) {
-            var E = { enviado: 'enviado, esperando confirmación de entrega', entregado: 'entregado', fallido: 'no llegó' };
-            h += '<p class="pc-muted">' + (j.ultimo.prueba ? 'Última prueba' : 'Último aviso') + ' (' + new Date(j.ultimo.ts).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) + '): ' + E[j.ultimo.estado] + (j.ultimo.error ? '. ' + esc(j.ultimo.error) : '') + '</p>';
-          }
-          return h;
-        }
-        async function cargarAsesores(cuerpo) {
-          var c = $('us-asesores');
-          var msg = function (t) {
-            c.hidden = false;
-            var p = c.querySelector('[data-as-msg]');
-            if (!p) {
-              p = document.createElement('p');
-              p.setAttribute('data-as-msg', '');
-              p.setAttribute('role', 'status');
-              p.style.cssText = 'margin:0.6rem 0 0;font-weight:700;color:#4a1a5c';
-              c.appendChild(p);
-            }
-            p.textContent = t;
-          };
-          try {
-            var j = await api('asesores-avisos', cuerpo || { accion: 'estado' });
-            if (!j.asesores.length) return;
-            c.hidden = false;
-            c.innerHTML = htmlAsesores(j);
-            if (cuerpo) msg({ activar: 'Listo.', probar: 'Prueba enviada. Revisa ese celular y oprime Actualizar para ver si llegó.', actualizar: 'Actualizado.' }[cuerpo.accion]);
-            c.querySelectorAll('[data-as]').forEach(function (b) {
-              b.addEventListener('click', function () {
-                c.querySelectorAll('[data-as]').forEach(function (x) { x.disabled = true; });
-                msg('Un momento…');
-                cargarAsesores({ accion: b.getAttribute('data-as'), n: Number(b.getAttribute('data-as-n')) || undefined });
-              });
-            });
-          } catch (err) {
-            msg('No se pudo: ' + err.message);
-            c.querySelectorAll('[data-as]').forEach(function (x) { x.disabled = false; });
-          }
         }
         async function guardarUsuario(cambio, msg) {
           var s = $('us-status');
@@ -1804,7 +1740,6 @@ import pedidosMocks from '../../../data/admin-pedidos-mocks.json';
             var j = await api('usuarios');
             if (!silencio) s.textContent = '';
             body.innerHTML = htmlUsuarios(j.usuarios || []);
-            cargarAsesores();
             body.querySelectorAll('[data-us-rol]').forEach(function (sel) {
               sel.addEventListener('change', function () {
                 var u = sel.getAttribute('data-us-rol');
