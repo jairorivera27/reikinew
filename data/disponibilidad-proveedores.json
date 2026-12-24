@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-22 20:59",
+ "ultima_revision": "2026-12-23 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -489,7 +489,7 @@
    "consulta": "ok"
   },
   "bateria-solar-litio-felicity-48v-5-12kwh-1880816": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1284,7 +1284,7 @@
    "consulta": "ok"
   },
   "medidor-trifasico-hoymiles-dtsu666-con-ct-3100a": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
