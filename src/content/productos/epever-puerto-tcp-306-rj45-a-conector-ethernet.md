@@ -12,7 +12,7 @@ specifications:
 brand: "Epever"
 model: "RJ45-A"
 sku: "ING-ACC67"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: false
@@ -20,7 +20,6 @@ fichaPdf: "/fichas/proveedores/ingesolar-ACC67.pdf"
 faqs:
   - pregunta: "¿Es compatible con mi equipo?"
     respuesta: "Revisa la referencia y la ficha técnica; si tienes dudas, envíanos la referencia de tu equipo y te confirmamos."
-stockBajo: true
 ---
 
 Proveedor: Ingesolar (ACC67).
