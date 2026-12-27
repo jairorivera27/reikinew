@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-25 20:59",
+ "ultima_revision": "2026-12-26 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -644,12 +644,12 @@
    "consulta": "ok"
   },
   "cable-de-conexion-hoymiles-hms-2-3-m": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "cable-de-conexion-troncal-hoymiles-hmt": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -674,22 +674,22 @@
    "consulta": "no-encontrado"
   },
   "conector-de-extension-hoymiles-hmt": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "conector-de-terminal-de-cable-hoymiles-hmt": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "conector-hoymiles-hms": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "conector-troncal-hoymiles-hmt": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -779,13 +779,13 @@
    "consulta": "ok"
   },
   "deye-inversor-on-grid-8kw-sun-8k-g06p3-eu-bm2-lv-p1-trifasico-lv-220v-800voc": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
   "deye-inversor-on-off-grid-15kw-sg01hp3-us-am2-trifasico-160-500v-550voc-con-modulo-de": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "deye-inversor-on-off-grid-30kw-trifasico-sun-30k-sg01hp3-us-bm4-208vac-500vdc-hv-500v": {
@@ -1284,7 +1284,7 @@
    "consulta": "ok"
   },
   "medidor-trifasico-hoymiles-dtsu666-con-ct-3100a": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1429,7 +1429,7 @@
    "consulta": "ok"
   },
   "smart-dongle-huawei-sdonglea-05-wlan-fe-para-monitoreo": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
