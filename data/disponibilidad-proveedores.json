@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-26 20:59",
+ "ultima_revision": "2026-12-27 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -2119,7 +2119,7 @@
    "consulta": "ok"
   },
   "base-portafusible-10x38-mm-1000vdc-aite-retie": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2274,8 +2274,8 @@
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-32a": {
-   "stock": "pre-orden",
-   "stockBajo": false,
+   "stock": "disponible",
+   "stockBajo": true,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-2p-40a": {
@@ -2350,7 +2350,7 @@
   },
   "breaker-ac-siemens-230-400vac-1p-63a": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "breaker-ac-siemens-230-400vac-1p-80a": {
@@ -2834,8 +2834,8 @@
    "consulta": "ok"
   },
   "dps-t2-ac-3p-150-275-320vac-prosurge": {
-   "stock": "pre-orden",
-   "stockBajo": false,
+   "stock": "disponible",
+   "stockBajo": true,
    "consulta": "ok"
   },
   "dps-t2-para-aplicaciones-fotovoltaicas-2-polos-suntree-800vdc-220-vdc": {
@@ -3164,8 +3164,8 @@
    "consulta": "ok"
   },
   "seccionador-dc-1000vdc-suntree-retie-32a": {
-   "stock": "pre-orden",
-   "stockBajo": false,
+   "stock": "disponible",
+   "stockBajo": true,
    "consulta": "ok"
   },
   "seccionador-dc-1500vdc-suntree-250a": {
@@ -3180,7 +3180,7 @@
   },
   "soporte-de-bloque-de-terminales-n-y-pe-abb-12m": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "soporte-de-bloque-de-terminales-n-y-pe-abb-18m": {
@@ -3189,7 +3189,7 @@
    "consulta": "ok"
   },
   "tablero-de-sobreponer-abb-12-modulos-ip65-retie": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },

@@ -14,10 +14,11 @@ specifications:
 brand: "Suntree"
 model: "SISO-40MD-32"
 sku: "SNO-SISO-40MD-32"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
+stockBajo: true
 ---
 
 Proveedor: Suneo Energy (SISO-40MD-32).

@@ -13,10 +13,11 @@ specifications:
 brand: "Prosurge"
 model: "SP320/3P-S"
 sku: "SNO-SP320/3P-S"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true
+stockBajo: true
 ---
 
 Proveedor: Suneo Energy (SP320/3P-S).

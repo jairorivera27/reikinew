@@ -12,7 +12,7 @@ specifications:
 brand: "Aite"
 model: "ATPV-30D/LED"
 sku: "SNO-ATPV-30D/LED"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: false
