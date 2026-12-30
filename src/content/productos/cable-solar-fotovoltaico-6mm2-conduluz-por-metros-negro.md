@@ -13,7 +13,7 @@ specifications:
 brand: "Conduluz"
 model: "3519"
 sku: "SNO-3519"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-11-10"
 imagen_provisional: true

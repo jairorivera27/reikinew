@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-28 20:59",
+ "ultima_revision": "2026-12-29 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -275,7 +275,7 @@
   },
   "allyce-controlador-mppt-12-24-36-48v-60a-245voc": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "allyce-controlador-mppt-20a-12v-24v-48v-azul-150voc": {
@@ -1485,7 +1485,7 @@
   },
   "suntree-fusible-srf30-20a-1000vdc": {
    "stock": "disponible",
-   "stockBajo": true,
+   "stockBajo": false,
    "consulta": "ok"
   },
   "suntree-proteccion-breaker-ac-bifasico-scb8-63-2p-32a-400vac": {
@@ -1584,7 +1584,7 @@
    "consulta": "ok"
   },
   "suntree-proteccion-breaker-sl7n-63-dc550v-2p-25a": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -1654,7 +1654,7 @@
    "consulta": "ok"
   },
   "taifu-bomba-sumergible-tipo-lapicero-3c36-dc-eco-3-2m3h-25m-300w-36v": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -2659,7 +2659,7 @@
    "consulta": "ok"
   },
   "cable-solar-fotovoltaico-6mm2-conduluz-por-metros-negro": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
