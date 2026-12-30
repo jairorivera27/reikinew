@@ -27,6 +27,7 @@
  * POST op=envia-cajas { id, items:[idx] } | { equipos:[{nombre,sku,cantidad}] } → cajas con peso y medidas estimadas
  * POST op=item-bodega { id, idx, bodegaId } · POST op=item-proveedor { id, idx, agotado?:true, proveedor? } · POST op=envia-guia { id, bodegaId, items:[idx], paquetes, carrier, service, recogida?:{fecha,desde,hasta} } · POST op=envia-rastrear { id? }
  * POST op=cot-numero → { numero } siguiente número del consecutivo único CT-DDMMAA-### (también con el token limitado)
+ * POST op=venta-cliente { id, cliente:{nombre,documento,tipoDoc,ciudad,direccion,celular,correo,contacto} } (también con el token de los chats; sin correos)
  * POST op=cot-save { numero, tipo: equipos|proyecto, cliente, total, items, … }   (también con el token limitado de los chats)
  * POST op=cot-pdf  { id|numero, nombre, base64, parte, total }                  (también con el token limitado; el PDF queda en Vercel Blob)
  * POST op=cot-pdf-borrar { id } → quita el PDF guardado (la cotización se conserva)
@@ -117,7 +118,7 @@ import {
   importarDeTienda,
 } from '../cotizaciones.js';
 
-const OPS_CHAT = new Set(['cot-save', 'cot-pdf', 'cot-numero', 'envia-tarifa', 'envia-cajas', 'logistica']);
+const OPS_CHAT = new Set(['cot-save', 'cot-pdf', 'cot-numero', 'envia-tarifa', 'envia-cajas', 'logistica', 'venta-cliente']);
 function tokenChatOk(req) {
   const t = tokenCotizaciones();
   const h = String(req.headers.authorization || '').trim();
@@ -309,6 +310,17 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'Método no permitido.' });
     let body = req.__body || (await readJsonBody(req));
 
+    // Datos de facturación del cliente de una venta (también con el token de los chats). Solo toca los datos del
+    // cliente y no envía correos; las etapas siguen su curso normal desde el panel.
+    if (op === 'venta-cliente') {
+      const prevExp = body.id ? await getExpediente(String(body.id)) : null;
+      if (!prevExp) return send(res, 404, { ok: false, error: 'No existe la venta.' });
+      if (prevExp.estado && prevExp.estado !== 'activo') return send(res, 409, { ok: false, error: 'La venta no está activa.' });
+      const c = body.cliente && typeof body.cliente === 'object' ? body.cliente : null;
+      if (!c) return send(res, 400, { ok: false, error: 'Faltan los datos del cliente.' });
+      const e = await saveExpediente({ id: prevExp.id, cliente: c, _sinCorreos: true }, by);
+      return send(res, 200, { ok: true, expediente: conResumen(e) });
+    }
     if (op === 'save') {
       const prevExp = body.id ? await getExpediente(body.id) : null;
       if (body.id && !prevExp) return send(res, 404, { ok: false, error: 'No existe.' });

@@ -359,8 +359,8 @@ export async function saveExpediente(input = {}, by = 'panel') {
   const antes = snapshot(exp);
   autoEtapas(exp);
   pushHist(exp, by, prev ? 'Expediente actualizado.' : `Expediente creado (${tipo === 'proyecto' ? 'proyecto' : 'compra en tienda'}).`);
-  if (!input._sinCorreoInicial) await notificarCambios(exp, antes, by);
-  if (prev && !EMAIL_OK.test(correoAntes) && EMAIL_OK.test(String(exp.cliente?.correo || ''))) await reintentarSinCorreo(exp, by);
+  if (!input._sinCorreoInicial && !input._sinCorreos) await notificarCambios(exp, antes, by);
+  if (!input._sinCorreos && prev && !EMAIL_OK.test(correoAntes) && EMAIL_OK.test(String(exp.cliente?.correo || ''))) await reintentarSinCorreo(exp, by);
   const guardado = await persist(exp);
   return (await facturaAuto(guardado, by)) || guardado;
 }
