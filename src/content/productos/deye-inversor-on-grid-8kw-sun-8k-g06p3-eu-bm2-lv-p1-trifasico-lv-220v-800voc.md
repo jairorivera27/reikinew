@@ -16,7 +16,7 @@ specifications:
 brand: "Deye"
 model: "SUN-8K-G06-LV"
 sku: "ING-INVOG05"
-stock: "disponible"
+stock: "pre-orden"
 order: 8000
 updatedAt: "2026-10-05"
 imagen_provisional: true

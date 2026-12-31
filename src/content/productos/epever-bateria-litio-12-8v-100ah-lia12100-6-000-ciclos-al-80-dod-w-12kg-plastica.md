@@ -16,7 +16,7 @@ specifications:
 brand: "Epever"
 model: "LFP1.28kWH12.8V-P20L1"
 sku: "ING-BATL22"
-stock: "pre-orden"
+stock: "disponible"
 order: 8000
 updatedAt: "2026-10-14"
 imagen_provisional: false

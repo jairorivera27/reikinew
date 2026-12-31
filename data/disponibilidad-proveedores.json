@@ -1,5 +1,5 @@
 {
- "ultima_revision": "2026-12-29 20:59",
+ "ultima_revision": "2026-12-30 20:59",
  "autosolar_urls": {
   "1002138": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-710w-n-type-tensite",
   "1002139": "https://autosolar.co/paneles-solares-24v/panel-solar-bifacial-625w-deep-blue-40-n-type-ja-solar",
@@ -779,7 +779,7 @@
    "consulta": "ok"
   },
   "deye-inversor-on-grid-8kw-sun-8k-g06p3-eu-bm2-lv-p1-trifasico-lv-220v-800voc": {
-   "stock": "disponible",
+   "stock": "pre-orden",
    "stockBajo": false,
    "consulta": "ok"
   },
@@ -864,7 +864,7 @@
    "consulta": "ok"
   },
   "epever-bateria-litio-12-8v-100ah-lia12100-6-000-ciclos-al-80-dod-w-12kg-plastica": {
-   "stock": "pre-orden",
+   "stock": "disponible",
    "stockBajo": false,
    "consulta": "ok"
   },
